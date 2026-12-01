@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-01T22:22:52Z",
+  "generatedOnPlatform": "win32",
+  "projectType": "webapp",
+  "devServer": {
+    "command": "npm",
+    "args": ["run", "web", "--", "--port", "8081"],
+    "url": "http://127.0.0.1:8081/",
+    "readyTimeoutSeconds": 180
+  },
+  "setup": [],
+  "assertions": [
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["test"],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    }
+  ]
+}
