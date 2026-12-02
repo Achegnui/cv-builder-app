@@ -7,21 +7,23 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Home: 06 Dashboard, 07 My CVs, 08 New CV
 - [x] Profile: 09 Hub, 10 Personal, 11 Summary, 12 Experience, 13 Edit role,
       14 Education, 15 Skills, 16 Projects, 17 More sections
-- [ ] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
+- [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
 - [ ] Doctor and Vault: 23 Doctor, 24 Issue, 25 Vault, 26 Add fact
 - [ ] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
-- [ ] Coach and account: 31 Coach, 32 Review, 33 Pricing, 34 Checkout, 35 Settings
+- [ ] Coach and settings: 31 Coach, 32 Review, 35 Settings
+- [x] Account export flow: 33 Pricing, 34 Checkout
 
 ## Decisions
 - TypeScript upgraded from 6.0.3 to 7.0.2; React/React Native peer group remained unchanged because React upgrade guidance excludes React Native apps.
 - Added a Vitest web-home smoke test for dependency-upgrade runtime validation.
-- Replaced the Expo starter examples with a minimal font-loading router layout and shared design-system components. Screens 01 to 08 implement the onboarding and home flows; screens 09 to 35 remain numbered placeholders, organized into Expo Router section groups; the four main tabs use the shared BottomNav component.
+- Replaced the Expo starter examples with a minimal font-loading router layout and shared design-system components. Screens 01 to 08 implement the onboarding and home flows; remaining screens are organized into Expo Router section groups and their placeholders are replaced as each task is completed. The four main tabs use the shared BottomNav component.
 - Tab routes are 06 Dashboard, 07 My CVs, 25 Vault, and 35 Settings. Screen 08 New CV is grouped under `(home)`, and the root route redirects to 01 Splash; the Home tab uses `/home` to avoid a duplicate root index path.
 - Onboarding stores the selected language in AsyncStorage. Sign-up and phone continuation navigate to the Home tab without real authentication; password reset is presented as unavailable in the local demo.
 - Screens 06 to 08 use a persisted Zustand sample store with three CVs, 12 vault facts, a health score of 82, and two health issues. New CV choices save a local CV and continue to the profile hub.
 - Screens 09 to 17 use react-hook-form and Zod for profile forms, with profile data persisted in the existing Zustand store. Hub completion is calculated from seven completed sections; education stores classification and GPA separately; experience supports add, edit, remove, and reorder; skills are grouped chips; projects require a stack, URL, and result; extra sections store certifications, awards, languages, publications, and grants. Form saves return to the hub.
 - Expo lint's TypeScript import resolver is incompatible with TypeScript 7 (`invalid interface loaded as resolver`); the workspace-wide lint command fails on import resolution, while changed files pass with those resolver rules disabled.
 - Set Expo Router async routes to production-only because SDK 58's default async web routes caused a development server-render error in web development.
+- Screens 18 to 22 persist template, paper size, accent, spacing, print color, and country choices; country selection controls photo and date-of-birth preview fields. The profile hub opens Templates. Export requires a phone number and watermarks free previews. Screens 33 and 34 provide a local demo unlock that leads to the receipt; actual PDF and Word downloads remain stubs.
 
 ## Next
-Prompt 6 in docs/PROMPTS.md
+Prompt 7 in docs/PROMPTS.md

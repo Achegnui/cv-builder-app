@@ -30,14 +30,36 @@ export type CvHealthIssue = {
   description: string;
 };
 
+export type ExportSettings = {
+  template: 'Classic' | 'Modern' | 'Compact' | 'Academic';
+  paperSize: 'A4' | 'Letter';
+  accentColor: 'teal' | 'ink' | 'orange' | 'plain';
+  spacing: 'Compact' | 'Comfortable';
+  blackOnly: boolean;
+  country: 'US' | 'UK' | 'German';
+  exportsUnlocked: boolean;
+};
+
 type CvBuilderState = {
   cvs: Cv[];
   vaultFacts: VaultFact[];
   cvHealthScore: number;
   cvHealthIssues: CvHealthIssue[];
   profile: CvProfile;
+  exportSettings: ExportSettings;
   addCv: (format: CvFormat) => void;
   updateProfile: (profile: CvProfile) => void;
+  updateExportSettings: (settings: Partial<ExportSettings>) => void;
+};
+
+const initialExportSettings: ExportSettings = {
+  template: 'Classic',
+  paperSize: 'Letter',
+  accentColor: 'teal',
+  spacing: 'Comfortable',
+  blackOnly: false,
+  country: 'US',
+  exportsUnlocked: false,
 };
 
 const initialCvs: Cv[] = [
@@ -101,7 +123,10 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       cvHealthScore: 82,
       cvHealthIssues: initialHealthIssues,
       profile: emptyProfile,
+      exportSettings: initialExportSettings,
       updateProfile: (profile) => set({ profile }),
+      updateExportSettings: (settings) =>
+        set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } })),
       addCv: (format) => {
         set((state) => ({
           cvs: [
