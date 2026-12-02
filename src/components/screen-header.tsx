@@ -1,0 +1,60 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft } from 'lucide-react-native';
+
+import { Icon } from '@/components/icon';
+import { Colors, Fonts, Spacing } from '@/theme';
+
+type ScreenHeaderProps = {
+  title: string;
+  subtitle?: string;
+  onBack: () => void;
+};
+
+export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
+  return (
+    <View style={styles.header}>
+      <Pressable
+        accessibilityLabel="Go back"
+        accessibilityRole="button"
+        onPress={onBack}
+        style={styles.backButton}>
+        <Icon icon={ArrowLeft} color={Colors.ink} />
+      </Pressable>
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.medium,
+    minHeight: Spacing.touchTarget,
+  },
+  backButton: {
+    width: Spacing.touchTarget,
+    height: Spacing.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Spacing.radiusPill,
+    backgroundColor: Colors.cardSurface,
+  },
+  titleContainer: {
+    flex: 1,
+    gap: Spacing.extraSmall,
+  },
+  title: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.screenTitle,
+  },
+  subtitle: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+});
