@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 
+import { useTranslate } from '@/components/app-text';
 import { Colors, Spacing } from '@/theme';
 
 type IconProps = {
@@ -17,9 +18,13 @@ export function Icon({
   strokeWidth = Spacing.iconStrokeWidth,
   accessibilityLabel,
 }: IconProps) {
+  const t = useTranslate();
+
   return (
     <IconComponent
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ? t(accessibilityLabel) : undefined}
+      accessibilityRole={accessibilityLabel ? 'image' : undefined}
+      accessible={Boolean(accessibilityLabel)}
       color={color}
       size={size}
       strokeWidth={strokeWidth}

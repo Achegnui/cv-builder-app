@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag } from '@/components';
+import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { addVerifiedFactToCvText, getVerifiedSuggestions } from '@/features/jobfit/matching';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -13,6 +14,7 @@ export default function BeforeAndAfterScreen() {
   const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
   const decision = useCvBuilderStore((state) => state.jobFitDecision);
   const saveCvText = useCvBuilderStore((state) => state.saveJobFitCvText);
+  const t = useTranslate();
   const suggestions = useMemo(
     () => getVerifiedSuggestions(posting, vaultFacts),
     [posting, vaultFacts],
@@ -27,7 +29,7 @@ export default function BeforeAndAfterScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Tailor my CV" />
-        <Text style={styles.bodyText}>Analyze a job posting before tailoring your CV.</Text>
+        <AppText style={styles.bodyText}>Analyze a job posting before tailoring your CV.</AppText>
         <Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />
       </OnboardingScreen>
     );
@@ -46,20 +48,24 @@ export default function BeforeAndAfterScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Tailor my CV" />
-      <Text style={styles.bodyText}>
+      <AppText style={styles.bodyText}>
         Any added line is copied exactly from a verified vault fact. No new claims are generated.
-      </Text>
+      </AppText>
       <Card>
         <StatusTag label="Before" status="neutral" />
-        <Text style={styles.beforeText}>{cvText || 'No CV text saved yet.'}</Text>
+        <AppText style={styles.beforeText} translate={false}>
+          {cvText || t('No CV text saved yet.')}
+        </AppText>
       </Card>
       <Card style={styles.afterCard}>
         <StatusTag label="After" status="success" />
-        <Text style={styles.afterText}>
+        <AppText style={styles.afterText} translate={false}>
           {suggestion ? afterText || suggestion.label : 'No verified vault fact matches this posting yet.'}
-        </Text>
+        </AppText>
         {suggestion ? (
-          <Text style={styles.evidence}>Verified vault fact: {suggestion.label}</Text>
+          <AppText style={styles.evidence} translate={false}>
+            {`${t('Verified vault fact:')} ${suggestion.label}`}
+          </AppText>
         ) : null}
       </Card>
       {currentDecision ? (
@@ -82,9 +88,9 @@ export default function BeforeAndAfterScreen() {
         </>
       ) : (
         <Card>
-          <Text style={styles.bodyText}>
+          <AppText style={styles.bodyText}>
             Verify a relevant fact in your vault before adding it to this CV.
-          </Text>
+          </AppText>
           <Button label="Open Evidence Vault" onPress={() => router.push('/(tabs)/vault')} variant="ghost" />
         </Card>
       )}

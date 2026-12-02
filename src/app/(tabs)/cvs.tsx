@@ -1,22 +1,31 @@
 import { router } from 'expo-router';
 import { FileText, Plus } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Card, Icon, OnboardingScreen, StatusTag } from '@/components';
+import { Card, EmptyState, Icon, OnboardingScreen, StatusTag, useTranslate } from '@/components';
 import { useCvBuilderStore, type Cv } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function CvsScreen() {
   const cvs = useCvBuilderStore((state) => state.cvs);
+  const t = useTranslate();
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
-      <Text style={styles.title}>My CVs</Text>
+      <AppText accessibilityRole="header" style={styles.title}>My CVs</AppText>
+      {cvs.length === 0 ? (
+        <EmptyState
+          description="Create your first CV to see it here."
+          title="No CVs yet"
+        />
+      ) : null}
       {cvs.map((cv) => (
         <CvCard key={cv.id} cv={cv} />
       ))}
       <Pressable
-        accessibilityLabel="Create a new CV"
+        accessibilityHint={t('Start a CV using your saved profile information.')}
+        accessibilityLabel={t('Create a new CV')}
         accessibilityRole="button"
         onPress={() => router.navigate('/(home)/08-new-cv')}
         style={styles.newCvButton}>
@@ -41,9 +50,9 @@ function CvCard({ cv }: { cv: Cv }) {
           <Icon icon={FileText} color={Colors.primary} size={Spacing.large} />
         </View>
         <View style={styles.cvCopy}>
-          <Text style={styles.cvTitle}>{cv.title}</Text>
-          <Text style={styles.mutedText}>{cv.format} format</Text>
-          <Text style={styles.mutedText}>{cv.editedLabel}</Text>
+          <AppText style={styles.cvTitle}>{cv.title}</AppText>
+          <AppText style={styles.mutedText}>{cv.format} format</AppText>
+          <AppText style={styles.mutedText}>{cv.editedLabel}</AppText>
         </View>
       </View>
       <StatusTag label={status.label} status={status.status} />

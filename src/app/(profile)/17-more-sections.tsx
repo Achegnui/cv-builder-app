@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import {
@@ -64,7 +65,7 @@ export default function MoreSectionsScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="More sections" />
-      <Text style={styles.description}>Add only what helps this CV. Separate items with a comma or a new line.</Text>
+      <AppText style={styles.description}>Add only what helps this CV. Separate items with a comma or a new line.</AppText>
       {sectionFields.map((field) => (
         <ProfileFormField
           control={control}

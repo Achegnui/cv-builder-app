@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { TextField } from '@/components/text-field';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -41,9 +42,9 @@ export function ProfileFormField<T extends FieldValues>({
             value={String(field.value ?? '')}
           />
           {fieldState.error ? (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <AppText accessibilityRole="alert" style={styles.error}>
               {fieldState.error.message}
-            </Text>
+            </AppText>
           ) : null}
         </View>
       )}

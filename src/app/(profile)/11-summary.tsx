@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { summarySchema, type SummaryForm } from '@/features/profile/schemas';
@@ -47,7 +48,7 @@ export default function SummaryScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Summary" />
-      <Text style={styles.description}>Two to three lines that say who you are and what you offer.</Text>
+      <AppText style={styles.description}>Two to three lines that say who you are and what you offer.</AppText>
       <ProfileFormField
         control={control}
         label="Your summary"
@@ -56,8 +57,8 @@ export default function SummaryScreen() {
         placeholder="Write in your own words"
       />
       <Card style={styles.hint}>
-        <Text style={styles.hintTitle}>Need a starting point?</Text>
-        <Text style={styles.hintText}>Use facts already in your vault. Review the draft before saving.</Text>
+        <AppText style={styles.hintTitle}>Need a starting point?</AppText>
+        <AppText style={styles.hintText}>Use facts already in your vault. Review the draft before saving.</AppText>
       </Card>
       <Button label="Use my facts" onPress={useVaultFacts} variant="ghost" />
       <Button label="Save" onPress={() => void save()} />

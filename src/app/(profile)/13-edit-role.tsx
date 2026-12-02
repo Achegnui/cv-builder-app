@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import {
@@ -39,7 +40,7 @@ export default function EditRoleScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Edit role" />
-        <Text style={styles.description}>This role could not be found.</Text>
+        <AppText style={styles.description}>This role could not be found.</AppText>
         <Button label="Back to profile" onPress={() => router.replace('/(profile)/09-hub')} />
       </OnboardingScreen>
     );

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { createProfileEntryId, emptyProfile, type CvProfile } from '@/features/profile/types';
+import { createProfileEntryId, emptyProfile, type CvProfile } from '../features/profile/types';
 
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
@@ -147,6 +147,14 @@ const initialState = {
   saveDataEnabled: true,
 };
 
+const clearedState = {
+  ...initialState,
+  cvs: [],
+  vaultFacts: [],
+  cvHealthScore: 0,
+  cvHealthIssues: [],
+};
+
 export const useCvBuilderStore = create<CvBuilderState>()(
   persist(
     (set) => ({
@@ -176,7 +184,8 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         set((state) => ({ coachAnswers: [...state.coachAnswers, answer] })),
       clearCoachAnswers: () => set({ coachAnswers: [] }),
       setSaveDataEnabled: (saveDataEnabled) => set({ saveDataEnabled }),
-      clearAllData: () => set(initialState),
+      clearAllData: () =>
+        set((state) => ({ ...clearedState, saveDataEnabled: state.saveDataEnabled })),
       addCv: (format) => {
         set((state) => ({
           cvs: [
@@ -198,11 +207,7 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       partialize: (state) =>
         state.saveDataEnabled
           ? state
-          : {
-              ...state,
-              ...initialState,
-              saveDataEnabled: false,
-            },
+          : { ...clearedState, saveDataEnabled: false },
     },
   ),
 );

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -13,15 +14,15 @@ export default function PricingScreen() {
         title="Fair pricing"
       />
       <Card style={styles.featured}>
-        <Text style={styles.badge}>One-time pass</Text>
-        <Text style={styles.price}>US$4.99</Text>
-        <Text style={styles.description}>Demo price — no real payment</Text>
-        <Text style={styles.description}>Unlimited exports for 30 days</Text>
-        <Text style={styles.description}>No watermark, PDF and Word</Text>
+        <AppText style={styles.badge}>One-time pass</AppText>
+        <AppText style={styles.price}>US$4.99</AppText>
+        <AppText style={styles.description}>Demo price — no real payment</AppText>
+        <AppText style={styles.description}>Unlimited exports for 30 days</AppText>
+        <AppText style={styles.description}>No watermark, PDF and Word</AppText>
       </Card>
       <Card>
-        <Text style={styles.freeTitle}>Free</Text>
-        <Text style={styles.description}>Build and preview. Exports have a watermark.</Text>
+        <AppText style={styles.freeTitle}>Free</AppText>
+        <AppText style={styles.description}>Build and preview. Exports have a watermark.</AppText>
       </Card>
       <Button label="Unlock exports" onPress={() => router.push('/(account)/34-checkout')} />
     </OnboardingScreen>

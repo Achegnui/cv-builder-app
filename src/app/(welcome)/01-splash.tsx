@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 import { router } from 'expo-router';
 import { FileText } from 'lucide-react-native';
 
-import { Icon } from '@/components';
+import { Icon, useTranslate } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SplashScreen() {
+  const t = useTranslate();
+
   useEffect(() => {
     const timer = setTimeout(() => {
       router.replace('/(welcome)/02-welcome');
@@ -19,14 +22,14 @@ export default function SplashScreen() {
     <View style={styles.screen}>
       <View style={styles.brand}>
         <Icon
-          accessibilityLabel="CV Builder document logo"
+          accessibilityLabel={t('CV Builder document logo')}
           icon={FileText}
           color={Colors.cardSurface}
           size={Spacing.iconSize * 3}
           strokeWidth={Spacing.iconStrokeWidth - Spacing.hairline / 2}
         />
-        <Text style={styles.title}>CV Builder</Text>
-        <Text style={styles.subtitle}>Honest CVs for any country</Text>
+        <AppText style={styles.title}>CV Builder</AppText>
+        <AppText style={styles.subtitle}>Honest CVs for any country</AppText>
       </View>
     </View>
   );

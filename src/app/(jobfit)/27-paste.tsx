@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { getInitialCvText } from '@/features/jobfit/matching';
@@ -28,9 +29,9 @@ export default function PasteScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Paste a job posting" />
-      <Text style={styles.bodyText}>
+      <AppText style={styles.bodyText}>
         We compare it with your profile and verified vault facts. Nothing is sent anywhere.
-      </Text>
+      </AppText>
       <TextField
         label="Job description"
         multiline
@@ -44,9 +45,9 @@ export default function PasteScreen() {
         value={posting}
       />
       {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={styles.error}>
           {error}
-        </Text>
+        </AppText>
       ) : null}
       <Button label="Analyze match" onPress={analyze} />
     </OnboardingScreen>

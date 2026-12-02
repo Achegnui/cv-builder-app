@@ -1,18 +1,34 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
+import {
+  Button,
+  Card,
+  ExportPreview,
+  OnboardingScreen,
+  ScreenHeader,
+  useTranslate,
+} from '@/components';
+import { createCvPdfHtml } from '@/features/export/pdf';
+import { useLanguageStore } from '@/store/language';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ExportScreen() {
   const profile = useCvBuilderStore((state) => state.profile);
   const settings = useCvBuilderStore((state) => state.exportSettings);
+  const language = useLanguageStore((state) => state.language);
   const hasPhone = Boolean(profile.personal.phone.trim());
-  const [downloadMessage, setDownloadMessage] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState('');
+  const [exportError, setExportError] = useState('');
+  const t = useTranslate();
 
-  const download = () => {
+  const downloadPdf = async () => {
     if (!hasPhone) {
       return;
     }
@@ -22,7 +38,61 @@ export default function ExportScreen() {
       return;
     }
 
-    setDownloadMessage('CV downloads are coming soon.');
+    setIsExporting(true);
+    setExportMessage('');
+    setExportError('');
+
+    try {
+      const html = createCvPdfHtml(profile, settings, language);
+
+      if (Platform.OS === 'web') {
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+          throw new Error('Could not open the print window');
+        }
+
+        printWindow.opener = null;
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        setExportMessage('Print dialog opened. Choose Save as PDF to create a file.');
+        return;
+      }
+
+      const { uri } = await Print.printToFileAsync({ html });
+      if (!(await Sharing.isAvailableAsync())) {
+        setExportError('File sharing is not available on this device.');
+        return;
+      }
+
+      await Sharing.shareAsync(uri, {
+        dialogTitle: t('Share your CV'),
+        mimeType: 'application/pdf',
+        UTI: '.pdf',
+      });
+      setExportMessage('PDF ready to share.');
+    } catch (error) {
+      console.error('PDF export failed:', error);
+      setExportError('Could not create or share the PDF. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const downloadWord = () => {
+    if (!hasPhone) {
+      return;
+    }
+
+    if (!settings.exportsUnlocked) {
+      router.push('/(account)/33-pricing');
+      return;
+    }
+
+    setExportMessage('CV downloads are coming soon.');
+    setExportError('');
   };
 
   return (
@@ -30,10 +100,10 @@ export default function ExportScreen() {
       <ScreenHeader onBack={() => router.back()} title="Export" />
       {!hasPhone ? (
         <Card style={styles.warning}>
-          <Text style={styles.warningTitle}>1 placeholder left</Text>
-          <Text style={styles.warningText}>
+          <AppText style={styles.warningTitle}>1 placeholder left</AppText>
+          <AppText style={styles.warningText}>
             Add your phone number in Personal info before exporting.
-          </Text>
+          </AppText>
           <Button
             label="Add phone number"
             onPress={() => router.push('/(profile)/10-personal')}
@@ -42,22 +112,40 @@ export default function ExportScreen() {
         </Card>
       ) : null}
       <Card>
-        <Text style={styles.cvTitle}>Remote junior dev</Text>
-        <Text style={styles.cvDetails}>
-          {settings.country} format, {settings.template}, {settings.paperSize}
-        </Text>
+        <AppText style={styles.cvTitle}>Remote junior dev</AppText>
+        <AppText style={styles.cvDetails} translate={false}>
+          {`${t(settings.country)} ${t('format')}, ${t(settings.template)}, ${t(settings.paperSize)}`}
+        </AppText>
       </Card>
       <ExportPreview
         profile={profile}
         settings={settings}
         showWatermark={!settings.exportsUnlocked}
       />
-      <Button disabled={!hasPhone} label="Download PDF" onPress={download} />
-      <Button disabled={!hasPhone} label="Download Word" onPress={download} variant="ghost" />
-      {downloadMessage ? <Text style={styles.freeNote}>{downloadMessage}</Text> : null}
-      <Text style={styles.freeNote}>
+      <Button
+        disabled={!hasPhone || isExporting}
+        label={isExporting ? 'Creating PDF…' : 'Download PDF'}
+        onPress={downloadPdf}
+      />
+      <Button
+        disabled={!hasPhone || isExporting}
+        label="Download Word"
+        onPress={downloadWord}
+        variant="ghost"
+      />
+      {exportMessage ? (
+        <AppText accessibilityRole="status" style={styles.freeNote}>
+          {exportMessage}
+        </AppText>
+      ) : null}
+      {exportError ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {exportError}
+        </AppText>
+      ) : null}
+      <AppText style={styles.freeNote}>
         {settings.exportsUnlocked ? 'Exports are unlocked.' : 'Free exports carry a watermark.'}
-      </Text>
+      </AppText>
     </OnboardingScreen>
   );
 }
@@ -92,6 +180,12 @@ const styles = StyleSheet.create({
   },
   freeNote: {
     color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+    textAlign: 'center',
+  },
+  error: {
+    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',

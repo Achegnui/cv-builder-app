@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen } from '@/components';
+import { Button, Card, EmptyState, OnboardingScreen, useTranslate } from '@/components';
 import { useCvBuilderStore, type VaultFact } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -12,10 +13,10 @@ export default function VaultScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <View style={styles.heading}>
-        <Text style={styles.title}>Evidence vault</Text>
-        <Text style={styles.description}>
+        <AppText style={styles.title}>Evidence vault</AppText>
+        <AppText style={styles.description}>
           Facts the AI is allowed to use. Verified means you confirmed it.
-        </Text>
+        </AppText>
       </View>
 
       {facts.length ? (
@@ -27,9 +28,10 @@ export default function VaultScreen() {
           />
         ))
       ) : (
-        <Card>
-          <Text style={styles.description}>Your vault is empty. Add a fact you can stand behind.</Text>
-        </Card>
+        <EmptyState
+          description="Add a fact you can stand behind."
+          title="Your vault is empty"
+        />
       )}
 
       <Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />
@@ -38,20 +40,22 @@ export default function VaultScreen() {
 }
 
 function VaultFactRow({ fact, onToggle }: { fact: VaultFact; onToggle: () => void }) {
+  const t = useTranslate();
+
   return (
     <Pressable
-      accessibilityLabel={`${fact.label}, ${fact.verified ? 'Verified' : 'Unverified'}`}
+      accessibilityLabel={`${fact.label}, ${t(fact.verified ? 'Verified' : 'Unverified')}`}
       accessibilityRole="switch"
       accessibilityState={{ checked: fact.verified }}
       onPress={onToggle}
       style={styles.factPressable}>
       <Card style={styles.factCard}>
         <View style={styles.factCopy}>
-          <Text style={styles.factLabel}>{fact.label}</Text>
-          <Text style={styles.description}>{fact.category}</Text>
-          <Text style={fact.verified ? styles.verifiedText : styles.unverifiedText}>
+          <AppText style={styles.factLabel} translate={false}>{fact.label}</AppText>
+          <AppText style={styles.description} translate={false}>{fact.category}</AppText>
+          <AppText style={fact.verified ? styles.verifiedText : styles.unverifiedText}>
             {fact.verified ? 'Verified' : 'Unverified'}
-          </Text>
+          </AppText>
         </View>
         <View
           accessibilityElementsHidden

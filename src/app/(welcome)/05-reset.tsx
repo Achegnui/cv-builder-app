@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, TextField } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -12,8 +13,8 @@ export default function ResetScreen() {
   return (
     <OnboardingScreen>
       <View style={styles.intro}>
-        <Text style={styles.title}>Reset your password</Text>
-        <Text style={styles.subtitle}>Enter your email and we will send a secure link.</Text>
+        <AppText style={styles.title}>Reset your password</AppText>
+        <AppText style={styles.subtitle}>Enter your email and we will send a secure link.</AppText>
       </View>
 
       <TextField
@@ -29,7 +30,7 @@ export default function ResetScreen() {
         label="Send reset link"
         onPress={() => setMessage('This local demo does not send reset emails yet.')}
       />
-      {message ? <Text style={styles.notice}>{message}</Text> : null}
+      {message ? <AppText style={styles.notice}>{message}</AppText> : null}
 
       <View style={styles.actions}>
         <Button

@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Chip, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { skillSchema, type SkillForm } from '@/features/profile/schemas';
@@ -56,7 +57,7 @@ export default function SkillsScreen() {
       <ScreenHeader onBack={() => router.back()} title="Skills" />
       {skillGroups.map((group) => (
         <View key={group.key} style={styles.group}>
-          <Text style={styles.groupTitle}>{group.label}</Text>
+          <AppText style={styles.groupTitle}>{group.label}</AppText>
           <View style={styles.chipRow}>
             {profile.skills[group.key].length ? (
               profile.skills[group.key].map((skill) => (
@@ -65,16 +66,17 @@ export default function SkillsScreen() {
                   label={`${skill}  ×`}
                   onPress={() => removeSkill(group.key, skill)}
                   selected
+                  translate={false}
                 />
               ))
             ) : (
-              <Text style={styles.emptyText}>No skills added</Text>
+              <AppText style={styles.emptyText}>No skills added</AppText>
             )}
           </View>
         </View>
       ))}
       <View style={styles.groupPicker}>
-        <Text style={styles.label}>Add to group</Text>
+        <AppText style={styles.label}>Add to group</AppText>
         <View style={styles.chipRow}>
           {skillGroups.map((group) => (
             <Chip

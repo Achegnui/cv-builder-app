@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, TextField } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -15,7 +16,7 @@ export default function SignUpScreen() {
 
   return (
     <OnboardingScreen>
-      <Text style={styles.title}>Create your account</Text>
+      <AppText style={styles.title}>Create your account</AppText>
 
       <TextField
         autoCapitalize="none"
@@ -39,12 +40,12 @@ export default function SignUpScreen() {
           accessibilityRole="button"
           onPress={() => router.navigate('/(welcome)/05-reset')}
           style={styles.resetLink}>
-          <Text style={styles.resetText}>Forgot password?</Text>
+          <AppText style={styles.resetText}>Forgot password?</AppText>
         </Pressable>
       </View>
 
       <Button label="Sign up" onPress={continueToHome} />
-      <Text style={styles.divider}>or</Text>
+      <AppText style={styles.divider}>or</AppText>
       <Button
         label="Continue with phone number"
         variant="ghost"
@@ -52,9 +53,9 @@ export default function SignUpScreen() {
       />
 
       <View style={styles.footer}>
-        <Text style={styles.privacy}>
+        <AppText style={styles.privacy}>
           We never store your CV text in logs.
-        </Text>
+        </AppText>
       </View>
     </OnboardingScreen>
   );

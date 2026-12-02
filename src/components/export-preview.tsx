@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
-
+import { StyleSheet, View } from 'react-native';
+import { AppText, useTranslate } from '@/components/app-text';
 import type { CvProfile } from '@/features/profile/types';
 import type { ExportSettings } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -24,8 +24,9 @@ export function ExportPreview({
   compact = false,
   showWatermark = false,
 }: ExportPreviewProps) {
+  const t = useTranslate();
   const accent = settings.blackOnly ? Colors.ink : accentColors[settings.accentColor];
-  const name = profile.personal.fullName.trim() || 'Your name';
+  const name = profile.personal.fullName.trim() || t('Your name');
   const contacts = [
     profile.personal.email,
     profile.personal.phone,
@@ -33,10 +34,16 @@ export function ExportPreview({
   ].filter(Boolean);
   const skills = Object.values(profile.skills).flat().slice(0, 4);
   const showPhotoAndBirthDate = settings.country === 'German';
+  const roleLine = profile.experience[0]
+    ? `${profile.experience[0].title || t('Role')} · ${profile.experience[0].company || t('Company')}`
+    : t('Your experience appears here.');
+  const summaryLine = profile.summary.trim() || t('Your professional summary appears here.');
+  const skillsLine = skills.length ? skills.join(' · ') : t('Your skills appear here.');
 
   return (
     <View
-      accessibilityLabel={`${settings.template} CV preview for ${settings.country}`}
+      accessibilityLabel={`${t(settings.template)} ${t('CV preview for')} ${t(settings.country)}`}
+      accessibilityRole="summary"
       style={[
         styles.paper,
         compact ? styles.compactPaper : styles.fullPaper,
@@ -51,8 +58,9 @@ export function ExportPreview({
       <View style={styles.header}>
         {settings.template === 'Modern' ? <View style={[styles.sideRule, { backgroundColor: accent }]} /> : null}
         <View style={styles.headerContent}>
-          <Text
+          <AppText
             numberOfLines={1}
+            translate={false}
             style={[
               styles.name,
               compact && styles.compactName,
@@ -60,47 +68,47 @@ export function ExportPreview({
               settings.template === 'Academic' && styles.centered,
             ]}>
             {name}
-          </Text>
-          <Text
+          </AppText>
+          <AppText
             numberOfLines={1}
+            translate={false}
             style={[styles.contact, settings.template === 'Academic' && styles.centered]}>
-            {contacts.length ? contacts.join(' · ') : 'Add your contact details'}
-          </Text>
+            {contacts.length ? contacts.join(' · ') : t('Add your contact details')}
+          </AppText>
         </View>
         {showPhotoAndBirthDate ? (
           <View style={styles.photoSlot}>
-            <Text style={styles.photoText}>Photo</Text>
+            <AppText style={styles.photoText}>Photo</AppText>
           </View>
         ) : null}
       </View>
       {showPhotoAndBirthDate ? (
-        <Text style={styles.birthDate}>Date of birth: not provided</Text>
+        <AppText style={styles.birthDate}>Date of birth: not provided</AppText>
       ) : null}
       <PreviewSection
         accent={accent}
         compact={compact}
         heading="SUMMARY"
-        text={profile.summary.trim() || 'Your professional summary appears here.'}
+        text={summaryLine}
+        translate={false}
       />
       <PreviewSection
         accent={accent}
         compact={compact}
         heading="EXPERIENCE"
-        text={
-          profile.experience[0]
-            ? `${profile.experience[0].title || 'Role'} · ${profile.experience[0].company || 'Company'}`
-            : 'Your experience appears here.'
-        }
+        text={roleLine}
+        translate={false}
       />
       <PreviewSection
         accent={accent}
         compact={compact}
         heading="SKILLS"
-        text={skills.length ? skills.join(' · ') : 'Your skills appear here.'}
+        text={skillsLine}
+        translate={false}
       />
       {showWatermark ? (
         <View pointerEvents="none" style={styles.watermark}>
-          <Text style={styles.watermarkText}>CV BUILDER - FREE</Text>
+          <AppText style={styles.watermarkText}>CV BUILDER - FREE</AppText>
         </View>
       ) : null}
     </View>
@@ -112,15 +120,16 @@ type PreviewSectionProps = {
   compact: boolean;
   heading: string;
   text: string;
+  translate?: boolean;
 };
 
-function PreviewSection({ accent, compact, heading, text }: PreviewSectionProps) {
+function PreviewSection({ accent, compact, heading, text, translate = true }: PreviewSectionProps) {
   return (
     <View style={[styles.section, compact && styles.compactSection]}>
-      <Text style={[styles.sectionHeading, { color: accent }]}>{heading}</Text>
-      <Text numberOfLines={compact ? 1 : 2} style={styles.sectionText}>
+      <AppText style={[styles.sectionHeading, { color: accent }]}>{heading}</AppText>
+      <AppText numberOfLines={compact ? 1 : 2} style={styles.sectionText} translate={translate}>
         {text}
-      </Text>
+      </AppText>
       <View style={styles.textLines}>
         <View style={styles.line} />
         {!compact ? <View style={[styles.line, styles.shortLine]} /> : null}

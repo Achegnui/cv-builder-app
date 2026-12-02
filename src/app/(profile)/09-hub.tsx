@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { ChevronRight, CircleCheck } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, Icon, OnboardingScreen } from '@/components';
+import { Button, Card, Icon, OnboardingScreen, useTranslate } from '@/components';
 import { getProfileCompletion, getProfileSectionStatus } from '@/features/profile/completion';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -57,56 +58,60 @@ export default function ProfileHubScreen() {
   const sectionStatus = getProfileSectionStatus(profile);
   const completion = getProfileCompletion(profile);
   const completedCount = Object.values(sectionStatus).filter(Boolean).length;
+  const t = useTranslate();
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
-      <Text style={styles.title}>Your profile</Text>
+      <AppText style={styles.title}>Your profile</AppText>
 
       <Card style={styles.progressCard}>
         <View style={styles.progressHeading}>
-          <Text style={styles.sectionTitle}>{completion}% complete</Text>
-          <Text style={styles.status}>
+          <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            {completion}% complete
+          </AppText>
+          <AppText style={styles.status}>
             {completedCount === 0 ? 'Getting started' : `${completedCount} of 7 sections`}
-          </Text>
+          </AppText>
         </View>
         <View
-          accessibilityLabel={`${completion}% profile complete`}
+          accessibilityLabel={t(`${completion}% profile complete`)}
           accessibilityRole="progressbar"
           accessibilityValue={{ max: 100, min: 0, now: completion }}
           style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${completion}%` }]} />
         </View>
-        <Text style={styles.description}>
+        <AppText style={styles.description}>
           {completion === 100
             ? 'Your profile sections are ready.'
             : 'Fill in sections to build a stronger profile.'}
-        </Text>
+        </AppText>
       </Card>
 
       <View style={styles.sectionList}>
         {sections.map((section) => {
           const isComplete = sectionStatus[section.key];
-          const detail = getSectionDescription(section.key, profile, section.description);
+          const detail = getSectionDescription(section.key, profile, section.description, t);
 
           return (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={t(section.title)}
               key={section.key}
               onPress={() => router.navigate(section.route)}
               style={styles.sectionPressable}>
               <Card style={styles.sectionCard}>
                 <View style={styles.sectionCopy}>
-                  <Text style={styles.sectionTitle}>{section.title}</Text>
-                  <Text style={styles.description}>{detail}</Text>
+                  <AppText style={styles.sectionTitle}>{section.title}</AppText>
+                  <AppText style={styles.description} translate={false}>{detail}</AppText>
                 </View>
                 {isComplete ? (
                   <View style={styles.completeStatus}>
                     <CircleCheck color={Colors.primary} size={Spacing.iconSize} />
-                    <Text style={styles.completeText}>Complete</Text>
+                    <AppText style={styles.completeText}>Complete</AppText>
                   </View>
                 ) : (
                   <View style={styles.incompleteStatus}>
-                    <Text style={styles.incompleteText}>To do</Text>
+                    <AppText style={styles.incompleteText}>To do</AppText>
                     <Icon color={Colors.mutedText} icon={ChevronRight} />
                   </View>
                 )}
@@ -124,30 +129,31 @@ function getSectionDescription(
   key: (typeof sections)[number]['key'],
   profile: ReturnType<typeof useCvBuilderStore.getState>['profile'],
   fallback: string,
+  t: (text: string) => string,
 ) {
   switch (key) {
     case 'experience':
       return profile.experience.length
-        ? `${profile.experience.length} role${profile.experience.length === 1 ? '' : 's'} added`
-        : 'Not started';
+        ? t(`${profile.experience.length} role${profile.experience.length === 1 ? '' : 's'} added`)
+        : t('Not started');
     case 'projects':
       return profile.projects.length
-        ? `${profile.projects.length} project${profile.projects.length === 1 ? '' : 's'} added`
-        : 'Not started';
+        ? t(`${profile.projects.length} project${profile.projects.length === 1 ? '' : 's'} added`)
+        : t('Not started');
     case 'more': {
       const count = Object.values(profile.more).reduce((total, items) => total + items.length, 0);
-      return count ? `${count} item${count === 1 ? '' : 's'} added` : 'Not started';
+      return count ? t(`${count} item${count === 1 ? '' : 's'} added`) : t('Not started');
     }
     case 'skills': {
       const count = Object.values(profile.skills).reduce((total, items) => total + items.length, 0);
-      return count ? `${count} skill${count === 1 ? '' : 's'} added` : 'Not started';
+      return count ? t(`${count} skill${count === 1 ? '' : 's'} added`) : t('Not started');
     }
     case 'personal':
-      return profile.personal.fullName ? profile.personal.fullName : fallback;
+      return profile.personal.fullName || t(fallback);
     case 'summary':
-      return profile.summary ? 'Summary added' : fallback;
+      return profile.summary ? t('Summary added') : t(fallback);
     case 'education':
-      return profile.education.degree ? profile.education.degree : fallback;
+      return profile.education.degree || t(fallback);
   }
 }
 

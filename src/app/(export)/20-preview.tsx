@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, Chip, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
 import type { ExportSettings } from '@/store/cv-builder';
@@ -35,7 +36,7 @@ export default function PreviewScreen() {
       </View>
       <ExportPreview profile={profile} settings={settings} />
       <Card style={styles.warning}>
-        <Text style={styles.warningText}>{countryNotes[settings.country]}</Text>
+        <AppText style={styles.warningText}>{countryNotes[settings.country]}</AppText>
       </Card>
       <Button label="Continue to export" onPress={() => router.push('/(export)/21-export')} />
     </OnboardingScreen>

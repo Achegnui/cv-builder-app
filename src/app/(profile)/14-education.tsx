@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { educationSchema, type EducationForm } from '@/features/profile/schemas';
@@ -44,9 +45,9 @@ export default function EducationScreen() {
         </View>
       </View>
       <Card style={styles.hint}>
-        <Text style={styles.hintText}>
+        <AppText style={styles.hintText}>
           Classification and GPA are separate fields so the two are never mixed up.
-        </Text>
+        </AppText>
       </Card>
       <Button label="Save" onPress={() => void save()} />
     </OnboardingScreen>

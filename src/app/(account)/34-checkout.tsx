@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -35,10 +36,10 @@ export default function CheckoutScreen() {
             onPress={() => setPaymentMethod(method)}
             style={styles.methodTarget}>
             <Card style={[styles.methodCard, selected && styles.selectedMethod]}>
-              <Text style={styles.methodTitle}>{method}</Text>
-              <Text style={styles.methodDescription}>
+              <AppText style={styles.methodTitle}>{method}</AppText>
+              <AppText style={styles.methodDescription}>
                 {method === 'Mobile money' ? 'Approve on your phone' : 'Visa or Mastercard'}
-              </Text>
+              </AppText>
             </Card>
           </Pressable>
         );
@@ -53,7 +54,7 @@ export default function CheckoutScreen() {
         />
       ) : null}
       <View style={styles.actions}>
-        <Text style={styles.disclaimer}>Demo checkout only. No payment will be processed.</Text>
+        <AppText style={styles.disclaimer}>Demo checkout only. No payment will be processed.</AppText>
         <Button label="Complete demo checkout" onPress={completeFakePayment} />
       </View>
     </OnboardingScreen>

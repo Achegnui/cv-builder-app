@@ -1,0 +1,187 @@
+import type { CvProfile } from '../profile/types';
+import type { ExportSettings } from '../../store/cv-builder';
+import { translateText, type Language } from '../../localization/messages';
+import { Colors } from '../../theme/colors';
+import { Spacing } from '../../theme/spacing';
+import { Fonts } from '../../theme/typography';
+
+const accentColors: Record<ExportSettings['accentColor'], string> = {
+  teal: Colors.primary,
+  ink: Colors.ink,
+  orange: Colors.alertAccent,
+  plain: Colors.ink,
+};
+
+const htmlEntities: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => htmlEntities[character] ?? character);
+}
+
+export function createCvPdfHtml(
+  profile: CvProfile,
+  settings: ExportSettings,
+  language: Language,
+): string {
+  const t = (message: string) => escapeHtml(translateText(message, language));
+  const text = (value: string) => escapeHtml(value);
+  const accent = settings.blackOnly ? Colors.ink : accentColors[settings.accentColor];
+  const contactDetails = [
+    profile.personal.email,
+    profile.personal.phone,
+    profile.personal.location,
+    profile.personal.link,
+  ].filter(Boolean);
+  const savedName = profile.personal.fullName.trim();
+  const fullName = savedName ? text(savedName) : t('Your name');
+  const summary = profile.summary.trim();
+  const skills = Object.values(profile.skills).flat();
+  const moreSections = [
+    { title: 'Certifications', values: profile.more.certifications },
+    { title: 'Awards', values: profile.more.awards },
+    { title: 'Languages', values: profile.more.languages },
+    { title: 'Publications', values: profile.more.publications },
+    { title: 'Grants', values: profile.more.grants },
+  ]
+    .filter((section) => section.values.length > 0)
+    .map(
+      (section) => `
+        <section>
+          <h2>${t(section.title)}</h2>
+          <ul>${section.values.map((value) => `<li>${text(value)}</li>`).join('')}</ul>
+        </section>`,
+    )
+    .join('');
+  const experience = profile.experience
+    .map((role) => {
+      const dateRange = [
+        text(role.start),
+        role.end === 'Present' ? t('Present') : text(role.end),
+      ]
+        .filter(Boolean)
+        .join(' – ');
+      return `
+        <article>
+          <div class="entry-heading">
+            <h3>${text(role.title)}</h3>
+            <span>${dateRange}</span>
+          </div>
+          <p class="secondary">${text(role.company)}</p>
+          ${role.result ? `<p>${text(role.result)}</p>` : ''}
+        </article>`;
+    })
+    .join('');
+  const education = [profile.education.degree, profile.education.school].some((value) => value.trim())
+    ? `
+      <section>
+        <h2>${t('Education')}</h2>
+        <h3>${text(profile.education.degree)}</h3>
+        <p class="secondary">${text(profile.education.school)}</p>
+        ${profile.education.classification ? `<p>${text(profile.education.classification)}</p>` : ''}
+        ${profile.education.gpa ? `<p>${t('GPA')}: ${text(profile.education.gpa)}</p>` : ''}
+      </section>`
+    : '';
+  const projectContent = profile.projects
+    .map(
+      (project) => `
+        <article>
+          <h3>${text(project.title)}</h3>
+          ${project.stack ? `<p class="secondary">${text(project.stack)}</p>` : ''}
+          ${project.link ? `<p>${text(project.link)}</p>` : ''}
+          ${project.result ? `<p>${text(project.result)}</p>` : ''}
+        </article>`,
+    )
+    .join('');
+  const experienceSection = experience
+    ? `<section><h2>${t('Experience')}</h2>${experience}</section>`
+    : '';
+  const skillsSection = skills.length
+    ? `<section><h2>${t('Skills')}</h2><ul>${skills.map((skill) => `<li>${text(skill)}</li>`).join('')}</ul></section>`
+    : '';
+  const projectsSection = projectContent
+    ? `<section><h2>${t('Projects')}</h2>${projectContent}</section>`
+    : '';
+  const showWatermark = !settings.exportsUnlocked;
+  const languageCode = language === 'Français' ? 'fr' : 'en';
+  const paperSize = settings.paperSize === 'A4' ? 'A4' : 'Letter';
+  const nameFontSize = Fonts.size.screenTitle;
+  const bodyFontSize = Fonts.size.body;
+  const sectionFontSize = Fonts.size.sectionTitle;
+  const sectionGap = Spacing.sectionGap;
+  const contentGap = settings.spacing === 'Compact' ? Spacing.small : sectionGap;
+  const pagePadding = Spacing.large;
+  const templateClass = settings.template.toLowerCase();
+  const spacingClass = settings.spacing.toLowerCase();
+  const countryNote =
+    settings.country === 'German'
+      ? `<p class="secondary">${t('Photo and date of birth are shown in this preview. Include personal details only when appropriate for the role.')}</p>`
+      : '';
+
+  return `<!doctype html>
+<html lang="${languageCode}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${fullName}</title>
+    <style>
+      @page { size: ${paperSize}; margin: ${pagePadding}px; }
+      * { box-sizing: border-box; }
+      body {
+        color: ${Colors.ink};
+        font-family: '${Fonts.family.body}', Arial, sans-serif;
+        font-size: ${bodyFontSize}px;
+        line-height: 1.45;
+        margin: 0;
+      }
+      header { border-bottom: 2px solid ${accent}; margin-bottom: ${sectionGap}px; padding-bottom: ${sectionGap / 2}px; }
+      h1 { color: ${accent}; font-family: '${Fonts.family.heading}', Arial, sans-serif; font-size: ${nameFontSize}px; margin: 0 0 4px; }
+      h2 { border-bottom: 1px solid ${accent}; color: ${accent}; font-size: ${sectionFontSize}px; margin: ${contentGap}px 0 8px; padding-bottom: 3px; text-transform: uppercase; }
+      h3 { font-size: ${bodyFontSize}px; margin: 8px 0 2px; }
+      p { margin: 3px 0 6px; overflow-wrap: anywhere; }
+      ul { margin: 4px 0; padding-left: ${sectionGap}px; }
+      li { margin: 2px 0; }
+      .contact, .secondary, .entry-heading span { color: ${Colors.mutedText}; }
+      .entry-heading { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px ${sectionGap / 2}px; justify-content: space-between; }
+      article { margin: 0 0 8px; page-break-inside: avoid; }
+      section { page-break-inside: avoid; }
+      .template-modern header { border-bottom: 0; border-left: 3px solid ${accent}; padding-left: ${Spacing.medium}px; }
+      .template-compact h2 { margin-top: ${Spacing.small}px; }
+      .template-academic header { text-align: center; }
+      .template-academic h2 { text-transform: none; }
+      .spacing-compact article { margin-bottom: ${Spacing.small}px; }
+      .watermark {
+        color: ${Colors.mutedText};
+        font-family: '${Fonts.family.heading}', Arial, sans-serif;
+        font-size: ${Fonts.size.screenTitle}px;
+        left: 0;
+        opacity: 0.18;
+        position: fixed;
+        right: 0;
+        text-align: center;
+        top: 48%;
+        transform: rotate(-24deg);
+      }
+    </style>
+  </head>
+  <body class="template-${templateClass} spacing-${spacingClass}">
+    <header>
+      <h1>${fullName}</h1>
+      ${contactDetails.length ? `<p class="contact">${contactDetails.map(text).join(' · ')}</p>` : ''}
+    </header>
+    ${countryNote}
+    ${summary ? `<section><h2>${t('Summary')}</h2><p>${text(summary)}</p></section>` : ''}
+    ${experienceSection}
+    ${education}
+    ${skillsSection}
+    ${projectsSection}
+    ${moreSections}
+    ${showWatermark ? `<div class="watermark">${t('CV BUILDER - FREE')}</div>` : ''}
+  </body>
+</html>`;
+}

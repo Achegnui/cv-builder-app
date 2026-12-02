@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -29,7 +30,7 @@ export default function AddFactScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Add a fact" />
-      <Text style={styles.description}>A number, tool or result you can stand behind.</Text>
+      <AppText style={styles.description}>A number, tool or result you can stand behind.</AppText>
       <TextField
         autoCapitalize="sentences"
         label="What is it?"

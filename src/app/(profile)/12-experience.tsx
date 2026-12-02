@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { ArrowDown, ArrowUp, Pencil } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, Icon, OnboardingScreen, ScreenHeader } from '@/components';
+import { Button, Card, EmptyState, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
 import type { ExperienceRole } from '@/features/profile/types';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -53,11 +54,12 @@ export default function ExperienceScreen() {
           />
         ))
       ) : (
-        <Card>
-          <Text style={styles.description}>No roles yet. Add one to show your experience.</Text>
-        </Card>
+        <EmptyState
+          description="Add one to show your experience."
+          title="No roles yet"
+        />
       )}
-      <Text style={styles.description}>Use the arrows to reorder roles. Newest first works well.</Text>
+      <AppText style={styles.description}>Use the arrows to reorder roles. Newest first works well.</AppText>
       <Button label="Add role" onPress={() => openRole()} />
     </OnboardingScreen>
   );
@@ -82,29 +84,31 @@ function ExperienceCard({
   onMoveDown,
   onRemove,
 }: ExperienceCardProps) {
+  const t = useTranslate();
+
   return (
     <Card>
       <View style={styles.roleHeading}>
         <View style={styles.roleCopy}>
-          <Text style={styles.roleTitle}>{role.title}</Text>
-          <Text style={styles.description}>
+          <AppText style={styles.roleTitle} translate={false}>{role.title}</AppText>
+          <AppText style={styles.description} translate={false}>
             {role.company}
             {role.start ? `, ${role.start}` : ''}
             {role.end ? ` to ${role.end}` : ''}
-          </Text>
+          </AppText>
         </View>
         <Pressable
-          accessibilityLabel={`Edit ${role.title}`}
+          accessibilityLabel={t(`Edit ${role.title}`)}
           accessibilityRole="button"
           onPress={onEdit}
           style={styles.iconButton}>
           <Icon color={Colors.primary} icon={Pencil} />
         </Pressable>
       </View>
-      <Text style={styles.result}>{role.result}</Text>
+      <AppText style={styles.result} translate={false}>{role.result}</AppText>
       <View style={styles.actions}>
         <Pressable
-          accessibilityLabel={`Move ${role.title} up`}
+          accessibilityLabel={t(`Move ${role.title} up`)}
           accessibilityRole="button"
           disabled={index === 0}
           onPress={onMoveUp}
@@ -112,7 +116,7 @@ function ExperienceCard({
           <Icon color={Colors.primary} icon={ArrowUp} />
         </Pressable>
         <Pressable
-          accessibilityLabel={`Move ${role.title} down`}
+          accessibilityLabel={t(`Move ${role.title} down`)}
           accessibilityRole="button"
           disabled={index === total - 1}
           onPress={onMoveDown}
@@ -123,7 +127,7 @@ function ExperienceCard({
           accessibilityRole="button"
           onPress={onRemove}
           style={styles.removeButton}>
-          <Text style={styles.removeText}>Remove</Text>
+          <AppText style={styles.removeText}>Remove</AppText>
         </Pressable>
       </View>
     </Card>
