@@ -2,6 +2,7 @@ export { BottomNav, type BottomNavTab } from './bottom-nav';
 export { Button } from './button';
 export { Card } from './card';
 export { Chip } from './chip';
+export { ExportPreview } from './export-preview';
 export { Icon } from './icon';
 export { OnboardingScreen } from './onboarding-screen';
 export { ProfileFormField } from './profile-form-field';

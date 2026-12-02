@@ -1,5 +1,63 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { router } from 'expo-router';
+import { StyleSheet, Text } from 'react-native';
+
+import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
+import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PricingScreen() {
-  return <PlaceholderScreen number="33" name="Pricing" />;
+  return (
+    <OnboardingScreen contentStyle={styles.content}>
+      <ScreenHeader
+        onBack={() => router.back()}
+        subtitle="Pay once. No trial that renews on its own."
+        title="Fair pricing"
+      />
+      <Card style={styles.featured}>
+        <Text style={styles.badge}>One-time pass</Text>
+        <Text style={styles.price}>[YOUR PRICE]</Text>
+        <Text style={styles.description}>Unlimited exports for 30 days</Text>
+        <Text style={styles.description}>No watermark, PDF and Word</Text>
+      </Card>
+      <Card>
+        <Text style={styles.freeTitle}>Free</Text>
+        <Text style={styles.description}>Build and preview. Exports have a watermark.</Text>
+      </Card>
+      <Button label="Unlock exports" onPress={() => router.push('/(account)/34-checkout')} />
+    </OnboardingScreen>
+  );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    gap: Spacing.sectionGap,
+  },
+  featured: {
+    borderColor: Colors.primary,
+    borderWidth: Spacing.hairline * 2,
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.medium,
+    paddingVertical: Spacing.small,
+    borderRadius: Spacing.radiusPill,
+    backgroundColor: Colors.mint,
+    color: Colors.darkTealText,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.bodySmall,
+  },
+  price: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.bigNumber,
+  },
+  description: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  freeTitle: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.sectionTitle,
+  },
+});

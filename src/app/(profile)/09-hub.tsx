@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChevronRight, CircleCheck } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card, Icon, OnboardingScreen } from '@/components';
+import { Button, Card, Icon, OnboardingScreen } from '@/components';
 import { getProfileCompletion, getProfileSectionStatus } from '@/features/profile/completion';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -115,6 +115,7 @@ export default function ProfileHubScreen() {
           );
         })}
       </View>
+      <Button label="Design and export" onPress={() => router.push('/(export)/18-templates')} />
     </OnboardingScreen>
   );
 }
