@@ -1,5 +1,108 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button, Card, Chip, OnboardingScreen } from '@/components';
+import { useCvBuilderStore, type CvFormat } from '@/store/cv-builder';
+import { Colors, Fonts, Spacing } from '@/theme';
+
+const formatNotes: Record<CvFormat, string> = {
+  US: 'No photo or birth date; Letter page.',
+  UK: 'Keep it concise; include a photo only if asked.',
+  German: 'Include a photo and personal details if relevant.',
+  Europass: 'Use a standard structure with clear sections.',
+  Academic: 'Lead with education, research, and publications.',
+  Technical: 'Highlight tools, projects, and measurable impact.',
+};
+
+const formats: CvFormat[] = ['US', 'UK', 'German', 'Europass', 'Academic', 'Technical'];
 
 export default function NewCvScreen() {
-  return <PlaceholderScreen number="08" name="New CV" />;
+  const [selectedFormat, setSelectedFormat] = useState<CvFormat>('US');
+  const addCv = useCvBuilderStore((state) => state.addCv);
+
+  const createCv = () => {
+    addCv(selectedFormat);
+    router.navigate('/(profile)/09-hub');
+  };
+
+  return (
+    <OnboardingScreen contentStyle={styles.content}>
+      <View style={styles.heading}>
+        <Text style={styles.title}>Pick a format</Text>
+        <Text style={styles.description}>
+          Your profile adapts to each one. Conventions vary by employer.
+        </Text>
+      </View>
+
+      <View style={styles.formatGrid}>
+        {formats.map((format) => (
+          <View key={format} style={styles.formatOption}>
+            <Chip
+              label={format}
+              selected={selectedFormat === format}
+              onPress={() => setSelectedFormat(format)}
+            />
+          </View>
+        ))}
+      </View>
+
+      <Card style={styles.noteCard}>
+        <Text style={styles.noteTitle}>{selectedFormat} format</Text>
+        <Text numberOfLines={1} style={styles.noteText}>
+          {formatNotes[selectedFormat]}
+        </Text>
+      </Card>
+
+      <View style={styles.continueButton}>
+        <Button label="Continue" onPress={createCv} />
+      </View>
+    </OnboardingScreen>
+  );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    gap: Spacing.sectionGap,
+  },
+  heading: {
+    gap: Spacing.small,
+  },
+  title: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.screenTitle,
+  },
+  description: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.body,
+  },
+  formatGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.medium,
+  },
+  formatOption: {
+    width: '48%',
+    alignItems: 'center',
+  },
+  noteCard: {
+    backgroundColor: Colors.mint,
+    borderColor: Colors.mint,
+  },
+  noteTitle: {
+    color: Colors.darkTealText,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  noteText: {
+    color: Colors.darkTealText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
+  },
+  continueButton: {
+    marginTop: 'auto',
+    paddingBottom: Spacing.large,
+  },
+});

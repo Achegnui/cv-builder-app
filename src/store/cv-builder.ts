@@ -1,0 +1,119 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
+
+type CvStatus = 'healthy' | 'issues' | 'inProgress';
+
+export type Cv = {
+  id: string;
+  title: string;
+  format: CvFormat;
+  editedLabel: string;
+  status: CvStatus;
+  issueCount?: number;
+};
+
+export type VaultFact = {
+  id: string;
+  label: string;
+  category: string;
+  verified: boolean;
+};
+
+export type CvHealthIssue = {
+  id: string;
+  title: string;
+  description: string;
+};
+
+type CvBuilderState = {
+  cvs: Cv[];
+  vaultFacts: VaultFact[];
+  cvHealthScore: number;
+  cvHealthIssues: CvHealthIssue[];
+  addCv: (format: CvFormat) => void;
+};
+
+const initialCvs: Cv[] = [
+  {
+    id: 'cv-remote-junior-dev',
+    title: 'Remote junior dev',
+    format: 'US',
+    editedLabel: 'Edited today',
+    status: 'healthy',
+  },
+  {
+    id: 'cv-masters-application',
+    title: 'Masters application',
+    format: 'Academic',
+    editedLabel: 'Edited 2 days ago',
+    status: 'issues',
+    issueCount: 3,
+  },
+  {
+    id: 'cv-internship-uk',
+    title: 'Internship, UK',
+    format: 'UK',
+    editedLabel: 'Edited last week',
+    status: 'inProgress',
+  },
+];
+
+const initialVaultFacts: VaultFact[] = [
+  { id: 'fact-1', label: 'BSc Computer Science', category: 'Education', verified: true },
+  { id: 'fact-2', label: 'University of Bristol', category: 'Education', verified: true },
+  { id: 'fact-3', label: 'First-class honours', category: 'Education', verified: true },
+  { id: 'fact-4', label: 'React and TypeScript', category: 'Skills', verified: true },
+  { id: 'fact-5', label: 'Node.js and Express', category: 'Skills', verified: true },
+  { id: 'fact-6', label: 'PostgreSQL', category: 'Skills', verified: true },
+  { id: 'fact-7', label: 'Built an accessible job board', category: 'Projects', verified: true },
+  { id: 'fact-8', label: 'Cut page load time by 35%', category: 'Experience', verified: true },
+  { id: 'fact-9', label: 'Junior developer internship', category: 'Experience', verified: true },
+  { id: 'fact-10', label: 'Team mentoring', category: 'Experience', verified: false },
+  { id: 'fact-11', label: 'AWS Cloud Practitioner', category: 'Certification', verified: true },
+  { id: 'fact-12', label: 'Open-source contributor', category: 'Projects', verified: false },
+];
+
+const initialHealthIssues: CvHealthIssue[] = [
+  {
+    id: 'gpa-classification',
+    title: 'GPA field holds a classification',
+    description: 'Move your degree classification to its own field.',
+  },
+  {
+    id: 'missing-result',
+    title: 'Add a measurable result to your latest role',
+    description: 'A clear outcome helps employers understand your impact.',
+  },
+];
+
+export const useCvBuilderStore = create<CvBuilderState>()(
+  persist(
+    (set) => ({
+      cvs: initialCvs,
+      vaultFacts: initialVaultFacts,
+      cvHealthScore: 82,
+      cvHealthIssues: initialHealthIssues,
+      addCv: (format) => {
+        set((state) => ({
+          cvs: [
+            {
+              id: `cv-${Date.now()}`,
+              title: `${format} CV`,
+              format,
+              editedLabel: 'Edited just now',
+              status: 'inProgress',
+            },
+            ...state.cvs,
+          ],
+        }));
+      },
+    }),
+    {
+      name: '@cv-builder/home-data',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);
