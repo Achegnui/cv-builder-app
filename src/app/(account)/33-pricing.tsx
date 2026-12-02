@@ -14,7 +14,8 @@ export default function PricingScreen() {
       />
       <Card style={styles.featured}>
         <Text style={styles.badge}>One-time pass</Text>
-        <Text style={styles.price}>[YOUR PRICE]</Text>
+        <Text style={styles.price}>US$4.99</Text>
+        <Text style={styles.description}>Demo price — no real payment</Text>
         <Text style={styles.description}>Unlimited exports for 30 days</Text>
         <Text style={styles.description}>No watermark, PDF and Word</Text>
       </Card>

@@ -10,7 +10,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
 - [x] Doctor and Vault: 23 Doctor, 24 Issue, 25 Vault, 26 Add fact
 - [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
-- [ ] Coach and settings: 31 Coach, 32 Review, 35 Settings
+- [x] Coach and settings: 31 Coach, 32 Review, 35 Settings
 - [x] Account export flow: 33 Pricing, 34 Checkout
 
 ## Decisions
@@ -26,6 +26,8 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Screens 18 to 22 persist template, paper size, accent, spacing, print color, and country choices; country selection controls photo and date-of-birth preview fields. The profile hub opens Templates. Export requires a phone number and watermarks free previews. Screens 33 and 34 provide a local demo unlock that leads to the receipt; actual PDF and Word downloads remain stubs.
 - Screens 23 to 26 analyze the saved profile for duplicate employers, GPA/classification mix-ups, mixed date formats, invalid ranges, and overlaps. Finding details merge duplicate roles, move classifications, normalize dates, or let the user correct dates; Evidence Vault facts can be verified or added locally.
 - Screens 27 to 30 compare local posting keywords with saved skills, experience, and verified vault facts. The estimate is deterministic and labeled as honest; tailoring adds only exact verified fact text, and Accept/Reject persist the CV text and decision locally.
+- Screens 31 and 32 run two scripted interview questions and store only the user's answers; deterministic review flags answers over 100 words and answers without a result indicator, without generating answer text. The dashboard links to Coach.
+- Screen 35 saves the selected language locally, lets users disable data persistence, and requires confirmation before resetting profile, CVs, vault facts, and interview answers. Screens 33 and 34 show a clearly labeled demo price and fake checkout success; no payment is processed.
 
 ## Next
 Prompt 9 in docs/PROMPTS.md

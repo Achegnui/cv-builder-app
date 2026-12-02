@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Zap } from 'lucide-react-native';
+import { MessageCircle, Zap } from 'lucide-react-native';
 
 import { Card, Icon, OnboardingScreen, StatusTag } from '@/components';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -50,6 +50,21 @@ export default function DashboardScreen() {
             <View style={styles.actionCopy}>
               <Text style={styles.sectionTitle}>Check a job posting</Text>
               <Text style={styles.mutedText}>See matches and gaps</Text>
+            </View>
+          </View>
+        </Card>
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.navigate('/(coach)/31-coach')}
+        style={styles.actionPressable}>
+        <Card style={styles.actionCard}>
+          <View style={styles.actionRow}>
+            <Icon icon={MessageCircle} color={Colors.primary} />
+            <View style={styles.actionCopy}>
+              <Text style={styles.sectionTitle}>Practice an interview</Text>
+              <Text style={styles.mutedText}>Answer scripted questions in your own words</Text>
             </View>
           </View>
         </Card>

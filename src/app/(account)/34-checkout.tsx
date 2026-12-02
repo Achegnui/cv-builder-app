@@ -22,7 +22,7 @@ export default function CheckoutScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader
         onBack={() => router.back()}
-        subtitle="One-time pass: [YOUR PRICE]"
+        subtitle="One-time pass: US$4.99 (demo)"
         title="Pay"
       />
       {(['Mobile money', 'Card'] as const).map((method) => {
@@ -53,8 +53,8 @@ export default function CheckoutScreen() {
         />
       ) : null}
       <View style={styles.actions}>
-        <Text style={styles.disclaimer}>Full price shown before you pay. No hidden fees.</Text>
-        <Button label="Pay now (demo)" onPress={completeFakePayment} />
+        <Text style={styles.disclaimer}>Demo checkout only. No payment will be processed.</Text>
+        <Button label="Complete demo checkout" onPress={completeFakePayment} />
       </View>
     </OnboardingScreen>
   );
