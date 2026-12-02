@@ -56,10 +56,15 @@ export default function DashboardScreen() {
       </Pressable>
 
       {healthIssues[0] ? (
-        <Card>
-          <Text style={styles.sectionTitle}>Fix next</Text>
-          <Text style={styles.mutedText}>{healthIssues[0].title}</Text>
-        </Card>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.navigate('/(doctor)/23-doctor')}
+          style={styles.actionPressable}>
+          <Card>
+            <Text style={styles.sectionTitle}>Fix next</Text>
+            <Text style={styles.mutedText}>{healthIssues[0].title}</Text>
+          </Card>
+        </Pressable>
       ) : null}
     </OnboardingScreen>
   );
