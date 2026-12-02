@@ -55,6 +55,8 @@ type CvBuilderState = {
   jobFitPosting: string;
   jobFitCvText: string;
   jobFitDecision: JobFitDecision | null;
+  coachAnswers: string[];
+  saveDataEnabled: boolean;
   addCv: (format: CvFormat) => void;
   updateProfile: (profile: CvProfile) => void;
   updateExportSettings: (settings: Partial<ExportSettings>) => void;
@@ -62,6 +64,10 @@ type CvBuilderState = {
   saveJobFitCvText: (cvText: string, decision: JobFitDecision) => void;
   addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified'>) => void;
   setVaultFactVerified: (id: string, verified: boolean) => void;
+  addCoachAnswer: (answer: string) => void;
+  clearCoachAnswers: () => void;
+  setSaveDataEnabled: (enabled: boolean) => void;
+  clearAllData: () => void;
 };
 
 const initialExportSettings: ExportSettings = {
@@ -127,18 +133,24 @@ const initialHealthIssues: CvHealthIssue[] = [
   },
 ];
 
+const initialState = {
+  cvs: initialCvs,
+  vaultFacts: initialVaultFacts,
+  cvHealthScore: 82,
+  cvHealthIssues: initialHealthIssues,
+  profile: emptyProfile,
+  exportSettings: initialExportSettings,
+  jobFitPosting: '',
+  jobFitCvText: '',
+  jobFitDecision: null,
+  coachAnswers: [],
+  saveDataEnabled: true,
+};
+
 export const useCvBuilderStore = create<CvBuilderState>()(
   persist(
     (set) => ({
-      cvs: initialCvs,
-      vaultFacts: initialVaultFacts,
-      cvHealthScore: 82,
-      cvHealthIssues: initialHealthIssues,
-      profile: emptyProfile,
-      exportSettings: initialExportSettings,
-      jobFitPosting: '',
-      jobFitCvText: '',
-      jobFitDecision: null,
+      ...initialState,
       updateProfile: (profile) => set({ profile }),
       updateExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } })),
@@ -160,6 +172,11 @@ export const useCvBuilderStore = create<CvBuilderState>()(
             currentFact.id === id ? { ...currentFact, verified } : currentFact,
           ),
         })),
+      addCoachAnswer: (answer) =>
+        set((state) => ({ coachAnswers: [...state.coachAnswers, answer] })),
+      clearCoachAnswers: () => set({ coachAnswers: [] }),
+      setSaveDataEnabled: (saveDataEnabled) => set({ saveDataEnabled }),
+      clearAllData: () => set(initialState),
       addCv: (format) => {
         set((state) => ({
           cvs: [
@@ -178,6 +195,14 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) =>
+        state.saveDataEnabled
+          ? state
+          : {
+              ...state,
+              ...initialState,
+              saveDataEnabled: false,
+            },
     },
   ),
 );

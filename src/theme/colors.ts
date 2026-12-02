@@ -16,4 +16,5 @@ export const Colors = {
   alertSurface: '#FCE3D6',
   alertText: '#8A2C0A',
   alertAccent: '#C2410C',
+  overlay: 'rgba(18, 32, 29, 0.45)',
 } as const;
