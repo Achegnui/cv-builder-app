@@ -55,3 +55,22 @@ Rules: touch targets at least 48 px. Every input has a visible label. Status is
 shown with text as well as color. Reusable pieces live in src/components.
 Work one section per task. Do not edit unrelated files. After each task run the
 type-check and lint, then update HANDOFF.md.
+## Git routine (do this at the end of every prompt)
+When a prompt from docs/PROMPTS.md is finished, use its number NN (two digits)
+and a short lowercase name, for example 03 and welcome. Then, in this order:
+1. Run the type-check (npx tsc --noEmit) and the lint script if one exists.
+   If either fails, fix it. Never commit code that fails.
+2. Update HANDOFF.md: tick the finished screens and note any decisions.
+3. Run git status. Stage only intended files with git add. Never stage .env
+   files, node_modules, .tsupgrader, *.lnk files or build output. If something
+   unwanted appears, add it to .gitignore.
+4. Commit: git commit -m "Prompt NN: <short description>"
+5. Create an annotated tag: git tag -a prompt-NN-<name> -m "Prompt NN done: <short description>"
+   If that tag already exists, use prompt-NN-<name>-v2.
+6. Push the branch: git push -u origin HEAD
+   Then push the tag: git push origin prompt-NN-<name>
+7. Show git log --oneline -3 and git tag --list "prompt-*" so I can check.
+Safety rules: never work directly on main (if on main, stop and ask me), never
+use --force or reset --hard, never delete branches or tags, never upgrade
+dependencies, and if any git command fails, stop and show me the exact error
+instead of trying another way.
