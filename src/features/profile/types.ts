@@ -1,0 +1,94 @@
+export type ExperienceRole = {
+  id: string;
+  title: string;
+  company: string;
+  start: string;
+  end: string;
+  result: string;
+};
+
+export type Education = {
+  degree: string;
+  school: string;
+  classification: string;
+  gpa: string;
+};
+
+export type SkillGroup = 'frontend' | 'backend' | 'mobile' | 'other';
+
+export type SkillGroups = Record<SkillGroup, string[]>;
+
+export type Project = {
+  id: string;
+  title: string;
+  stack: string;
+  link: string;
+  result: string;
+};
+
+export type MoreSections = {
+  certifications: string[];
+  awards: string[];
+  languages: string[];
+  publications: string[];
+  grants: string[];
+};
+
+export type CvProfile = {
+  personal: {
+    fullName: string;
+    email: string;
+    phone: string;
+    location: string;
+    link: string;
+  };
+  summary: string;
+  experience: ExperienceRole[];
+  education: Education;
+  skills: SkillGroups;
+  projects: Project[];
+  more: MoreSections;
+};
+
+export const emptyProfile: CvProfile = {
+  personal: {
+    fullName: '',
+    email: '',
+    phone: '',
+    location: '',
+    link: '',
+  },
+  summary: '',
+  experience: [],
+  education: {
+    degree: '',
+    school: '',
+    classification: '',
+    gpa: '',
+  },
+  skills: {
+    frontend: [],
+    backend: [],
+    mobile: [],
+    other: [],
+  },
+  projects: [],
+  more: {
+    certifications: [],
+    awards: [],
+    languages: [],
+    publications: [],
+    grants: [],
+  },
+};
+
+export function createProfileEntryId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+export const skillGroups: { key: SkillGroup; label: string }[] = [
+  { key: 'frontend', label: 'Frontend' },
+  { key: 'backend', label: 'Backend and data' },
+  { key: 'mobile', label: 'Mobile' },
+  { key: 'other', label: 'Other' },
+];
