@@ -30,6 +30,11 @@ export type CvHealthIssue = {
   description: string;
 };
 
+export type JobFitDecision = {
+  factId: string;
+  outcome: 'accepted' | 'rejected';
+};
+
 export type ExportSettings = {
   template: 'Classic' | 'Modern' | 'Compact' | 'Academic';
   paperSize: 'A4' | 'Letter';
@@ -47,9 +52,14 @@ type CvBuilderState = {
   cvHealthIssues: CvHealthIssue[];
   profile: CvProfile;
   exportSettings: ExportSettings;
+  jobFitPosting: string;
+  jobFitCvText: string;
+  jobFitDecision: JobFitDecision | null;
   addCv: (format: CvFormat) => void;
   updateProfile: (profile: CvProfile) => void;
   updateExportSettings: (settings: Partial<ExportSettings>) => void;
+  startJobFit: (posting: string, initialCvText: string) => void;
+  saveJobFitCvText: (cvText: string, decision: JobFitDecision) => void;
   addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified'>) => void;
   setVaultFactVerified: (id: string, verified: boolean) => void;
 };
@@ -126,9 +136,20 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       cvHealthIssues: initialHealthIssues,
       profile: emptyProfile,
       exportSettings: initialExportSettings,
+      jobFitPosting: '',
+      jobFitCvText: '',
+      jobFitDecision: null,
       updateProfile: (profile) => set({ profile }),
       updateExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } })),
+      startJobFit: (posting, initialCvText) =>
+        set((state) => ({
+          jobFitPosting: posting,
+          jobFitCvText: state.jobFitCvText || initialCvText,
+          jobFitDecision: null,
+        })),
+      saveJobFitCvText: (jobFitCvText, jobFitDecision) =>
+        set({ jobFitCvText, jobFitDecision }),
       addVaultFact: (fact) =>
         set((state) => ({
           vaultFacts: [...state.vaultFacts, { ...fact, id: createProfileEntryId(), verified: false }],

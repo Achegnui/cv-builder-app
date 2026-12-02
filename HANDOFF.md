@@ -9,7 +9,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
       14 Education, 15 Skills, 16 Projects, 17 More sections
 - [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
 - [x] Doctor and Vault: 23 Doctor, 24 Issue, 25 Vault, 26 Add fact
-- [ ] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
+- [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
 - [ ] Coach and settings: 31 Coach, 32 Review, 35 Settings
 - [x] Account export flow: 33 Pricing, 34 Checkout
 
@@ -25,6 +25,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Set Expo Router async routes to production-only because SDK 58's default async web routes caused a development server-render error in web development.
 - Screens 18 to 22 persist template, paper size, accent, spacing, print color, and country choices; country selection controls photo and date-of-birth preview fields. The profile hub opens Templates. Export requires a phone number and watermarks free previews. Screens 33 and 34 provide a local demo unlock that leads to the receipt; actual PDF and Word downloads remain stubs.
 - Screens 23 to 26 analyze the saved profile for duplicate employers, GPA/classification mix-ups, mixed date formats, invalid ranges, and overlaps. Finding details merge duplicate roles, move classifications, normalize dates, or let the user correct dates; Evidence Vault facts can be verified or added locally.
+- Screens 27 to 30 compare local posting keywords with saved skills, experience, and verified vault facts. The estimate is deterministic and labeled as honest; tailoring adds only exact verified fact text, and Accept/Reject persist the CV text and decision locally.
 
 ## Next
-Prompt 8 in docs/PROMPTS.md
+Prompt 9 in docs/PROMPTS.md
