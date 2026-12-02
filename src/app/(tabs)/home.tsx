@@ -1,45 +1,78 @@
 import { router } from 'expo-router';
+import { ChevronRight, Zap } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
-import { MessageCircle, Zap } from 'lucide-react-native';
 
-import { Button, Card, EmptyState, Icon, OnboardingScreen, StatusTag } from '@/components';
+import { Button, Card, EmptyState, Icon, OnboardingScreen, useTranslate } from '@/components';
+import { getDoctorFindings } from '@/features/profile/doctor';
+import { getGreeting } from '@/lib/greeting';
+import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
   const cvsCount = useCvBuilderStore((state) => state.cvs.length);
-  const vaultFactsCount = useCvBuilderStore((state) => state.vaultFacts.length);
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
-  const healthIssues = useCvBuilderStore((state) => state.cvHealthIssues);
+  const profile = useCvBuilderStore((state) => state.profile);
+  const userName = useAuthStore((state) => state.user?.name);
+  const findings = getDoctorFindings(profile);
+  const t = useTranslate();
 
   return (
     <OnboardingScreen>
       <View style={styles.heading}>
-        <AppText style={styles.greeting}>Good morning</AppText>
+        <AppText style={styles.greeting}>{getGreeting(userName, new Date())}</AppText>
         <AppText style={styles.title}>Your CV health</AppText>
       </View>
 
-      <Card>
-        <View style={styles.healthRow}>
-          <View>
-            <AppText style={styles.healthScore}>{healthScore}</AppText>
-            <AppText style={styles.mutedText}>out of 100</AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Open CV Doctor')}
+        onPress={() => router.navigate('/(doctor)/23-doctor')}
+        style={styles.healthPressable}>
+        <Card style={styles.healthCard}>
+          <View style={styles.healthRow}>
+            <View style={styles.healthCopy}>
+              <AppText style={styles.healthScore}>{healthScore}</AppText>
+              <AppText style={styles.mutedText}>out of 100. Tap to see why.</AppText>
+            </View>
+            <Icon icon={ChevronRight} color={Colors.mutedText} />
           </View>
-          <StatusTag label={`${healthIssues.length} issues to fix`} status="warning" />
-        </View>
-      </Card>
+        </Card>
+      </Pressable>
 
-      <View style={styles.statsRow}>
-        <Card style={styles.statCard}>
-          <AppText style={styles.statNumber}>{cvsCount}</AppText>
-          <AppText style={styles.mutedText}>CVs</AppText>
-        </Card>
-        <Card style={styles.statCard}>
-          <AppText style={styles.statNumber}>{vaultFactsCount}</AppText>
-          <AppText style={styles.mutedText}>Vault facts</AppText>
-        </Card>
-      </View>
+      <AppText style={styles.sectionTitle}>{`${findings.length} issues to fix`}</AppText>
+      {findings.map((finding) => (
+        <Pressable
+          key={finding.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${t(finding.title)}. ${t(finding.summary)}. ${t('Open issue details')}`}
+          onPress={() =>
+            router.navigate({
+              pathname: '/(doctor)/24-issue',
+              params: { issueId: finding.id },
+            })
+          }
+          style={styles.issuePressable}>
+          <Card style={styles.issueCard}>
+            <View
+              style={[
+                styles.issueIndicator,
+                {
+                  backgroundColor:
+                    finding.kind === 'mixed-date-formats' ? Colors.warningText : Colors.alertAccent,
+                },
+              ]}
+            />
+            <View style={styles.issueCopy}>
+              <AppText style={styles.sectionTitle}>{finding.title}</AppText>
+              <AppText style={styles.mutedText}>{finding.summary}</AppText>
+            </View>
+            <Icon icon={ChevronRight} color={Colors.mutedText} />
+          </Card>
+        </Pressable>
+      ))}
+
       {cvsCount === 0 ? (
         <EmptyState
           action={<Button label="Create a new CV" onPress={() => router.navigate('/(home)/08-new-cv')} />}
@@ -50,6 +83,7 @@ export default function DashboardScreen() {
 
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={`${t('Check a job posting')}. ${t('See matches and gaps')}`}
         onPress={() => router.navigate('/(jobfit)/27-paste')}
         style={styles.actionPressable}>
         <Card style={styles.actionCard}>
@@ -62,33 +96,6 @@ export default function DashboardScreen() {
           </View>
         </Card>
       </Pressable>
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.navigate('/(coach)/31-coach')}
-        style={styles.actionPressable}>
-        <Card style={styles.actionCard}>
-          <View style={styles.actionRow}>
-            <Icon icon={MessageCircle} color={Colors.primary} />
-            <View style={styles.actionCopy}>
-              <AppText style={styles.sectionTitle}>Practice an interview</AppText>
-              <AppText style={styles.mutedText}>Answer scripted questions in your own words</AppText>
-            </View>
-          </View>
-        </Card>
-      </Pressable>
-
-      {healthIssues[0] ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.navigate('/(doctor)/23-doctor')}
-          style={styles.actionPressable}>
-          <Card>
-            <AppText style={styles.sectionTitle}>Fix next</AppText>
-            <AppText style={styles.mutedText}>{healthIssues[0].title}</AppText>
-          </Card>
-        </Pressable>
-      ) : null}
     </OnboardingScreen>
   );
 }
@@ -107,10 +114,19 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
+  healthPressable: {
+    borderRadius: Spacing.radiusCard,
+  },
+  healthCard: {
+    minHeight: Spacing.touchTarget,
+  },
   healthRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  healthCopy: {
+    gap: Spacing.extraSmall,
   },
   healthScore: {
     color: Colors.ink,
@@ -122,17 +138,29 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  statsRow: {
-    flexDirection: 'row',
-    gap: Spacing.sectionGap,
-  },
-  statCard: {
-    flex: 1,
-  },
-  statNumber: {
+  sectionTitle: {
     color: Colors.ink,
     fontFamily: Fonts.family.heading,
-    fontSize: Fonts.size.bigNumber,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  issuePressable: {
+    borderRadius: Spacing.radiusCard,
+    minHeight: Spacing.touchTarget,
+  },
+  issueCard: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: Spacing.sectionGap,
+    minHeight: Spacing.touchTarget,
+  },
+  issueIndicator: {
+    borderRadius: Spacing.radiusPill,
+    height: Spacing.small,
+    width: Spacing.small,
+  },
+  issueCopy: {
+    flex: 1,
+    gap: Spacing.extraSmall,
   },
   actionPressable: {
     borderRadius: Spacing.radiusCard,
@@ -141,17 +169,12 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   actionRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     gap: Spacing.sectionGap,
   },
   actionCopy: {
     flex: 1,
     gap: Spacing.extraSmall,
-  },
-  sectionTitle: {
-    color: Colors.ink,
-    fontFamily: Fonts.family.heading,
-    fontSize: Fonts.size.sectionTitle,
   },
 });
