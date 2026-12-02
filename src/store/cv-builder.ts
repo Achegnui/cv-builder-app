@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { emptyProfile, type CvProfile } from '@/features/profile/types';
+import { createProfileEntryId, emptyProfile, type CvProfile } from '@/features/profile/types';
 
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
@@ -50,6 +50,8 @@ type CvBuilderState = {
   addCv: (format: CvFormat) => void;
   updateProfile: (profile: CvProfile) => void;
   updateExportSettings: (settings: Partial<ExportSettings>) => void;
+  addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified'>) => void;
+  setVaultFactVerified: (id: string, verified: boolean) => void;
 };
 
 const initialExportSettings: ExportSettings = {
@@ -127,6 +129,16 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       updateProfile: (profile) => set({ profile }),
       updateExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } })),
+      addVaultFact: (fact) =>
+        set((state) => ({
+          vaultFacts: [...state.vaultFacts, { ...fact, id: createProfileEntryId(), verified: false }],
+        })),
+      setVaultFactVerified: (id, verified) =>
+        set((state) => ({
+          vaultFacts: state.vaultFacts.map((currentFact) =>
+            currentFact.id === id ? { ...currentFact, verified } : currentFact,
+          ),
+        })),
       addCv: (format) => {
         set((state) => ({
           cvs: [
