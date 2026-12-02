@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
+import { AppText, useTranslate } from '@/components/app-text';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 type ButtonProps = {
@@ -11,10 +12,13 @@ type ButtonProps = {
 
 export function Button({ label, onPress, variant = 'primary', disabled }: ButtonProps) {
   const isPrimary = variant === 'primary';
+  const t = useTranslate();
 
   return (
     <Pressable
+      accessibilityLabel={t(label)}
       accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
       style={[
@@ -22,9 +26,9 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Button
         isPrimary ? styles.primary : styles.ghost,
         disabled && styles.disabled,
       ]}>
-      <Text style={[styles.label, isPrimary ? styles.primaryLabel : styles.ghostLabel]}>
+      <AppText style={[styles.label, isPrimary ? styles.primaryLabel : styles.ghostLabel]}>
         {label}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }

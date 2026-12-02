@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
 import type { ExportSettings } from '@/store/cv-builder';
@@ -32,15 +33,15 @@ export default function TemplatesScreen() {
               style={styles.templateButton}>
               <Card style={[styles.templateCard, selected && styles.selectedCard]}>
                 <ExportPreview compact profile={profile} settings={{ ...settings, template }} />
-                <Text style={styles.templateName}>{template}</Text>
-                <Text style={styles.selectionText}>{selected ? 'Selected' : 'Tap to select'}</Text>
+                <AppText style={styles.templateName}>{template}</AppText>
+                <AppText style={styles.selectionText}>{selected ? 'Selected' : 'Tap to select'}</AppText>
               </Card>
             </Pressable>
           );
         })}
       </View>
       <Card style={styles.hint}>
-        <Text style={styles.hintText}>Every template has an ATS-safe version.</Text>
+        <AppText style={styles.hintText}>Every template has an ATS-safe version.</AppText>
       </Card>
       <Button label="Use template" onPress={() => router.push('/(export)/19-style')} />
     </OnboardingScreen>

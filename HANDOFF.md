@@ -14,20 +14,23 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Account export flow: 33 Pricing, 34 Checkout
 
 ## Decisions
-- TypeScript upgraded from 6.0.3 to 7.0.2; React/React Native peer group remained unchanged because React upgrade guidance excludes React Native apps.
+- TypeScript remains at 6.0.3; Prompt 10 did not upgrade TypeScript, Expo, or React Native.
 - Added a Vitest web-home smoke test for dependency-upgrade runtime validation.
 - Replaced the Expo starter examples with a minimal font-loading router layout and shared design-system components. Screens 01 to 08 implement the onboarding and home flows; remaining screens are organized into Expo Router section groups and their placeholders are replaced as each task is completed. The four main tabs use the shared BottomNav component.
 - Tab routes are 06 Dashboard, 07 My CVs, 25 Vault, and 35 Settings. Screen 08 New CV is grouped under `(home)`, and the root route redirects to 01 Splash; the Home tab uses `/home` to avoid a duplicate root index path.
 - Onboarding stores the selected language in AsyncStorage. Sign-up and phone continuation navigate to the Home tab without real authentication; password reset is presented as unavailable in the local demo.
 - Screens 06 to 08 use a persisted Zustand sample store with three CVs, 12 vault facts, a health score of 82, and two health issues. New CV choices save a local CV and continue to the profile hub.
 - Screens 09 to 17 use react-hook-form and Zod for profile forms, with profile data persisted in the existing Zustand store. Hub completion is calculated from seven completed sections; education stores classification and GPA separately; experience supports add, edit, remove, and reorder; skills are grouped chips; projects require a stack, URL, and result; extra sections store certifications, awards, languages, publications, and grants. Form saves return to the hub.
-- Expo lint's TypeScript import resolver is incompatible with TypeScript 7 (`invalid interface loaded as resolver`); the workspace-wide lint command fails on import resolution, while changed files pass with those resolver rules disabled.
+- Expo's `import/namespace` rule cannot resolve the app's `@/` TypeScript aliases; it is disabled for TypeScript files because the TypeScript compiler validates imported symbols.
 - Set Expo Router async routes to production-only because SDK 58's default async web routes caused a development server-render error in web development.
-- Screens 18 to 22 persist template, paper size, accent, spacing, print color, and country choices; country selection controls photo and date-of-birth preview fields. The profile hub opens Templates. Export requires a phone number and watermarks free previews. Screens 33 and 34 provide a local demo unlock that leads to the receipt; actual PDF and Word downloads remain stubs.
+- Screens 18 to 22 persist template, paper size, accent, spacing, print color, and country choices; country selection controls photo and date-of-birth preview fields. The profile hub opens Templates. Export requires a phone number and watermarks free previews. Screens 33 and 34 provide a local demo unlock that leads to the receipt; Word download remains a stub.
 - Screens 23 to 26 analyze the saved profile for duplicate employers, GPA/classification mix-ups, mixed date formats, invalid ranges, and overlaps. Finding details merge duplicate roles, move classifications, normalize dates, or let the user correct dates; Evidence Vault facts can be verified or added locally.
 - Screens 27 to 30 compare local posting keywords with saved skills, experience, and verified vault facts. The estimate is deterministic and labeled as honest; tailoring adds only exact verified fact text, and Accept/Reject persist the CV text and decision locally.
 - Screens 31 and 32 run two scripted interview questions and store only the user's answers; deterministic review flags answers over 100 words and answers without a result indicator, without generating answer text. The dashboard links to Coach.
 - Screen 35 saves the selected language locally, lets users disable data persistence, and requires confirmation before resetting profile, CVs, vault facts, and interview answers. Screens 33 and 34 show a clearly labeled demo price and fake checkout success; no payment is processed.
+- Prompt 10 adds English/French UI localization, accessible labels and roles, loading/error/empty states, and a confirmed data reset that preserves the user's data-saving preference.
+- PDF export renders the saved CV as HTML, creates and shares a PDF on native platforms, and opens a browser print window with that CV for Save as PDF on web. No actual payment, backend, or AI service was added.
+- Added focused tests for PDF HTML generation, French localization (including empty states), and clearing personal store data.
 
 ## Next
-Prompt 9 in docs/PROMPTS.md
+Prompt 10 complete; ready for the next prompt.

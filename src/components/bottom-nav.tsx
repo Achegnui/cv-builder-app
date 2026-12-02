@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Archive, FileText, House, UserRound } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
+import { AppText, useTranslate } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -20,14 +21,17 @@ const tabs: { id: BottomNavTab; label: string; icon: LucideIcon }[] = [
 ];
 
 export function BottomNav({ selected, onSelect }: BottomNavProps) {
+  const t = useTranslate();
+
   return (
-    <View accessibilityLabel="Main navigation" style={styles.navigation}>
+    <View accessibilityLabel={t('Main navigation')} accessibilityRole="tablist" style={styles.navigation}>
       {tabs.map((tab) => {
         const isSelected = tab.id === selected;
 
         return (
           <Pressable
             key={tab.id}
+            accessibilityLabel={t(tab.label)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelect(tab.id)}
@@ -37,9 +41,9 @@ export function BottomNav({ selected, onSelect }: BottomNavProps) {
               color={isSelected ? Colors.primary : Colors.mutedText}
               size={Spacing.iconSize}
             />
-            <Text style={[styles.label, isSelected ? styles.selectedLabel : styles.unselectedLabel]}>
+            <AppText style={[styles.label, isSelected ? styles.selectedLabel : styles.unselectedLabel]}>
               {tab.label}
-            </Text>
+            </AppText>
           </Pressable>
         );
       })}

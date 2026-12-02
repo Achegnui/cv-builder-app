@@ -1,8 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, TextField } from '@/components';
+import {
+  Button,
+  Card,
+  OnboardingScreen,
+  ScreenHeader,
+  StatusTag,
+  TextField,
+  useTranslate,
+} from '@/components';
 import {
   applyDoctorFix,
   getDoctorFindings,
@@ -21,6 +30,7 @@ export default function IssueScreen() {
   const { issueId } = useLocalSearchParams<{ issueId?: string }>();
   const profile = useCvBuilderStore((state) => state.profile);
   const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const t = useTranslate();
   const findings = useMemo(() => getDoctorFindings(profile), [profile]);
   const finding = findings.find((item) => item.id === issueId);
   const [dateEdits, setDateEdits] = useState<{
@@ -45,7 +55,7 @@ export default function IssueScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Issue details" />
-        <Text style={styles.bodyText}>This issue has already been fixed or could not be found.</Text>
+        <AppText style={styles.bodyText}>This issue has already been fixed or could not be found.</AppText>
         <Button label="Back to CV Doctor" onPress={() => router.replace('/(doctor)/23-doctor')} />
       </OnboardingScreen>
     );
@@ -118,29 +128,30 @@ export default function IssueScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Issue details" />
       <StatusTag label="Needs a fix" status="error" />
-      <Text style={styles.title}>{finding.title}</Text>
-      <Text style={styles.bodyText}>{finding.description}</Text>
+      <AppText style={styles.title}>{finding.title}</AppText>
+      <AppText style={styles.bodyText}>{finding.description}</AppText>
 
       <Card>
-        <Text style={styles.sectionTitle}>Where</Text>
+        <AppText style={styles.sectionTitle}>Where</AppText>
         {finding.kind === 'gpa-classification' ? (
-          <Text style={styles.bodyText}>Education · GPA: {profile.education.gpa}</Text>
+          <AppText style={styles.bodyText} translate={false}>
+            {`${t('Education')} · ${t('GPA')}: ${profile.education.gpa}`}
+          </AppText>
         ) : finding.kind === 'mixed-date-formats' ? (
-          <Text style={styles.bodyText}>
+          <AppText style={styles.bodyText}>
             Experience dates use different formats. For example, 2023-07 and Jul 2023.
-          </Text>
+          </AppText>
         ) : (
           roles.map((role) => (
-            <Text key={role.id} style={styles.bodyText}>
-              {role.title || 'Experience'} at {role.company || 'company'} ({role.start || 'No start'} to{' '}
-              {role.end || 'Present'})
-            </Text>
+            <AppText key={role.id} style={styles.bodyText} translate={false}>
+              {`${role.title || t('Experience')} ${t('at')} ${role.company || t('company')} (${role.start || t('No start')} ${t('to')} ${role.end || t('Present')})`}
+            </AppText>
           ))
         )}
       </Card>
 
       <Card style={styles.hint}>
-        <Text style={styles.hintText}>{finding.summary}</Text>
+        <AppText style={styles.hintText}>{finding.summary}</AppText>
       </Card>
 
       {finding.kind === 'invalid-dates' ? (
@@ -156,9 +167,9 @@ export default function IssueScreen() {
             value={dates.end}
           />
           {error ? (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <AppText accessibilityRole="alert" style={styles.error}>
               {error}
-            </Text>
+            </AppText>
           ) : null}
           <Button label={finding.fixLabel} onPress={saveDateFix} />
         </View>
@@ -175,9 +186,9 @@ export default function IssueScreen() {
             value={dates.laterStart}
           />
           {error ? (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <AppText accessibilityRole="alert" style={styles.error}>
               {error}
-            </Text>
+            </AppText>
           ) : null}
           <Button label={finding.fixLabel} onPress={saveDateFix} />
         </View>

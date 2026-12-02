@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen, ScreenHeader, StatusTag } from '@/components';
 import { getDoctorFindings } from '@/features/profile/doctor';
@@ -23,12 +24,12 @@ export default function DoctorScreen() {
       <Card>
         <View style={styles.summaryRow}>
           <View style={styles.summaryCopy}>
-            <Text style={styles.sectionTitle}>{cvs[0]?.title ?? 'Your profile'}</Text>
-            <Text style={styles.bodyText}>
+            <AppText style={styles.sectionTitle}>{cvs[0]?.title ?? 'Your profile'}</AppText>
+            <AppText style={styles.bodyText}>
               {findings.length
                 ? `${findings.length} ${findings.length === 1 ? 'thing' : 'things'} to fix`
                 : 'No issues found'}
-            </Text>
+            </AppText>
           </View>
           <StatusTag label={`${healthScore} / 100`} status={findings.length ? 'warning' : 'success'} />
         </View>
@@ -51,8 +52,8 @@ export default function DoctorScreen() {
                 label={finding.kind === 'mixed-date-formats' ? 'Review' : 'Needs a fix'}
                 status={finding.kind === 'mixed-date-formats' ? 'warning' : 'error'}
               />
-              <Text style={styles.sectionTitle}>{finding.title}</Text>
-              <Text style={styles.bodyText}>{finding.summary}</Text>
+              <AppText style={styles.sectionTitle}>{finding.title}</AppText>
+              <AppText style={styles.bodyText}>{finding.summary}</AppText>
             </View>
             <Icon icon={ChevronRight} color={Colors.mutedText} />
           </Card>
@@ -61,15 +62,15 @@ export default function DoctorScreen() {
 
       {profile.experience.length > 0 && !dateIssues ? (
         <Card style={styles.validDates}>
-          <Text style={styles.sectionTitle}>Dates are valid</Text>
-          <Text style={styles.validDatesText}>No overlaps or impossible dates</Text>
+          <AppText style={styles.sectionTitle}>Dates are valid</AppText>
+          <AppText style={styles.validDatesText}>No overlaps or impossible dates</AppText>
         </Card>
       ) : null}
 
       {!findings.length ? (
         <Card>
-          <Text style={styles.sectionTitle}>Your profile looks good</Text>
-          <Text style={styles.bodyText}>Add experience and education to check them for common issues.</Text>
+          <AppText style={styles.sectionTitle}>Your profile looks good</AppText>
+          <AppText style={styles.bodyText}>Add experience and education to check them for common issues.</AppText>
         </Card>
       ) : null}
 

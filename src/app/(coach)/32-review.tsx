@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { reviewCoachAnswer } from '@/features/coach/review';
@@ -15,7 +16,7 @@ export default function ReviewScreen() {
       <ScreenHeader onBack={() => router.back()} title="Review" />
       {answers.length === 0 ? (
         <Card>
-          <Text style={styles.body}>Answer a scripted question to see your review.</Text>
+          <AppText style={styles.body}>Answer a scripted question to see your review.</AppText>
         </Card>
       ) : (
         answers.map((answer, index) => {
@@ -23,30 +24,30 @@ export default function ReviewScreen() {
           return (
             <View key={`${index}-${answer}`} style={styles.answerSection}>
               <Card>
-                <Text style={styles.sectionTitle}>Your answer {index + 1}</Text>
-                <Text style={styles.body}>{answer}</Text>
-                <Text style={styles.body}>
+                <AppText style={styles.sectionTitle}>Your answer {index + 1}</AppText>
+                <AppText style={styles.body} translate={false}>{answer}</AppText>
+                <AppText style={styles.body}>
                   {review.wordCount} words · {review.tooLong ? 'Too long' : 'Length looks good'}
-                </Text>
+                </AppText>
               </Card>
               {review.tooLong ? (
                 <Card style={styles.warning}>
-                  <Text style={styles.warningTitle}>Too long: {review.wordCount} words</Text>
-                  <Text style={styles.warningBody}>
+                  <AppText style={styles.warningTitle}>Too long: {review.wordCount} words</AppText>
+                  <AppText style={styles.warningBody}>
                     Keep the key situation, action, and outcome; remove extra detail.
-                  </Text>
+                  </AppText>
                 </Card>
               ) : null}
               {!review.hasResult ? (
                 <Card style={styles.warning}>
-                  <Text style={styles.warningTitle}>Result is missing</Text>
-                  <Text style={styles.warningBody}>
+                  <AppText style={styles.warningTitle}>Result is missing</AppText>
+                  <AppText style={styles.warningBody}>
                     Say what changed because of your work.
-                  </Text>
+                  </AppText>
                 </Card>
               ) : (
                 <Card style={styles.resultCard}>
-                  <Text style={styles.resultText}>Result included</Text>
+                  <AppText style={styles.resultText}>Result included</AppText>
                 </Card>
               )}
             </View>

@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 
+import { AppText, useTranslate } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -11,18 +12,20 @@ type ScreenHeaderProps = {
 };
 
 export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
+  const t = useTranslate();
+
   return (
     <View style={styles.header}>
       <Pressable
-        accessibilityLabel="Go back"
+        accessibilityLabel={t('Go back')}
         accessibilityRole="button"
         onPress={onBack}
         style={styles.backButton}>
         <Icon icon={ArrowLeft} color={Colors.ink} />
       </Pressable>
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
+        {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       </View>
     </View>
   );

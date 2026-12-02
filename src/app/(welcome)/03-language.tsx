@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen } from '@/components';
+import { Button, Card, LoadingState, OnboardingScreen, useTranslate } from '@/components';
 import { loadLanguage, saveLanguage, type Language } from '@/store/language';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -11,6 +12,7 @@ export default function LanguageScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const t = useTranslate();
 
   useEffect(() => {
     let isMounted = true;
@@ -51,39 +53,49 @@ export default function LanguageScreen() {
     }
   };
 
+  if (isLoading) {
+    return <LoadingState label="Loading your saved language…" />;
+  }
+
   return (
     <OnboardingScreen>
       <View style={styles.intro}>
-        <Text style={styles.title}>Choose your language</Text>
-        <Text style={styles.subtitle}>CV conventions follow your choice.</Text>
+        <AppText style={styles.title}>Choose your language</AppText>
+        <AppText style={styles.subtitle}>CV conventions follow your choice.</AppText>
       </View>
 
       <Pressable
+        accessibilityLabel={t('English')}
         accessibilityRole="button"
         accessibilityState={{ selected: language === 'English' }}
         disabled={isLoading || isSaving}
         onPress={() => setLanguage('English')}>
         <Card style={[styles.languageCard, language === 'English' && styles.selectedCard]}>
-          <Text style={[styles.languageLabel, language === 'English' && styles.selectedLabel]}>
+          <AppText style={[styles.languageLabel, language === 'English' && styles.selectedLabel]}>
             English
-          </Text>
+          </AppText>
         </Card>
       </Pressable>
 
       <Pressable
+        accessibilityLabel={t('Français')}
         accessibilityRole="button"
         accessibilityState={{ selected: language === 'Français' }}
         disabled={isLoading || isSaving}
         onPress={() => setLanguage('Français')}>
         <Card style={[styles.languageCard, language === 'Français' && styles.selectedCard]}>
-          <Text style={[styles.languageLabel, language === 'Français' && styles.selectedLabel]}>
+          <AppText style={[styles.languageLabel, language === 'Français' && styles.selectedLabel]}>
             Français
-          </Text>
+          </AppText>
         </Card>
       </Pressable>
 
-      <Text style={styles.helper}>You can change this later in Settings.</Text>
-      {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+      <AppText style={styles.helper}>You can change this later in Settings.</AppText>
+      {errorMessage ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {errorMessage}
+        </AppText>
+      ) : null}
 
       <View style={styles.actions}>
         <Button

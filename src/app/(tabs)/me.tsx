@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen } from '@/components';
+import { Button, Card, OnboardingScreen, useTranslate } from '@/components';
 import { loadLanguage, saveLanguage, type Language } from '@/store/language';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -17,6 +11,7 @@ export default function SettingsScreen() {
   const saveDataEnabled = useCvBuilderStore((state) => state.saveDataEnabled);
   const setSaveDataEnabled = useCvBuilderStore((state) => state.setSaveDataEnabled);
   const clearAllData = useCvBuilderStore((state) => state.clearAllData);
+  const t = useTranslate();
   const [language, setLanguage] = useState<Language>('English');
   const [languageError, setLanguageError] = useState('');
   const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
@@ -31,7 +26,8 @@ export default function SettingsScreen() {
           setLanguage(savedLanguage);
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.error('Could not load language settings:', error);
         if (active) {
           setLanguageError('Could not load your language preference.');
         }
@@ -47,7 +43,8 @@ export default function SettingsScreen() {
       await saveLanguage(nextLanguage);
       setLanguage(nextLanguage);
       setLanguageError('');
-    } catch {
+    } catch (error) {
+      console.error('Could not save language settings:', error);
       setLanguageError('Could not save your language preference.');
     }
   };
@@ -60,49 +57,56 @@ export default function SettingsScreen() {
       setDeleteConfirmationOpen(false);
       setDeleteError('');
       setDeleteSuccess(true);
-    } catch {
+    } catch (error) {
+      console.error('Could not delete app data:', error);
       setDeleteError('Could not clear your data. Please try again.');
     }
   };
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
-      <Text style={styles.title}>Settings</Text>
+      <AppText style={styles.title}>Settings</AppText>
       <Card>
-        <Text style={styles.sectionTitle}>Language</Text>
+        <AppText style={styles.sectionTitle}>Language</AppText>
         <View style={styles.languageOptions}>
           {(['English', 'Français'] as const).map((option) => {
             const selected = language === option;
             return (
               <Pressable
+                accessibilityLabel={t(option)}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 key={option}
                 onPress={() => changeLanguage(option)}
                 style={[styles.languageOption, selected && styles.selectedLanguage]}>
-                <Text style={[styles.languageText, selected && styles.selectedLanguageText]}>
+                <AppText style={[styles.languageText, selected && styles.selectedLanguageText]}>
                   {option}
-                </Text>
+                </AppText>
               </Pressable>
             );
           })}
         </View>
-        {languageError ? <Text style={styles.error}>{languageError}</Text> : null}
+        {languageError ? (
+          <AppText accessibilityRole="alert" style={styles.error}>
+            {languageError}
+          </AppText>
+        ) : null}
       </Card>
       <Card style={styles.settingRow}>
         <View style={styles.settingCopy}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <Text style={styles.description}>Email and password</Text>
+          <AppText style={styles.sectionTitle}>Account</AppText>
+          <AppText style={styles.description}>Email and password</AppText>
         </View>
-        <Text style={styles.description}>Local demo</Text>
+        <AppText style={styles.description}>Local demo</AppText>
       </Card>
       <Card style={styles.settingRow}>
         <View style={styles.settingCopy}>
-          <Text style={styles.sectionTitle}>Save my data</Text>
-          <Text style={styles.description}>Keep your profile on this device</Text>
+          <AppText style={styles.sectionTitle}>Save my data</AppText>
+          <AppText style={styles.description}>Keep your profile on this device</AppText>
         </View>
         <Switch
-          accessibilityLabel="Save my data"
+          accessibilityHint={t('Controls whether your profile is kept on this device.')}
+          accessibilityLabel={t('Save my data')}
           accessibilityRole="switch"
           accessibilityState={{ checked: saveDataEnabled }}
           onValueChange={setSaveDataEnabled}
@@ -113,15 +117,15 @@ export default function SettingsScreen() {
       </Card>
       <Card style={styles.settingRow}>
         <View style={styles.settingCopy}>
-          <Text style={styles.sectionTitle}>Privacy</Text>
-          <Text style={styles.description}>Your data stays in this local demo</Text>
+          <AppText style={styles.sectionTitle}>Privacy</AppText>
+          <AppText style={styles.description}>Your data stays in this local demo</AppText>
         </View>
       </Card>
       <Card style={styles.dangerCard}>
-        <Text style={styles.dangerTitle}>Delete all my data</Text>
-        <Text style={styles.dangerDescription}>
+        <AppText style={styles.dangerTitle}>Delete all my data</AppText>
+        <AppText style={styles.dangerDescription}>
           Removes your profile, CVs and vault. This cannot be undone.
-        </Text>
+        </AppText>
         <Button
           label="Delete all my data"
           onPress={() => {
@@ -132,9 +136,9 @@ export default function SettingsScreen() {
         />
       </Card>
       {deleteSuccess ? (
-        <Text accessibilityRole="alert" style={styles.success}>
+        <AppText accessibilityRole="alert" style={styles.success}>
           Your data has been deleted.
-        </Text>
+        </AppText>
       ) : null}
       <Modal
         accessibilityViewIsModal
@@ -144,11 +148,17 @@ export default function SettingsScreen() {
         animationType="fade">
         <View style={styles.modalBackdrop}>
           <Card style={styles.confirmation}>
-            <Text style={styles.sectionTitle}>Delete all your data?</Text>
-            <Text style={styles.description}>
+            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+              Delete all your data?
+            </AppText>
+            <AppText style={styles.description}>
               Your profile, CVs, vault facts and interview answers will be removed.
-            </Text>
-            {deleteError ? <Text style={styles.error}>{deleteError}</Text> : null}
+            </AppText>
+            {deleteError ? (
+              <AppText accessibilityRole="alert" style={styles.error}>
+                {deleteError}
+              </AppText>
+            ) : null}
             <Button label="Cancel" onPress={() => setDeleteConfirmationOpen(false)} variant="ghost" />
             <Button label="Delete all my data" onPress={deleteData} />
           </Card>

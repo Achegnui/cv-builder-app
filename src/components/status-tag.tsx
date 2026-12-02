@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/app-text';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 type StatusTagProps = {
@@ -31,7 +32,7 @@ export function StatusTag({ label, status }: StatusTagProps) {
 
   return (
     <View style={[styles.tag, { backgroundColor: colors.background }]}>
-      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <AppText style={[styles.label, { color: colors.text }]}>{label}</AppText>
     </View>
   );
 }

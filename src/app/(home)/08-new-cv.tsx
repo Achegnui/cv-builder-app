@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, Chip, OnboardingScreen } from '@/components';
 import { useCvBuilderStore, type CvFormat } from '@/store/cv-builder';
@@ -29,10 +30,10 @@ export default function NewCvScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <View style={styles.heading}>
-        <Text style={styles.title}>Pick a format</Text>
-        <Text style={styles.description}>
+        <AppText style={styles.title}>Pick a format</AppText>
+        <AppText style={styles.description}>
           Your profile adapts to each one. Conventions vary by employer.
-        </Text>
+        </AppText>
       </View>
 
       <View style={styles.formatGrid}>
@@ -48,10 +49,10 @@ export default function NewCvScreen() {
       </View>
 
       <Card style={styles.noteCard}>
-        <Text style={styles.noteTitle}>{selectedFormat} format</Text>
-        <Text numberOfLines={1} style={styles.noteText}>
+        <AppText style={styles.noteTitle}>{selectedFormat} format</AppText>
+        <AppText numberOfLines={1} style={styles.noteText}>
           {formatNotes[selectedFormat]}
-        </Text>
+        </AppText>
       </Card>
 
       <View style={styles.continueButton}>

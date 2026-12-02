@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { personalSchema, type PersonalForm } from '@/features/profile/schemas';
@@ -54,10 +55,10 @@ export default function PersonalScreen() {
         placeholder="https://..."
       />
       <Card style={styles.hint}>
-        <Text style={styles.hintText}>
+        <AppText style={styles.hintText}>
           Photo and date of birth are optional. Whether to include them depends on the format you
           pick.
-        </Text>
+        </AppText>
       </Card>
       <Button label="Save" onPress={() => void save()} />
     </OnboardingScreen>

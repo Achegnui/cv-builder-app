@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -37,21 +38,21 @@ export default function CoachScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Coach" />
-      <Text style={styles.intro}>I ask and review. You write your own answers.</Text>
+      <AppText style={styles.intro}>I ask and review. You write your own answers.</AppText>
       {answers.map((savedAnswer, index) => (
         <View key={`${index}-${savedAnswer}`} style={styles.exchange}>
           <Card style={styles.coachBubble}>
-            <Text style={styles.coachText}>{questions[index]}</Text>
+            <AppText style={styles.coachText}>{questions[index]}</AppText>
           </Card>
           <Card style={styles.answerBubble}>
-            <Text style={styles.answerText}>{savedAnswer}</Text>
+              <AppText style={styles.answerText} translate={false}>{savedAnswer}</AppText>
           </Card>
         </View>
       ))}
       {questionIndex < questions.length ? (
         <>
           <Card style={styles.coachBubble}>
-            <Text style={styles.coachText}>{questions[questionIndex]}</Text>
+            <AppText style={styles.coachText}>{questions[questionIndex]}</AppText>
           </Card>
           <TextField
             label="Your answer"
@@ -62,12 +63,12 @@ export default function CoachScreen() {
             value={answer}
             style={styles.answerInput}
           />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <AppText style={styles.error}>{error}</AppText> : null}
           <Button label="Send" onPress={sendAnswer} />
         </>
       ) : (
         <Card>
-          <Text style={styles.coachText}>You have answered the scripted questions.</Text>
+          <AppText style={styles.coachText}>You have answered the scripted questions.</AppText>
           <Button label="Review answers" onPress={() => router.push('/(coach)/32-review')} />
           <Button label="Start again" onPress={clearAnswers} variant="ghost" />
         </Card>

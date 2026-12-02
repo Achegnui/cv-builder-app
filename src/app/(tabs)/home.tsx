@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 import { MessageCircle, Zap } from 'lucide-react-native';
 
-import { Card, Icon, OnboardingScreen, StatusTag } from '@/components';
+import { Button, Card, EmptyState, Icon, OnboardingScreen, StatusTag } from '@/components';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -15,15 +16,15 @@ export default function DashboardScreen() {
   return (
     <OnboardingScreen>
       <View style={styles.heading}>
-        <Text style={styles.greeting}>Good morning</Text>
-        <Text style={styles.title}>Your CV health</Text>
+        <AppText style={styles.greeting}>Good morning</AppText>
+        <AppText style={styles.title}>Your CV health</AppText>
       </View>
 
       <Card>
         <View style={styles.healthRow}>
           <View>
-            <Text style={styles.healthScore}>{healthScore}</Text>
-            <Text style={styles.mutedText}>out of 100</Text>
+            <AppText style={styles.healthScore}>{healthScore}</AppText>
+            <AppText style={styles.mutedText}>out of 100</AppText>
           </View>
           <StatusTag label={`${healthIssues.length} issues to fix`} status="warning" />
         </View>
@@ -31,14 +32,21 @@ export default function DashboardScreen() {
 
       <View style={styles.statsRow}>
         <Card style={styles.statCard}>
-          <Text style={styles.statNumber}>{cvsCount}</Text>
-          <Text style={styles.mutedText}>CVs</Text>
+          <AppText style={styles.statNumber}>{cvsCount}</AppText>
+          <AppText style={styles.mutedText}>CVs</AppText>
         </Card>
         <Card style={styles.statCard}>
-          <Text style={styles.statNumber}>{vaultFactsCount}</Text>
-          <Text style={styles.mutedText}>Vault facts</Text>
+          <AppText style={styles.statNumber}>{vaultFactsCount}</AppText>
+          <AppText style={styles.mutedText}>Vault facts</AppText>
         </Card>
       </View>
+      {cvsCount === 0 ? (
+        <EmptyState
+          action={<Button label="Create a new CV" onPress={() => router.navigate('/(home)/08-new-cv')} />}
+          description="Create your first CV to see it here."
+          title="No CVs yet"
+        />
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -48,8 +56,8 @@ export default function DashboardScreen() {
           <View style={styles.actionRow}>
             <Icon icon={Zap} color={Colors.primary} />
             <View style={styles.actionCopy}>
-              <Text style={styles.sectionTitle}>Check a job posting</Text>
-              <Text style={styles.mutedText}>See matches and gaps</Text>
+              <AppText style={styles.sectionTitle}>Check a job posting</AppText>
+              <AppText style={styles.mutedText}>See matches and gaps</AppText>
             </View>
           </View>
         </Card>
@@ -63,8 +71,8 @@ export default function DashboardScreen() {
           <View style={styles.actionRow}>
             <Icon icon={MessageCircle} color={Colors.primary} />
             <View style={styles.actionCopy}>
-              <Text style={styles.sectionTitle}>Practice an interview</Text>
-              <Text style={styles.mutedText}>Answer scripted questions in your own words</Text>
+              <AppText style={styles.sectionTitle}>Practice an interview</AppText>
+              <AppText style={styles.mutedText}>Answer scripted questions in your own words</AppText>
             </View>
           </View>
         </Card>
@@ -76,8 +84,8 @@ export default function DashboardScreen() {
           onPress={() => router.navigate('/(doctor)/23-doctor')}
           style={styles.actionPressable}>
           <Card>
-            <Text style={styles.sectionTitle}>Fix next</Text>
-            <Text style={styles.mutedText}>{healthIssues[0].title}</Text>
+            <AppText style={styles.sectionTitle}>Fix next</AppText>
+            <AppText style={styles.mutedText}>{healthIssues[0].title}</AppText>
           </Card>
         </Pressable>
       ) : null}

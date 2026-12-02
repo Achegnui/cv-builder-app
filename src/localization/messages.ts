@@ -1,0 +1,632 @@
+export type Language = 'English' | 'Français';
+
+const frenchMessages: Record<string, string> = {
+  'Honest CVs for any country': 'Des CV honnêtes pour chaque pays',
+  'One profile. Every CV format.': 'Un profil. Tous les formats de CV.',
+  'Enter your details once. We adapt the format and check for mistakes.':
+    'Saisissez vos informations une fois. Nous adaptons le format et vérifions les erreurs.',
+  'Region switch': 'Choix de la région',
+  'US, UK, German, academic': 'États-Unis, Royaume-Uni, Allemagne, académique',
+  'Honest AI': 'Une IA honnête',
+  'Only uses facts you entered': 'Utilise uniquement les faits que vous avez saisis',
+  'CV Doctor': 'Docteur CV',
+  'Catches errors before you apply': 'Repère les erreurs avant vos candidatures',
+  'Get started': 'Commencer',
+  'Log in': 'Se connecter',
+  'Create your account': 'Créer votre compte',
+  Email: 'Adresse e-mail',
+  Password: 'Mot de passe',
+  'At least 8 characters': 'Au moins 8 caractères',
+  'Forgot password?': 'Mot de passe oublié ?',
+  'Sign up': "S'inscrire",
+  or: 'ou',
+  'Continue with phone number': 'Continuer avec un numéro de téléphone',
+  'We never store your CV text in logs.': "Le texte de votre CV n'est jamais enregistré dans les journaux.",
+  'Reset your password': 'Réinitialiser votre mot de passe',
+  'Enter your email and we will send a secure link.':
+    'Saisissez votre adresse e-mail pour recevoir un lien sécurisé.',
+  'Send reset link': 'Envoyer le lien de réinitialisation',
+  'Back to log in': 'Retour à la connexion',
+  'Choose your language': 'Choisissez votre langue',
+  'CV conventions follow your choice.': 'Les conventions du CV suivent votre choix.',
+  'Your profile adapts to each one. Conventions vary by employer.':
+    'Votre profil s’adapte à chacun. Les conventions varient selon les employeurs.',
+  'No photo or birth date; Letter page.': 'Pas de photo ni de date de naissance ; format Letter.',
+  'Keep it concise; include a photo only if asked.':
+    'Restez concis ; ajoutez une photo uniquement si elle est demandée.',
+  'Include a photo and personal details if relevant.':
+    'Ajoutez une photo et des informations personnelles si nécessaire.',
+  'Use a standard structure with clear sections.':
+    'Utilisez une structure standard avec des rubriques claires.',
+  'Lead with education, research, and publications.':
+    'Mettez en avant la formation, la recherche et les publications.',
+  'Highlight tools, projects, and measurable impact.':
+    'Mettez en avant les outils, les projets et les résultats mesurables.',
+  'You can change this later in Settings.': 'Vous pourrez modifier ce choix dans les paramètres.',
+  'Saving…': 'Enregistrement…',
+  Continue: 'Continuer',
+  'Your saved language could not be loaded. Please try again.':
+    'Impossible de charger votre langue enregistrée. Réessayez.',
+  'Your language could not be saved. Please try again.':
+    "Impossible d'enregistrer votre langue. Réessayez.",
+  'Your email is not available in this local demo.':
+    "Votre adresse e-mail n'est pas disponible dans cette démo locale.",
+  'Good morning': 'Bonjour',
+  'Your CV health': 'État de votre CV',
+  'out of 100': 'sur 100',
+  CVs: 'CV',
+  'Vault facts': 'Faits du coffre',
+  'Check a job posting': "Analyser une offre d'emploi",
+  'See matches and gaps': 'Voir les correspondances et les écarts',
+  'Practice an interview': "S'entraîner à un entretien",
+  'Answer scripted questions in your own words': 'Répondez aux questions guidées avec vos propres mots',
+  'Fix next': 'Prochaine correction',
+  'Your profile': 'Votre profil',
+  'Getting started': 'Pour commencer',
+  'Fill in sections to build a stronger profile.': 'Complétez les sections pour enrichir votre profil.',
+  'Your profile sections are ready.': 'Les sections de votre profil sont prêtes.',
+  Complete: 'Terminé',
+  'To do': 'À faire',
+  'Design and export': 'Mise en page et export',
+  'Create a new CV': 'Créer un nouveau CV',
+  'My CVs': 'Mes CV',
+  'No CVs yet. Create your first CV.': 'Aucun CV pour le moment. Créez votre premier CV.',
+  'Create your first CV to see it here.': 'Créez votre premier CV pour le voir ici.',
+  Healthy: 'En bon état',
+  'In progress': 'En cours',
+  format: 'format',
+  'Edited today': "Modifié aujourd'hui",
+  'Edited 2 days ago': 'Modifié il y a 2 jours',
+  'Edited last week': 'Modifié la semaine dernière',
+  'Edited just now': "Modifié à l'instant",
+  'Pick a format': 'Choisir un format',
+  'Choose a country format for your CV.': 'Choisissez le format de pays de votre CV.',
+  'Start with a profile': 'Commencer par un profil',
+  'US CV': 'CV américain',
+  'UK CV': 'CV britannique',
+  'German CV': 'CV allemand',
+  'Europass CV': 'CV Europass',
+  'Academic CV': 'CV académique',
+  'Technical CV': 'CV technique',
+  'Personal info': 'Informations personnelles',
+  'Name, contact, links': 'Nom, coordonnées, liens',
+  Summary: 'Résumé',
+  'Your professional introduction': 'Votre présentation professionnelle',
+  Experience: 'Expérience',
+  'Roles and results': 'Postes et résultats',
+  Education: 'Formation',
+  'Degree and school': 'Diplôme et établissement',
+  Skills: 'Compétences',
+  'Grouped skills': 'Compétences par catégorie',
+  Projects: 'Projets',
+  'Stack, link and results': 'Technologies, lien et résultats',
+  'More sections': 'Autres rubriques',
+  'Certifications, awards and more': 'Certifications, prix et autres',
+  'of 7 sections': 'sur 7 rubriques',
+  'Full name': 'Nom complet',
+  'Your full name': 'Votre nom complet',
+  Phone: 'Téléphone',
+  Location: 'Lieu',
+  'City, country': 'Ville, pays',
+  'LinkedIn or portfolio': 'LinkedIn ou portfolio',
+  'Use the name you want employers to see.': 'Utilisez le nom que vous souhaitez présenter aux employeurs.',
+  Save: 'Enregistrer',
+  'Two to three lines that say who you are and what you offer.':
+    'Deux ou trois lignes pour présenter votre profil et vos atouts.',
+  'Your summary': 'Votre résumé',
+  'Write in your own words': 'Rédigez avec vos propres mots',
+  'Need a starting point?': 'Besoin d’un point de départ ?',
+  'Use facts already in your vault. Review the draft before saving.':
+    'Utilisez les faits de votre coffre. Relisez le brouillon avant de l’enregistrer.',
+  'Use my facts': 'Utiliser mes faits',
+  'No roles yet. Add one to show your experience.': 'Aucun poste pour le moment. Ajoutez-en un pour présenter votre expérience.',
+  'Use the arrows to reorder roles. Newest first works well.':
+    'Utilisez les flèches pour réorganiser les postes. Commencez par le plus récent.',
+  'Add role': 'Ajouter un poste',
+  'Edit role': 'Modifier le poste',
+  'This role could not be found.': 'Ce poste est introuvable.',
+  'Back to profile': 'Retour au profil',
+  'Job title': 'Intitulé du poste',
+  Title: 'Intitulé',
+  Company: 'Entreprise',
+  Start: 'Début',
+  End: 'Fin',
+  Present: 'En cours',
+  'Result or contribution': 'Résultat ou contribution',
+  'What you did and the result': 'Vos actions et leur résultat',
+  'Save role': 'Enregistrer le poste',
+  Degree: 'Diplôme',
+  'B.Eng. or similar': 'Diplôme d’ingénieur ou équivalent',
+  School: 'Établissement',
+  'School name': "Nom de l'établissement",
+  Classification: 'Mention',
+  'Upper division': 'Mention',
+  GPA: 'Moyenne',
+  'Add a grade or classification if it applies.': 'Ajoutez une moyenne ou une mention si nécessaire.',
+  'No skills added': 'Aucune compétence ajoutée',
+  'Add to group': 'Ajouter à un groupe',
+  'Add a skill': 'Ajouter une compétence',
+  'Type a skill': 'Saisissez une compétence',
+  'Add skill': 'Ajouter',
+  Frontend: 'Développement front-end',
+  'Backend and data': 'Back-end et données',
+  Mobile: 'Mobile',
+  Other: 'Autre',
+  'Edit project': 'Modifier le projet',
+  'Add project': 'Ajouter un projet',
+  'Project name': 'Nom du projet',
+  Stack: 'Technologies',
+  'Project link': 'Lien du projet',
+  'One result': 'Un résultat',
+  'What changed because of this project?': 'Quel a été le résultat du projet ?',
+  'Each project needs a stack, a link and one result.':
+    'Chaque projet doit indiquer les technologies, un lien et un résultat.',
+  'No projects yet. Add one with a clear result.': 'Aucun projet pour le moment. Ajoutez-en un avec un résultat précis.',
+  Cancel: 'Annuler',
+  Remove: 'Supprimer',
+  'Add only what helps this CV. Separate items with a comma or a new line.':
+    'Ajoutez uniquement ce qui est utile à ce CV. Séparez les éléments par des virgules ou des retours à la ligne.',
+  Certifications: 'Certifications',
+  Awards: 'Prix et distinctions',
+  Languages: 'Langues',
+  Publications: 'Publications',
+  Grants: 'Bourses',
+  'Pick a look. You can switch any time.': 'Choisissez un style. Vous pourrez le modifier à tout moment.',
+  Templates: 'Modèles',
+  Classic: 'Classique',
+  Modern: 'Moderne',
+  Compact: 'Compact',
+  Academic: 'Académique',
+  Selected: 'Sélectionné',
+  'Tap to select': 'Touchez pour sélectionner',
+  'Every template has an ATS-safe version.': 'Chaque modèle comprend une version compatible avec les logiciels ATS.',
+  'Use template': 'Utiliser ce modèle',
+  Style: 'Style',
+  'Paper size': 'Format de papier',
+  'Accent color': 'Couleur d’accent',
+  Teal: 'Sarcelle',
+  Ink: 'Encre',
+  Orange: 'Orange',
+  Plain: 'Sobre',
+  Spacing: 'Espacement',
+  Comfortable: 'Aéré',
+  'Black-only export': 'Impression en noir et blanc',
+  'Plain print, no color': 'Impression simple, sans couleur',
+  On: 'Activé',
+  Off: 'Désactivé',
+  'See preview': 'Voir l’aperçu',
+  Preview: 'Aperçu',
+  'US CVs usually leave out a photo and date of birth. Both are hidden here.':
+    'Les CV américains omettent généralement la photo et la date de naissance. Elles sont masquées ici.',
+  'UK CVs generally leave out a photo and date of birth. Both are hidden here.':
+    'Les CV britanniques omettent généralement la photo et la date de naissance. Elles sont masquées ici.',
+  'Photo and date of birth are shown in this preview. Include personal details only when appropriate for the role.':
+    'La photo et la date de naissance apparaissent dans cet aperçu. N’incluez ces informations que si le poste le justifie.',
+  'Continue to export': 'Continuer vers l’export',
+  Export: 'Exporter',
+  '1 placeholder left': '1 information manquante',
+  'Add your phone number in Personal info before exporting.':
+    'Ajoutez votre numéro de téléphone dans vos informations personnelles avant l’export.',
+  'Add phone number': 'Ajouter un numéro de téléphone',
+  'Remote junior dev': 'Développeur junior à distance',
+  'Download PDF': 'Télécharger le PDF',
+  'Download Word': 'Télécharger le document Word',
+  'CV downloads are coming soon.': 'Le téléchargement des CV sera bientôt disponible.',
+  'Exports are unlocked.': 'Les exports sont activés.',
+  'Free exports carry a watermark.': 'Les exports gratuits comportent un filigrane.',
+  'Share PDF': 'Partager le PDF',
+  'Creating PDF…': 'Création du PDF…',
+  'PDF ready to share.': 'Le PDF est prêt à être partagé.',
+  'Print dialog opened. Choose Save as PDF to create a file.':
+    'La fenêtre d’impression est ouverte. Choisissez « Enregistrer au format PDF ».',
+  'File sharing is not available on this device.': 'Le partage de fichiers n’est pas disponible sur cet appareil.',
+  'Could not create or share the PDF. Please try again.':
+    'Impossible de créer ou de partager le PDF. Réessayez.',
+  'Share your CV': 'Partager votre CV',
+  'Your name': 'Votre nom',
+  'Add your contact details': 'Ajoutez vos coordonnées',
+  Photo: 'Photo',
+  'Date of birth: not provided': 'Date de naissance : non renseignée',
+  SUMMARY: 'RÉSUMÉ',
+  EXPERIENCE: 'EXPÉRIENCE',
+  SKILLS: 'COMPÉTENCES',
+  'Your professional summary appears here.': 'Votre résumé professionnel apparaîtra ici.',
+  'Your experience appears here.': 'Votre expérience apparaîtra ici.',
+  'Your skills appear here.': 'Vos compétences apparaîtront ici.',
+  'CV BUILDER - FREE': 'CV BUILDER - GRATUIT',
+  'Payment confirmed': 'Paiement confirmé',
+  'Your export is unlocked. A receipt was sent to your email.':
+    'Votre export est activé. Un reçu a été envoyé à votre adresse e-mail.',
+  'One-time pass': 'Accès unique',
+  'No auto-renewal. Paid with mobile money.': 'Aucun renouvellement automatique. Paiement par argent mobile.',
+  'Download CV': 'Télécharger le CV',
+  'Back to home': 'Retour à l’accueil',
+  'Your profile looks good': 'Votre profil semble en bon état',
+  'Add experience and education to check them for common issues.':
+    'Ajoutez une expérience et une formation pour détecter les problèmes courants.',
+  'Open Evidence Vault': 'Ouvrir le coffre de preuves',
+  'Dates are valid': 'Les dates sont valides',
+  'No overlaps or impossible dates': 'Aucun chevauchement ni date impossible',
+  'Your vault is empty. Add a fact you can stand behind.':
+    'Votre coffre est vide. Ajoutez un fait que vous pouvez justifier.',
+  'Evidence vault': 'Coffre de preuves',
+  'Facts the AI is allowed to use. Verified means you confirmed it.':
+    'Faits que l’IA peut utiliser. « Vérifié » signifie que vous les avez confirmés.',
+  'Add a fact': 'Ajouter un fait',
+  Verified: 'Vérifié',
+  Unverified: 'Non vérifié',
+  'Add a number, tool or result you can stand behind.':
+    'Ajoutez un chiffre, un outil ou un résultat que vous pouvez justifier.',
+  'What is it?': 'De quoi s’agit-il ?',
+  'e.g. Monthly users': 'Ex. : utilisateurs par mois',
+  Value: 'Valeur',
+  'Unit, optional': 'Unité (facultatif)',
+  users: 'utilisateurs',
+  'Where did it happen?': 'Où cela s’est-il passé ?',
+  'Project or role': 'Projet ou poste',
+  'Save fact': 'Enregistrer le fait',
+  'Match report': 'Rapport de correspondance',
+  'Paste a job posting to see its evidence-backed match report.':
+    'Collez une offre d’emploi pour consulter les correspondances et leurs preuves.',
+  'Paste a job posting': 'Coller une offre d’emploi',
+  'Local keyword comparison · evidence shown for each word':
+    'Comparaison locale des mots-clés · preuves présentées pour chaque terme',
+  'No matching evidence in your profile or verified vault.':
+    'Aucune preuve correspondante dans votre profil ou votre coffre vérifié.',
+  'No keywords in this group.': 'Aucun mot-clé dans ce groupe.',
+  'No keywords were found in this posting to compare.':
+    'Aucun mot-clé à comparer dans cette offre.',
+  'See fit check': 'Voir l’évaluation de compatibilité',
+  'Start with a job posting to calculate a local fit estimate.':
+    'Commencez par une offre d’emploi pour calculer une estimation locale.',
+  'Fit check': 'Évaluation de compatibilité',
+  'honest estimate': 'estimation honnête',
+  'Estimate from local keyword matches': 'Estimation basée sur les mots-clés locaux',
+  'Best next step': 'Prochaine étape conseillée',
+  'Worth applying?': 'Cela vaut-il la peine de postuler ?',
+  'Tailor my CV': 'Adapter mon CV',
+  Before: 'Avant',
+  After: 'Après',
+  'No CV text saved yet.': 'Aucun texte de CV enregistré.',
+  'Verified vault fact:': 'Fait vérifié du coffre :',
+  Accept: 'Accepter',
+  Reject: 'Refuser',
+  'Next change': 'Modification suivante',
+  'Analyze a job posting before tailoring your CV.':
+    'Analysez une offre d’emploi avant d’adapter votre CV.',
+  'Changes use only facts from your vault.': 'Les modifications utilisent uniquement les faits de votre coffre.',
+  'Accepted · saved to CV text': 'Acceptée · enregistrée dans le CV',
+  'Rejected · CV text kept': 'Refusée · texte du CV conservé',
+  'Job description': 'Description du poste',
+  'Paste the full posting here': 'Collez l’offre complète ici',
+  'Analyze match': 'Analyser la correspondance',
+  'Coach': 'Coach',
+  Review: 'Révision',
+  'Answer a scripted question to see your review.':
+    'Répondez à une question guidée pour consulter votre révision.',
+  'Your answer': 'Votre réponse',
+  'I ask and review. You write your own answers.':
+    'Je pose les questions et je fais la révision. Vous rédigez vos réponses.',
+  'Type your answer': 'Rédigez votre réponse',
+  Send: 'Envoyer',
+  'You have answered the scripted questions.': 'Vous avez répondu aux questions guidées.',
+  'Review answers': 'Réviser les réponses',
+  'Start again': 'Recommencer',
+  'Try again': 'Réessayer',
+  'Result is missing': 'Résultat manquant',
+  'Say what changed because of your work.': 'Expliquez ce qui a changé grâce à votre travail.',
+  'Result included': 'Résultat indiqué',
+  'Tell me about a time you led a team on a project.':
+    'Parlez-moi d’une fois où vous avez dirigé une équipe sur un projet.',
+  'What was your goal, and what changed because of your work?':
+    'Quel était votre objectif et qu’est-ce qui a changé grâce à votre travail ?',
+  'Write your own answer before continuing.': 'Rédigez votre propre réponse avant de continuer.',
+  'Keep the key situation, action, and outcome; remove extra detail.':
+    'Gardez la situation, les actions et le résultat essentiels ; retirez les détails superflus.',
+  'Fair pricing': 'Tarification équitable',
+  'Pay once. No trial that renews on its own.':
+    'Payez une seule fois. Aucun essai qui se renouvelle automatiquement.',
+  'Demo price — no real payment': 'Prix de démonstration — aucun paiement réel',
+  'Unlimited exports for 30 days': 'Exports illimités pendant 30 jours',
+  'No watermark, PDF and Word': 'Sans filigrane, en PDF et Word',
+  Free: 'Gratuit',
+  'Build and preview. Exports have a watermark.':
+    'Créez et prévisualisez. Les exports comportent un filigrane.',
+  'Unlock exports': 'Débloquer les exports',
+  Pay: 'Payer',
+  'Mobile money': 'Argent mobile',
+  Card: 'Carte',
+  'Approve on your phone': 'Confirmez sur votre téléphone',
+  'Visa or Mastercard': 'Visa ou Mastercard',
+  'Mobile money number': 'Numéro d’argent mobile',
+  'Demo checkout only. No payment will be processed.':
+    'Paiement de démonstration uniquement. Aucun paiement ne sera effectué.',
+  'Complete demo checkout': 'Terminer le paiement de démonstration',
+  Settings: 'Paramètres',
+  Language: 'Langue',
+  Account: 'Compte',
+  'Email and password': 'Adresse e-mail et mot de passe',
+  'Local demo': 'Démo locale',
+  'Save my data': 'Enregistrer mes données',
+  'Keep your profile on this device': 'Conserver votre profil sur cet appareil',
+  Privacy: 'Confidentialité',
+  'Your data stays in this local demo': 'Vos données restent dans cette démo locale',
+  'Delete all my data': 'Supprimer toutes mes données',
+  'Removes your profile, CVs and vault. This cannot be undone.':
+    'Supprime votre profil, vos CV et votre coffre. Cette action est irréversible.',
+  'Your data has been deleted.': 'Vos données ont été supprimées.',
+  'Delete all your data?': 'Supprimer toutes vos données ?',
+  'Your profile, CVs, vault facts and interview answers will be removed.':
+    'Votre profil, vos CV, les faits du coffre et les réponses d’entretien seront supprimés.',
+  'Could not clear your data. Please try again.':
+    'Impossible de supprimer vos données. Réessayez.',
+  'Could not load your language preference.': 'Impossible de charger votre langue.',
+  'Could not save your language preference.': 'Impossible d’enregistrer votre langue.',
+  'Go back': 'Retour',
+  'Return to the previous screen': 'Revenir à l’écran précédent',
+  'Main navigation': 'Navigation principale',
+  'CV preview': 'Aperçu du CV',
+  'CV preview for': 'Aperçu du CV pour',
+  'CV Builder document logo': 'Logo de document CV Builder',
+  'CV Builder logo': 'Logo de CV Builder',
+  'Start a CV using your saved profile information.':
+    'Commencez un CV avec les informations de votre profil.',
+  'Select this accent color for the CV preview.':
+    'Choisissez cette couleur d’accent pour l’aperçu du CV.',
+  'Controls whether your profile is kept on this device.':
+    'Détermine si votre profil est conservé sur cet appareil.',
+  'Loading your saved language…': 'Chargement de votre langue enregistrée…',
+  Home: 'Accueil',
+  Vault: 'Coffre',
+  Me: 'Profil',
+  US: 'États-Unis',
+  UK: 'Royaume-Uni',
+  German: 'Allemand',
+  Letter: 'Letter',
+  'One item per line': 'Un élément par ligne',
+  'English, French': 'Anglais, français',
+  'Review the gaps and decide whether the role is right for you.':
+    'Examinez les écarts et décidez si le poste vous convient.',
+  'You have evidence for some of the listed keywords. Review the gaps and decide whether the role is right for you.':
+    'Vous avez des preuves pour certains mots-clés. Examinez les écarts et décidez si le poste vous convient.',
+  'There is no matching evidence yet. Review the role requirements and decide whether to apply.':
+    'Aucune preuve correspondante pour le moment. Examinez les exigences du poste et décidez si vous souhaitez postuler.',
+  'Add evidence only if you can verify it.': 'Ajoutez des preuves uniquement si vous pouvez les vérifier.',
+  'Review the keyword': 'Vérifiez le mot-clé',
+  'Keep your supporting evidence ready to discuss in an interview.':
+    'Préparez vos preuves pour en parler lors d’un entretien.',
+  'Any added line is copied exactly from a verified vault fact. No new claims are generated.':
+    'Toute ligne ajoutée est copiée à l’identique d’un fait vérifié du coffre. Aucune nouvelle affirmation n’est générée.',
+  'Verify a relevant fact in your vault before adding it to this CV.':
+    'Vérifiez un fait pertinent dans votre coffre avant de l’ajouter à ce CV.',
+  'This issue has already been fixed or could not be found.':
+    'Ce problème a déjà été corrigé ou est introuvable.',
+  'Back to CV Doctor': 'Retour au Docteur CV',
+  'Needs a fix': 'À corriger',
+  Where: 'Emplacement',
+  'Experience dates use different formats. For example, 2023-07 and Jul 2023.':
+    'Les dates d’expérience utilisent différents formats, par exemple 2023-07 et juil. 2023.',
+  'Enter valid dates before saving your correction.':
+    'Saisissez des dates valides avant d’enregistrer la correction.',
+  'Enter valid dates that remove the date problem, then try again.':
+    'Saisissez des dates valides qui corrigent le problème, puis réessayez.',
+  'The experience entry could not be found.': 'Cette expérience est introuvable.',
+  'Start date (YYYY-MM or Mon YYYY)': 'Date de début (AAAA-MM ou mois AAAA)',
+  'End date (leave blank if current)': 'Date de fin (laisser vide si le poste est en cours)',
+  'Earlier role end date': 'Date de fin du poste précédent',
+  'Later role start date': 'Date de début du poste suivant',
+  'No start': 'Aucune date de début',
+  'company': 'entreprise',
+  'No issues found': 'Aucun problème détecté',
+  'Summary added': 'Résumé ajouté',
+  'Not started': 'Pas commencé',
+  '1 role added': '1 poste ajouté',
+  '1 project added': '1 projet ajouté',
+  '1 item added': '1 élément ajouté',
+  '1 skill added': '1 compétence ajoutée',
+  'Strong match': 'Forte correspondance',
+  'Partial match': 'Correspondance partielle',
+  Gap: 'Écart',
+  'Skills:': 'Compétences :',
+  'Experience:': 'Expérience :',
+  'Verified vault:': 'Coffre vérifié :',
+  'No verified vault fact matches this posting yet.':
+    'Aucun fait vérifié du coffre ne correspond encore à cette offre.',
+  'One-time pass: US$4.99 (demo)': 'Accès unique : 4,99 $ US (démo)',
+  'Price confirmation is a local demo.': 'La confirmation du prix est une démo locale.',
+  'Role': 'Poste',
+  'accent': 'couleur d’accent',
+  'English': 'Anglais',
+  'French': 'Français',
+  'CV': 'CV',
+  'Issue details': 'Détails du problème',
+  'A4': 'A4',
+  'at': 'chez',
+  'to': 'à',
+  'No CVs yet': 'Aucun CV pour le moment',
+  'Your vault is empty': 'Votre coffre est vide',
+  'Add a fact you can stand behind.': 'Ajoutez un fait que vous pouvez justifier.',
+  'No projects yet': 'Aucun projet pour le moment',
+  'No roles yet': 'Aucun poste pour le moment',
+  'Add one to show your experience.': 'Ajoutez-en un pour présenter votre expérience.',
+  'Duplicate entry': 'Entrée en double',
+  'Same company listed more than once': 'La même entreprise apparaît plusieurs fois',
+  'Merge into one role': 'Fusionner en un seul poste',
+  'GPA mislabeled': 'Moyenne mal renseignée',
+  'Classification found in GPA field': 'Une mention a été saisie dans le champ de moyenne',
+  'Move the degree classification into its own field so your GPA and classification are not confused.':
+    'Déplacez la mention dans son propre champ afin de ne pas la confondre avec la moyenne.',
+  'Move to classification': 'Déplacer vers le champ de mention',
+  'Mixed date formats': 'Formats de date différents',
+  'Dates use more than one format': 'Les dates utilisent plusieurs formats',
+  'Use YYYY-MM throughout your experience dates. Recognized month names can be converted automatically.':
+    'Utilisez le format AAAA-MM pour toutes vos dates d’expérience. Les noms de mois reconnus peuvent être convertis automatiquement.',
+  'Use YYYY-MM everywhere': 'Utiliser le format AAAA-MM partout',
+  'Check your dates': 'Vérifiez vos dates',
+  'Review the start and end dates. Use YYYY-MM or a month and year, and make sure the end is not before the start.':
+    'Vérifiez les dates de début et de fin. Utilisez AAAA-MM ou un mois et une année, et assurez-vous que la fin ne précède pas le début.',
+  'Correct dates': 'Corriger les dates',
+  'Overlapping dates': 'Dates qui se chevauchent',
+  'These experience dates overlap. If the overlap is not intentional, adjust the earlier end date or the later start date.':
+    'Ces dates d’expérience se chevauchent. Si ce n’est pas intentionnel, modifiez la date de fin précédente ou la date de début suivante.',
+  'Correct overlapping dates': 'Corriger le chevauchement des dates',
+  'The company': 'L’entreprise',
+  'Add a project with a clear result.': 'Ajoutez un projet avec un résultat précis.',
+  'Loading your CV Builder…': 'Chargement de CV Builder…',
+  'Something went wrong': 'Une erreur est survenue',
+  'An unexpected error occurred. Please try again.':
+    'Une erreur inattendue est survenue. Réessayez.',
+  'No results yet': 'Aucun résultat pour le moment',
+  'No items yet': 'Aucun élément pour le moment',
+  'Please try again.': 'Veuillez réessayer.',
+  'Enter your name.': 'Saisissez votre nom.',
+  'Enter a valid email address.': 'Saisissez une adresse e-mail valide.',
+  'Add a short professional summary.': 'Ajoutez un court résumé professionnel.',
+  'Enter a job title.': 'Saisissez un intitulé de poste.',
+  'Enter a company name.': 'Saisissez le nom de l’entreprise.',
+  'Add a result or contribution.': 'Ajoutez un résultat ou une contribution.',
+  'Enter your degree or qualification.': 'Saisissez votre diplôme ou qualification.',
+  'Enter your school.': 'Saisissez le nom de votre établissement.',
+  'Enter a skill.': 'Saisissez une compétence.',
+  'Enter a project name.': 'Saisissez le nom du projet.',
+  'Add the tools or technology used.': 'Ajoutez les outils ou technologies utilisés.',
+  'Enter a valid project URL.': 'Saisissez une URL de projet valide.',
+  'Add one result.': 'Ajoutez un résultat.',
+};
+
+export function translateText(text: string, language: Language): string {
+  if (language === 'English') {
+    return text;
+  }
+
+  const exactMatch = frenchMessages[text];
+  if (exactMatch) {
+    return exactMatch;
+  }
+
+  let match = /^(\d+) issues to fix$/.exec(text);
+  if (match) {
+    return `${match[1]} problème${match[1] === '1' ? '' : 's'} à corriger`;
+  }
+
+  match = /^(\d+) issues$/.exec(text);
+  if (match) {
+    return `${match[1]} problème${match[1] === '1' ? '' : 's'}`;
+  }
+
+  match = /^(\d+) things to fix$/.exec(text);
+  if (match) {
+    return `${match[1]} élément${match[1] === '1' ? '' : 's'} à corriger`;
+  }
+
+  match = /^(\d+) (roles?|projects?|items?|skills?) added$/.exec(text);
+  if (match) {
+    const labels: Record<string, [string, string]> = {
+      role: ['poste ajouté', 'postes ajoutés'],
+      roles: ['poste ajouté', 'postes ajoutés'],
+      project: ['projet ajouté', 'projets ajoutés'],
+      projects: ['projet ajouté', 'projets ajoutés'],
+      item: ['élément ajouté', 'éléments ajoutés'],
+      items: ['élément ajouté', 'éléments ajoutés'],
+      skill: ['compétence ajoutée', 'compétences ajoutées'],
+      skills: ['compétence ajoutée', 'compétences ajoutées'],
+    };
+    const count = Number(match[1]);
+    const singular = ['role', 'project', 'item', 'skill'].includes(match[2]);
+    return `${match[1]} ${labels[match[2]][count === 1 && singular ? 0 : 1]}`;
+  }
+
+  match = /^(\d+) of 7 sections$/.exec(text);
+  if (match) {
+    return `${match[1]} sections sur 7`;
+  }
+
+  match = /^(\d+)% complete$/.exec(text);
+  if (match) {
+    return `${match[1]} % terminé`;
+  }
+
+  match = /^(\d+)% profile complete$/.exec(text);
+  if (match) {
+    return `Profil complété à ${match[1]} %`;
+  }
+
+  match = /^(\d+) placeholder(?:s)? left$/.exec(text);
+  if (match) {
+    return `${match[1]} information${match[1] === '1' ? '' : 's'} manquante${match[1] === '1' ? '' : 's'}`;
+  }
+
+  match = /^The company (.+) appears in (\d+) experience entries\. Merge them if they describe the same continuous role\.$/.exec(
+    text,
+  );
+  if (match) {
+    return `L’entreprise ${match[1]} apparaît dans ${match[2]} expériences. Regroupez-les si elles décrivent un même poste continu.`;
+  }
+
+  match = /^(.+) has an impossible or invalid date range$/.exec(text);
+  if (match) {
+    return `${match[1]} a une période impossible ou invalide`;
+  }
+
+  match = /^(.+) overlaps with (.+)$/.exec(text);
+  if (match) {
+    return `${match[1]} chevauche ${match[2]}`;
+  }
+
+  match = /^Honest fit estimate: (\d+)%$/.exec(text);
+  if (match) {
+    return `Estimation honnête de compatibilité : ${match[1]} %`;
+  }
+
+  match = /^(.+) accent$/.exec(text);
+  if (match) {
+    return `${translateText(match[1], language)} — couleur d’accent`;
+  }
+
+  match = /^Good morning, (.+)$/.exec(text);
+  if (match) {
+    return `Bonjour, ${match[1]}`;
+  }
+
+  match = /^Your answer (\d+)$/.exec(text);
+  if (match) {
+    return `Votre réponse ${match[1]}`;
+  }
+
+  match = /^Too long: (\d+) words$/.exec(text);
+  if (match) {
+    return `Trop longue : ${match[1]} mots`;
+  }
+
+  match = /^(\d+) words · (Length looks good|Too long)$/.exec(text);
+  if (match) {
+    return `${match[1]} mots · ${match[2] === 'Too long' ? 'Trop longue' : 'Longueur correcte'}`;
+  }
+
+  match = /^(.+) format$/.exec(text);
+  if (match) {
+    return `Format ${translateText(match[1], language)}`;
+  }
+
+  match = /^Edit (.+)$/.exec(text);
+  if (match) {
+    return `Modifier ${match[1]}`;
+  }
+
+  match = /^Move (.+) up$/.exec(text);
+  if (match) {
+    return `Déplacer ${match[1]} vers le haut`;
+  }
+
+  match = /^Move (.+) down$/.exec(text);
+  if (match) {
+    return `Déplacer ${match[1]} vers le bas`;
+  }
+
+  match = /^(\d+)\s*\/\s*100$/.exec(text);
+  if (match) {
+    return `${match[1]} sur 100`;
+  }
+
+  return text;
+}

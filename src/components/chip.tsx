@@ -1,19 +1,24 @@
-import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
+import { AppText, useTranslate } from '@/components/app-text';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 type ChipProps = {
   label: string;
   selected?: boolean;
   onPress?: PressableProps['onPress'];
+  translate?: boolean;
 };
 
-export function Chip({ label, selected = false, onPress }: ChipProps) {
+export function Chip({ label, selected = false, onPress, translate = true }: ChipProps) {
+  const t = useTranslate();
   const content = (
     <View style={[styles.chip, selected ? styles.selected : styles.unselected]}>
-      <Text style={[styles.label, selected ? styles.selectedLabel : styles.unselectedLabel]}>
+      <AppText
+        style={[styles.label, selected ? styles.selectedLabel : styles.unselectedLabel]}
+        translate={translate}>
         {label}
-      </Text>
+      </AppText>
     </View>
   );
 
@@ -23,6 +28,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
 
   return (
     <Pressable
+      accessibilityLabel={translate ? t(label) : label}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -14,21 +15,21 @@ export default function ReceiptScreen() {
       <View style={styles.checkCircle}>
         <Icon color={Colors.darkTealText} icon={Check} size={Spacing.large} />
       </View>
-      <Text style={styles.title}>Payment confirmed</Text>
-      <Text style={styles.message}>Your export is unlocked. A receipt was sent to your email.</Text>
+      <AppText style={styles.title}>Payment confirmed</AppText>
+      <AppText style={styles.message}>Your export is unlocked. A receipt was sent to your email.</AppText>
       <Card>
         <View style={styles.receiptRow}>
-          <Text style={styles.receiptTitle}>One-time pass</Text>
-          <Text style={styles.receiptTitle}>[YOUR PRICE]</Text>
+          <AppText style={styles.receiptTitle}>One-time pass</AppText>
+          <AppText style={styles.receiptTitle}>[YOUR PRICE]</AppText>
         </View>
-        <Text style={styles.description}>No auto-renewal. Paid with mobile money.</Text>
+        <AppText style={styles.description}>No auto-renewal. Paid with mobile money.</AppText>
       </Card>
       <View style={styles.actions}>
         <Button
           label="Download CV"
           onPress={() => setDownloadMessage('CV downloads are coming soon.')}
         />
-        {downloadMessage ? <Text style={styles.message}>{downloadMessage}</Text> : null}
+        {downloadMessage ? <AppText style={styles.message}>{downloadMessage}</AppText> : null}
         <Button label="Back to home" onPress={() => router.replace('/(tabs)/home')} variant="ghost" />
       </View>
     </OnboardingScreen>

@@ -3,9 +3,19 @@ import { router } from 'expo-router';
 import { Pencil } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
-import { Button, Card, Icon, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
+import {
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  OnboardingScreen,
+  ProfileFormField,
+  ScreenHeader,
+  useTranslate,
+} from '@/components';
 import { projectSchema, type ProjectForm } from '@/features/profile/schemas';
 import { createProfileEntryId, type Project } from '@/features/profile/types';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -21,6 +31,7 @@ const emptyProject: ProjectForm = {
 export default function ProjectsScreen() {
   const profile = useCvBuilderStore((state) => state.profile);
   const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const t = useTranslate();
   const [showForm, setShowForm] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const editingProject = editingProjectId
@@ -69,9 +80,9 @@ export default function ProjectsScreen() {
       {profile.projects.map((project) => (
         <Card key={project.id}>
           <View style={styles.projectHeading}>
-            <Text style={styles.projectTitle}>{project.title}</Text>
+            <AppText style={styles.projectTitle} translate={false}>{project.title}</AppText>
             <Pressable
-              accessibilityLabel={`Edit ${project.title}`}
+              accessibilityLabel={t(`Edit ${project.title}`)}
               accessibilityRole="button"
               onPress={() => {
                 setEditingProjectId(project.id);
@@ -81,21 +92,21 @@ export default function ProjectsScreen() {
               <Icon color={Colors.primary} icon={Pencil} />
             </Pressable>
           </View>
-          <Text style={styles.description}>{project.stack}</Text>
-          <Text style={styles.description}>{project.link}</Text>
-          <Text style={styles.result}>{project.result}</Text>
+          <AppText style={styles.description} translate={false}>{project.stack}</AppText>
+          <AppText style={styles.description} translate={false}>{project.link}</AppText>
+          <AppText style={styles.result} translate={false}>{project.result}</AppText>
           <Pressable
             accessibilityRole="button"
             onPress={() => removeProject(project.id)}
             style={styles.removeButton}>
-            <Text style={styles.removeText}>Remove</Text>
+            <AppText style={styles.removeText}>Remove</AppText>
           </Pressable>
         </Card>
       ))}
 
       {showForm ? (
         <>
-          <Text style={styles.formTitle}>{editingProjectId ? 'Edit project' : 'Add project'}</Text>
+          <AppText style={styles.formTitle}>{editingProjectId ? 'Edit project' : 'Add project'}</AppText>
           <ProfileFormField
             control={control}
             label="Project name"
@@ -123,7 +134,7 @@ export default function ProjectsScreen() {
             name="result"
             placeholder="What changed because of this project?"
           />
-          <Text style={styles.description}>Each project needs a stack, a link and one result.</Text>
+          <AppText style={styles.description}>Each project needs a stack, a link and one result.</AppText>
           <Button label="Save" onPress={() => void saveProject()} />
           <Button
             label="Cancel"
@@ -137,9 +148,10 @@ export default function ProjectsScreen() {
       ) : (
         <>
           {!profile.projects.length ? (
-            <Card>
-              <Text style={styles.description}>No projects yet. Add one with a clear result.</Text>
-            </Card>
+            <EmptyState
+              description="Add a project with a clear result."
+              title="No projects yet"
+            />
           ) : null}
           <Button label="Add project" onPress={openNewProject} variant="ghost" />
           <Button label="Save" onPress={() => router.replace('/(profile)/09-hub')} />

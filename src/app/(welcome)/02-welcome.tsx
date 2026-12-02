@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { CheckCircle2, Globe2, ShieldCheck } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -9,10 +10,10 @@ export default function WelcomeScreen() {
   return (
     <OnboardingScreen>
       <View style={styles.intro}>
-        <Text style={styles.title}>One profile. Every CV format.</Text>
-        <Text style={styles.subtitle}>
+        <AppText style={styles.title}>One profile. Every CV format.</AppText>
+        <AppText style={styles.subtitle}>
           Enter your details once. We adapt the format and check for mistakes.
-        </Text>
+        </AppText>
       </View>
 
       <Card style={styles.featureCard}>
@@ -20,8 +21,8 @@ export default function WelcomeScreen() {
           <Icon icon={Globe2} color={Colors.primary} />
         </View>
         <View style={styles.featureCopy}>
-          <Text style={styles.featureTitle}>Region switch</Text>
-          <Text style={styles.featureDescription}>US, UK, German, academic</Text>
+          <AppText style={styles.featureTitle}>Region switch</AppText>
+          <AppText style={styles.featureDescription}>US, UK, German, academic</AppText>
         </View>
       </Card>
 
@@ -30,8 +31,8 @@ export default function WelcomeScreen() {
           <Icon icon={ShieldCheck} color={Colors.primary} />
         </View>
         <View style={styles.featureCopy}>
-          <Text style={styles.featureTitle}>Honest AI</Text>
-          <Text style={styles.featureDescription}>Only uses facts you entered</Text>
+          <AppText style={styles.featureTitle}>Honest AI</AppText>
+          <AppText style={styles.featureDescription}>Only uses facts you entered</AppText>
         </View>
       </Card>
 
@@ -40,8 +41,8 @@ export default function WelcomeScreen() {
           <Icon icon={CheckCircle2} color={Colors.primary} />
         </View>
         <View style={styles.featureCopy}>
-          <Text style={styles.featureTitle}>CV Doctor</Text>
-          <Text style={styles.featureDescription}>Catches errors before you apply</Text>
+          <AppText style={styles.featureTitle}>CV Doctor</AppText>
+          <AppText style={styles.featureDescription}>Catches errors before you apply</AppText>
         </View>
       </Card>
 

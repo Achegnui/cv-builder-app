@@ -1,4 +1,5 @@
-import { Text } from 'react-native';
+import { AppText } from '@/components/app-text';
+
 
 type PlaceholderScreenProps = {
   number: string;
@@ -6,5 +7,5 @@ type PlaceholderScreenProps = {
 };
 
 export function PlaceholderScreen({ number, name }: PlaceholderScreenProps) {
-  return <Text>{number} {name}</Text>;
+  return <AppText>{number} {name}</AppText>;
 }

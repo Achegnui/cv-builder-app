@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { AppText, useTranslate } from '@/components/app-text';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 type TextFieldProps = Omit<TextInputProps, 'onChangeText' | 'value'> & {
@@ -9,14 +10,25 @@ type TextFieldProps = Omit<TextInputProps, 'onChangeText' | 'value'> & {
 };
 
 export function TextField({ label, style, ...inputProps }: TextFieldProps) {
+  const t = useTranslate();
+  const placeholder = inputProps.placeholder ? t(inputProps.placeholder) : undefined;
+  const accessibilityLabel = inputProps.accessibilityLabel
+    ? t(inputProps.accessibilityLabel)
+    : t(label);
+  const accessibilityHint = inputProps.accessibilityHint
+    ? t(inputProps.accessibilityHint)
+    : undefined;
+
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <AppText style={styles.label}>{label}</AppText>
       <TextInput
-        accessibilityLabel={label}
+        {...inputProps}
+        accessibilityHint={accessibilityHint}
+        accessibilityLabel={accessibilityLabel}
+        placeholder={placeholder}
         placeholderTextColor={Colors.mutedText}
         style={[styles.input, style]}
-        {...inputProps}
       />
     </View>
   );
