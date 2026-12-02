@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { emptyProfile, type CvProfile } from '@/features/profile/types';
+
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
 type CvStatus = 'healthy' | 'issues' | 'inProgress';
@@ -33,7 +35,9 @@ type CvBuilderState = {
   vaultFacts: VaultFact[];
   cvHealthScore: number;
   cvHealthIssues: CvHealthIssue[];
+  profile: CvProfile;
   addCv: (format: CvFormat) => void;
+  updateProfile: (profile: CvProfile) => void;
 };
 
 const initialCvs: Cv[] = [
@@ -96,6 +100,8 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       vaultFacts: initialVaultFacts,
       cvHealthScore: 82,
       cvHealthIssues: initialHealthIssues,
+      profile: emptyProfile,
+      updateProfile: (profile) => set({ profile }),
       addCv: (format) => {
         set((state) => ({
           cvs: [

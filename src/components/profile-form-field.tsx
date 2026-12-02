@@ -1,0 +1,68 @@
+import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { TextField } from '@/components/text-field';
+import { Colors, Fonts, Spacing } from '@/theme';
+
+type ProfileFormFieldProps<T extends FieldValues> = {
+  control: Control<T>;
+  name: Path<T>;
+  label: string;
+  placeholder?: string;
+  multiline?: boolean;
+  keyboardType?: 'default' | 'email-address' | 'phone-pad' | 'url';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+};
+
+export function ProfileFormField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  placeholder,
+  multiline = false,
+  keyboardType = 'default',
+  autoCapitalize,
+}: ProfileFormFieldProps<T>) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <View style={styles.field}>
+          <TextField
+            autoCapitalize={autoCapitalize}
+            keyboardType={keyboardType}
+            label={label}
+            multiline={multiline}
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            placeholder={placeholder}
+            style={multiline ? styles.multiline : undefined}
+            value={String(field.value ?? '')}
+          />
+          {fieldState.error ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {fieldState.error.message}
+            </Text>
+          ) : null}
+        </View>
+      )}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    gap: Spacing.extraSmall,
+  },
+  multiline: {
+    minHeight: Spacing.extraLarge * 4,
+    paddingVertical: Spacing.medium,
+    textAlignVertical: 'top',
+  },
+  error: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
+  },
+});
