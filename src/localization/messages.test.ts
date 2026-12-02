@@ -7,6 +7,9 @@ describe('translateText', () => {
     expect(translateText('Settings', 'Français')).toBe('Paramètres');
     expect(translateText('2 issues to fix', 'Français')).toBe('2 problèmes à corriger');
     expect(translateText('Your answer 3', 'Français')).toBe('Votre réponse 3');
+    expect(translateText('Passwords do not match.', 'Français')).toBe(
+      'Les mots de passe ne correspondent pas.',
+    );
   });
 
   it('localizes empty-state titles and descriptions separately', () => {

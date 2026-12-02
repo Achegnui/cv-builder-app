@@ -1,4 +1,6 @@
 export { AppText, useTranslate } from './app-text';
+export { AuthLink } from './auth-link';
+export { AuthTextField } from './auth-text-field';
 export { BottomNav, type BottomNavTab } from './bottom-nav';
 export { Button } from './button';
 export { Card } from './card';

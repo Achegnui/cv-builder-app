@@ -1,62 +1,135 @@
-import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, OnboardingScreen, TextField } from '@/components';
+import { AuthLink, AuthTextField, Button, OnboardingScreen } from '@/components';
+import { signUpSchema, type SignUpForm } from '@/features/auth/schemas';
+import { useAuthStore } from '@/store/auth';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SignUpScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<SignUpForm>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
+  });
 
-  const continueToHome = () => {
-    router.replace('/(tabs)/home');
-  };
+  const onSubmit = handleSubmit(async ({ name, email }) => {
+    try {
+      useAuthStore.getState().signUp(name, email);
+      router.replace('/(tabs)/home');
+    } catch (error) {
+      console.error('Could not create the local account:', error);
+      setError('root', {
+        type: 'server',
+        message: 'We could not create your account. Please try again.',
+      });
+    }
+  });
 
   return (
     <OnboardingScreen>
-      <AppText style={styles.title}>Create your account</AppText>
+      <AppText accessibilityRole="header" style={styles.title}>
+        Create your account
+      </AppText>
 
-      <TextField
-        autoCapitalize="none"
-        keyboardType="email-address"
-        label="Email"
-        onChangeText={setEmail}
-        placeholder="you@example.com"
-        value={email}
+      <Controller
+        control={control}
+        name="name"
+        render={({ field }) => (
+          <AuthTextField
+            autoCapitalize="words"
+            autoComplete="name"
+            errorMessage={errors.name?.message}
+            label="Full name"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            placeholder="Your full name"
+            textContentType="name"
+            value={field.value}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <AuthTextField
+            autoCapitalize="none"
+            autoComplete="email"
+            errorMessage={errors.email?.message}
+            keyboardType="email-address"
+            label="Email"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            placeholder="you@example.com"
+            textContentType="emailAddress"
+            value={field.value}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <AuthTextField
+            autoCapitalize="none"
+            autoComplete="new-password"
+            errorMessage={errors.password?.message}
+            label="Password"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            password
+            placeholder="At least 8 characters"
+            textContentType="newPassword"
+            value={field.value}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="confirmPassword"
+        render={({ field }) => (
+          <AuthTextField
+            autoCapitalize="none"
+            autoComplete="new-password"
+            errorMessage={errors.confirmPassword?.message}
+            label="Confirm password"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            password
+            placeholder="Type it again"
+            textContentType="newPassword"
+            value={field.value}
+          />
+        )}
       />
 
-      <View>
-        <TextField
-          autoCapitalize="none"
-          label="Password"
-          onChangeText={setPassword}
-          placeholder="At least 8 characters"
-          secureTextEntry
-          value={password}
-        />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.navigate('/(welcome)/05-reset')}
-          style={styles.resetLink}>
-          <AppText style={styles.resetText}>Forgot password?</AppText>
-        </Pressable>
-      </View>
-
-      <Button label="Sign up" onPress={continueToHome} />
-      <AppText style={styles.divider}>or</AppText>
-      <Button
-        label="Continue with phone number"
-        variant="ghost"
-        onPress={continueToHome}
-      />
-
-      <View style={styles.footer}>
-        <AppText style={styles.privacy}>
-          We never store your CV text in logs.
+      {errors.root?.message ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {errors.root.message}
         </AppText>
+      ) : null}
+      <Button
+        disabled={isSubmitting}
+        label={isSubmitting ? 'Creating account…' : 'Sign up'}
+        onPress={() => {
+          void onSubmit();
+        }}
+      />
+      <View style={styles.footer}>
+        <AppText style={styles.footerText}>Already have an account? </AppText>
+        <AuthLink href="/(welcome)/36-log-in" label="Log in" />
       </View>
+      <AppText style={styles.mockNotice}>
+        Demo account only. Your password is never saved.
+      </AppText>
     </OnboardingScreen>
   );
 }
@@ -70,30 +143,27 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sectionGap,
     marginBottom: Spacing.small,
   },
-  resetLink: {
-    minHeight: Spacing.touchTarget,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  resetText: {
-    color: Colors.primary,
-    fontFamily: Fonts.family.bodySemibold,
-    fontSize: Fonts.size.label,
-  },
-  divider: {
-    color: Colors.mutedText,
-    fontFamily: Fonts.family.body,
-    fontSize: Fonts.size.label,
-    textAlign: 'center',
-  },
   footer: {
-    marginTop: 'auto',
-    paddingTop: Spacing.large,
+    minHeight: Spacing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
   },
-  privacy: {
+  footerText: {
     color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.label,
+  },
+  mockNotice: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
     textAlign: 'center',
+  },
+  error: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
   },
 });

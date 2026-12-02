@@ -7,8 +7,9 @@ module.exports = defineConfig([
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
-      // TypeScript checks these imports; the rule cannot resolve this app's aliases in Expo lint.
+      // TypeScript checks imports; Expo lint cannot resolve the app's TypeScript aliases.
       'import/namespace': 'off',
+      'import/no-unresolved': 'off',
     },
   },
   {
