@@ -1,22 +1,47 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { router } from 'expo-router';
 import { FileText } from 'lucide-react-native';
 
-import { Icon, useTranslate } from '@/components';
+import { ErrorState, Icon, useTranslate } from '@/components';
+import { useAuthStore } from '@/store/auth';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SplashScreen() {
   const t = useTranslate();
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+  const hydrationError = useAuthStore((state) => state.hydrationError);
+  const [minimumDelayComplete, setMinimumDelayComplete] = useState(false);
+  const didNavigate = useRef(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      router.replace('/(welcome)/02-welcome');
-    }, 1400);
+    const timer = setTimeout(() => setMinimumDelayComplete(true), 1400);
 
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!minimumDelayComplete || !hasHydrated || hydrationError || didNavigate.current) {
+      return;
+    }
+
+    didNavigate.current = true;
+    router.replace(isLoggedIn ? '/(tabs)/home' : '/(welcome)/02-welcome');
+  }, [hasHydrated, hydrationError, isLoggedIn, minimumDelayComplete]);
+
+  if (hydrationError) {
+    return (
+      <ErrorState
+        description="Your saved account could not be loaded. Please try again."
+        onRetry={() => {
+          useAuthStore.setState({ hasHydrated: false, hydrationError: false });
+          void useAuthStore.persist.rehydrate();
+        }}
+      />
+    );
+  }
 
   return (
     <View style={styles.screen}>

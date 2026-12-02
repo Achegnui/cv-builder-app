@@ -54,7 +54,7 @@ export default function WelcomeScreen() {
         <Button
           label="Log in"
           variant="ghost"
-          onPress={() => router.navigate('/(welcome)/04-sign-up')}
+          onPress={() => router.navigate('/(welcome)/36-log-in')}
         />
       </View>
     </OnboardingScreen>

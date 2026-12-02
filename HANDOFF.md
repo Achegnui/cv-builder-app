@@ -2,8 +2,8 @@
 
 Update this file at the end of every task. Mark screens done and note decisions.
 
-## Screens (design numbers 01 to 35)
-- [x] Welcome: 01 Splash, 02 Welcome, 03 Language, 04 Sign up, 05 Reset
+## Screens (design numbers 01 to 37)
+- [x] Welcome and auth: 01 Splash, 02 Welcome, 03 Language, 04 Sign up, 05 Reset, 36 Log in, 37 Check email
 - [x] Home: 06 Dashboard, 07 My CVs, 08 New CV
 - [x] Profile: 09 Hub, 10 Personal, 11 Summary, 12 Experience, 13 Edit role,
       14 Education, 15 Skills, 16 Projects, 17 More sections
@@ -14,14 +14,16 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Account export flow: 33 Pricing, 34 Checkout
 
 ## Decisions
+- Prompt 11a adds a device-local mock auth store that persists account details but never passwords, validated sign-up/login/reset screens, and splash routing based on saved login state. Password reset and auth remain clearly marked as demo-only; no reset email is sent.
+- Auth persistence uses AsyncStorage on app clients and a no-op adapter during web server rendering, where browser storage is unavailable.
 - TypeScript remains at 6.0.3; Prompt 10 did not upgrade TypeScript, Expo, or React Native.
 - Added a Vitest web-home smoke test for dependency-upgrade runtime validation.
 - Replaced the Expo starter examples with a minimal font-loading router layout and shared design-system components. Screens 01 to 08 implement the onboarding and home flows; remaining screens are organized into Expo Router section groups and their placeholders are replaced as each task is completed. The four main tabs use the shared BottomNav component.
 - Tab routes are 06 Dashboard, 07 My CVs, 25 Vault, and 35 Settings. Screen 08 New CV is grouped under `(home)`, and the root route redirects to 01 Splash; the Home tab uses `/home` to avoid a duplicate root index path.
-- Onboarding stores the selected language in AsyncStorage. Sign-up and phone continuation navigate to the Home tab without real authentication; password reset is presented as unavailable in the local demo.
+- Onboarding stores the selected language in AsyncStorage. Prompt 11a creates a device-local mock account and routes returning users to Home; reset screens explain that no email is sent.
 - Screens 06 to 08 use a persisted Zustand sample store with three CVs, 12 vault facts, a health score of 82, and two health issues. New CV choices save a local CV and continue to the profile hub.
 - Screens 09 to 17 use react-hook-form and Zod for profile forms, with profile data persisted in the existing Zustand store. Hub completion is calculated from seven completed sections; education stores classification and GPA separately; experience supports add, edit, remove, and reorder; skills are grouped chips; projects require a stack, URL, and result; extra sections store certifications, awards, languages, publications, and grants. Form saves return to the hub.
-- Expo's `import/namespace` rule cannot resolve the app's `@/` TypeScript aliases; it is disabled for TypeScript files because the TypeScript compiler validates imported symbols.
+- Expo lint's TypeScript resolver cannot resolve the app's `@/` aliases; `import/namespace` and `import/no-unresolved` are disabled for TypeScript files because the compiler validates imported symbols.
 - Set Expo Router async routes to production-only because SDK 58's default async web routes caused a development server-render error in web development.
 - Screens 18 to 22 persist template, paper size, accent, spacing, print color, and country choices; country selection controls photo and date-of-birth preview fields. The profile hub opens Templates. Export requires a phone number and watermarks free previews. Screens 33 and 34 provide a local demo unlock that leads to the receipt; Word download remains a stub.
 - Screens 23 to 26 analyze the saved profile for duplicate employers, GPA/classification mix-ups, mixed date formats, invalid ranges, and overlaps. Finding details merge duplicate roles, move classifications, normalize dates, or let the user correct dates; Evidence Vault facts can be verified or added locally.
@@ -33,4 +35,4 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Added focused tests for PDF HTML generation, French localization (including empty states), and clearing personal store data.
 
 ## Next
-Prompt 10 complete; ready for the next prompt.
+Prompt 11a complete; ready for Prompt 11b.

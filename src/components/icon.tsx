@@ -24,7 +24,7 @@ export function Icon({
     <IconComponent
       accessibilityLabel={accessibilityLabel ? t(accessibilityLabel) : undefined}
       accessibilityRole={accessibilityLabel ? 'image' : undefined}
-      accessible={Boolean(accessibilityLabel)}
+      accessible={accessibilityLabel ? true : undefined}
       color={color}
       size={size}
       strokeWidth={strokeWidth}

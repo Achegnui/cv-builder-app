@@ -17,7 +17,46 @@ const frenchMessages: Record<string, string> = {
   Email: 'Adresse e-mail',
   Password: 'Mot de passe',
   'At least 8 characters': 'Au moins 8 caractères',
+  'Type it again': 'Saisissez-le à nouveau',
+  'Already have an account? ': 'Vous avez déjà un compte ? ',
+  'Welcome back': 'Ravi de vous revoir',
+  'Your password': 'Votre mot de passe',
   'Forgot password?': 'Mot de passe oublié ?',
+  'New here? ': 'Nouveau ici ? ',
+  'Create an account': 'Créer un compte',
+  'Creating account…': 'Création du compte…',
+  'Logging in…': 'Connexion…',
+  'Sending…': 'Envoi…',
+  'Demo account only. Your password is never saved.':
+    'Compte de démonstration uniquement. Votre mot de passe ne sera jamais enregistré.',
+  'Demo login works only with an email registered on this device.':
+    'La connexion de démonstration fonctionne uniquement avec une adresse enregistrée sur cet appareil.',
+  'Show password': 'Afficher le mot de passe',
+  'Hide password': 'Masquer le mot de passe',
+  'Enter at least 2 characters.': 'Saisissez au moins 2 caractères.',
+  'Password must be at least 8 characters.': 'Le mot de passe doit contenir au moins 8 caractères.',
+  'Confirm your password.': 'Confirmez votre mot de passe.',
+  'Passwords do not match.': 'Les mots de passe ne correspondent pas.',
+  'No account was found for this email on this device.':
+    'Aucun compte associé à cette adresse n’a été trouvé sur cet appareil.',
+  'We could not create your account. Please try again.':
+    'Impossible de créer votre compte. Réessayez.',
+  'We could not log you in. Please try again.': 'Impossible de vous connecter. Réessayez.',
+  'We could not prepare the reset email. Please try again.':
+    'Impossible de préparer l’e-mail de réinitialisation. Réessayez.',
+  'Check your email': 'Consultez votre messagerie',
+  'Open email app': 'Ouvrir l’application e-mail',
+  'Resend link': 'Renvoyer le lien',
+  'In the full app, we would send a reset link to ': 'Dans l’application complète, un lien serait envoyé à ',
+  'your email address': 'votre adresse e-mail',
+  'This is a local demo. No reset email has been sent.':
+    'Ceci est une démo locale. Aucun e-mail de réinitialisation n’a été envoyé.',
+  'An email address was not provided. Go back and try again.':
+    'Aucune adresse e-mail fournie. Revenez en arrière et réessayez.',
+  'No email app is available on this device.':
+    'Aucune application e-mail n’est disponible sur cet appareil.',
+  'Your saved account could not be loaded. Please try again.':
+    'Impossible de charger votre compte enregistré. Réessayez.',
   'Sign up': "S'inscrire",
   or: 'ou',
   'Continue with phone number': 'Continuer avec un numéro de téléphone',
