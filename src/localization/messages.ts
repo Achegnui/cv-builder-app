@@ -91,8 +91,13 @@ const frenchMessages: Record<string, string> = {
   'Your email is not available in this local demo.':
     "Votre adresse e-mail n'est pas disponible dans cette démo locale.",
   'Good morning': 'Bonjour',
+  'Good afternoon': 'Bon après-midi',
+  'Good evening': 'Bonsoir',
   'Your CV health': 'État de votre CV',
   'out of 100': 'sur 100',
+  'out of 100. Tap to see why.': 'sur 100. Touchez pour voir pourquoi.',
+  'Open CV Doctor': 'Ouvrir le Docteur CV',
+  'Open issue details': 'Ouvrir le détail du problème',
   CVs: 'CV',
   'Vault facts': 'Faits du coffre',
   'Check a job posting': "Analyser une offre d'emploi",
@@ -622,9 +627,9 @@ export function translateText(text: string, language: Language): string {
     return `${translateText(match[1], language)} — couleur d’accent`;
   }
 
-  match = /^Good morning, (.+)$/.exec(text);
+  match = /^Good (morning|afternoon|evening), (.+)$/.exec(text);
   if (match) {
-    return `Bonjour, ${match[1]}`;
+    return `${translateText(`Good ${match[1]}`, language)}, ${match[2]}`;
   }
 
   match = /^Your answer (\d+)$/.exec(text);

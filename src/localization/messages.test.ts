@@ -32,4 +32,10 @@ describe('translateText', () => {
     );
     expect(translateText('User-authored text', 'Français')).toBe('User-authored text');
   });
+
+  it('localizes time-of-day greetings with the user name', () => {
+    expect(translateText('Good morning, Alex', 'Français')).toBe('Bonjour, Alex');
+    expect(translateText('Good afternoon, Alex', 'Français')).toBe('Bon après-midi, Alex');
+    expect(translateText('Good evening, Alex', 'Français')).toBe('Bonsoir, Alex');
+  });
 });

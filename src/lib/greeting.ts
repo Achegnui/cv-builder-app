@@ -1,0 +1,12 @@
+export function getGreeting(name: string | null | undefined, date: Date): string {
+  const hour = date.getHours();
+  const greeting =
+    hour >= 5 && hour < 12
+      ? 'Good morning'
+      : hour >= 12 && hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+  const firstName = name?.trim().split(/\s+/)[0];
+
+  return firstName ? `${greeting}, ${firstName}` : greeting;
+}
