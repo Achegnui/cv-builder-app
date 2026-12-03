@@ -397,6 +397,18 @@ const frenchMessages: Record<string, string> = {
   'Name, email, password': 'Nom, adresse e-mail, mot de passe',
   'What we store and why': 'Ce que nous conservons et pourquoi',
   'Replay the quick guide': 'Revoir le guide rapide',
+  'App tour': 'Visite guidée',
+  'Skip tour': 'Passer la visite',
+  Next: 'Suivant',
+  Done: 'Terminer',
+  'Check your CV score and tap any issue to fix it.':
+    'Consultez le score de votre CV et touchez un problème pour le corriger.',
+  'Create, edit, and export CVs tailored for each country.':
+    'Créez, modifiez et exportez des CV adaptés à chaque pays.',
+  'Save verified facts the AI is allowed to use.':
+    'Enregistrez des faits vérifiés que l’IA est autorisée à utiliser.',
+  'Manage your account, language, and replay this tour.':
+    'Gérez votre compte, la langue et relancez cette visite.',
   'Change password': 'Changer le mot de passe',
   'Mock screen': 'Écran de démonstration',
   'This is a local demo. Password changes will be available when accounts are connected.':
@@ -711,6 +723,11 @@ export function translateText(text: string, language: Language): string {
   match = /^(\d+)\s*\/\s*100$/.exec(text);
   if (match) {
     return `${match[1]} sur 100`;
+  }
+
+  match = /^Step (\d+) of (\d+)$/.exec(text);
+  if (match) {
+    return `Étape ${match[1]} sur ${match[2]}`;
   }
 
   return text;
