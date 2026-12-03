@@ -3,7 +3,7 @@ import { ChevronRight, Zap } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, EmptyState, Icon, OnboardingScreen, useTranslate } from '@/components';
+import { Button, Card, EmptyState, Icon, OnboardingScreen, useAppTourTarget, useTranslate } from '@/components';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { getGreeting } from '@/lib/greeting';
 import { useAuthStore } from '@/store/auth';
@@ -11,6 +11,7 @@ import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
+  const healthRef = useAppTourTarget(0);
   const cvsCount = useCvBuilderStore((state) => state.cvs.length);
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
   const profile = useCvBuilderStore((state) => state.profile);
@@ -26,6 +27,7 @@ export default function DashboardScreen() {
       </View>
 
       <Pressable
+        ref={healthRef}
         accessibilityRole="button"
         accessibilityLabel={t('Open CV Doctor')}
         onPress={() => router.navigate('/(doctor)/23-doctor')}

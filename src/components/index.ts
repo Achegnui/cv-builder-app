@@ -15,3 +15,5 @@ export { ProfileFormField } from './profile-form-field';
 export { ScreenHeader } from './screen-header';
 export { StatusTag } from './status-tag';
 export { TextField } from './text-field';
+export { AppTourProvider, useAppTourTarget } from './app-tour';
+

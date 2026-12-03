@@ -1,7 +1,7 @@
 import { router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 
-import { BottomNav, type BottomNavTab } from '@/components';
+import { AppTourProvider, BottomNav, type BottomNavTab } from '@/components';
 
 export default function TabsLayout() {
   const pathname = usePathname();
@@ -14,33 +14,35 @@ export default function TabsLayout() {
         : 'home';
 
   return (
-    <Tabs style={{ flex: 1 }}>
-      <TabSlot />
-      <TabList style={{ display: 'none' }}>
-        <TabTrigger name="home" href="/(tabs)/home" />
-        <TabTrigger name="cvs" href="/(tabs)/cvs" />
-        <TabTrigger name="vault" href="/(tabs)/vault" />
-        <TabTrigger name="me" href="/(tabs)/me" />
-      </TabList>
-      <BottomNav
-        selected={selected}
-        onSelect={(tab) => {
-          switch (tab) {
-            case 'home':
-              router.navigate('/(tabs)/home');
-              break;
-            case 'cvs':
-              router.navigate('/(tabs)/cvs');
-              break;
-            case 'vault':
-              router.navigate('/(tabs)/vault');
-              break;
-            case 'me':
-              router.navigate('/(tabs)/me');
-              break;
-          }
-        }}
-      />
-    </Tabs>
+    <AppTourProvider>
+      <Tabs style={{ flex: 1 }}>
+        <TabSlot />
+        <TabList style={{ display: 'none' }}>
+          <TabTrigger name="home" href="/(tabs)/home" />
+          <TabTrigger name="cvs" href="/(tabs)/cvs" />
+          <TabTrigger name="vault" href="/(tabs)/vault" />
+          <TabTrigger name="me" href="/(tabs)/me" />
+        </TabList>
+        <BottomNav
+          selected={selected}
+          onSelect={(tab) => {
+            switch (tab) {
+              case 'home':
+                router.navigate('/(tabs)/home');
+                break;
+              case 'cvs':
+                router.navigate('/(tabs)/cvs');
+                break;
+              case 'vault':
+                router.navigate('/(tabs)/vault');
+                break;
+              case 'me':
+                router.navigate('/(tabs)/me');
+                break;
+            }
+          }}
+        />
+      </Tabs>
+    </AppTourProvider>
   );
 }

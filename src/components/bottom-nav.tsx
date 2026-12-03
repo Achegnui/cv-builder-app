@@ -3,6 +3,7 @@ import { Archive, FileText, House, UserRound } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
+import { useAppTourTarget } from '@/components/app-tour';
 import { Icon } from '@/components/icon';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -22,6 +23,15 @@ const tabs: { id: BottomNavTab; label: string; icon: LucideIcon }[] = [
 
 export function BottomNav({ selected, onSelect }: BottomNavProps) {
   const t = useTranslate();
+  const cvsTabRef = useAppTourTarget(1);
+  const vaultTabRef = useAppTourTarget(2);
+  const meTabRef = useAppTourTarget(3);
+
+  const tabRefs: Partial<Record<BottomNavTab, typeof cvsTabRef>> = {
+    cvs: cvsTabRef,
+    vault: vaultTabRef,
+    me: meTabRef,
+  };
 
   return (
     <View accessibilityLabel={t('Main navigation')} accessibilityRole="tablist" style={styles.navigation}>
@@ -31,6 +41,7 @@ export function BottomNav({ selected, onSelect }: BottomNavProps) {
         return (
           <Pressable
             key={tab.id}
+            ref={tabRefs[tab.id]}
             accessibilityLabel={t(tab.label)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}

@@ -12,6 +12,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
 - [x] Coach and Me: 31 Coach, 32 Review, 35 Me, 39 Account, 40 Privacy
 - [x] Account export flow: 33 Pricing, 34 Checkout
+- [x] Guided app tour: 41 Tour 1, 42 Tour 2
 
 ## Decisions
 - Prompt 11a adds a device-local mock auth store that persists account details but never passwords, validated sign-up/login/reset screens, and splash routing based on saved login state. Password reset and auth remain clearly marked as demo-only; no reset email is sent.
@@ -36,6 +37,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Prompt 10 adds English/French UI localization, accessible labels and roles, loading/error/empty states, and a confirmed data reset that preserves the user's data-saving preference.
 - PDF export renders the saved CV as HTML, creates and shares a PDF on native platforms, and opens a browser print window with that CV for Save as PDF on web. No actual payment, backend, or AI service was added.
 - Added focused tests for PDF HTML generation, French localization (including empty states), and clearing personal store data.
+- Prompt 11e adds the 4-step guided first-run app tour (`AppTourProvider` and `useAppTourTarget`) highlighting the Dashboard health card and the CVs, Vault, and Me bottom tabs, gated by `hasSeenTour` in `useAuthStore` and replayable from Me -> App tour, with Reanimated spotlight ring pulse and bouncing arrow animations disabled when reduce motion is enabled.
 
 ## Next
-Prompt 11d complete; ready for Prompt 11e.
+Prompt 11e complete.
