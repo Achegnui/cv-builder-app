@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
@@ -9,8 +9,10 @@ import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DoctorScreen() {
+  const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const profile = useCvBuilderStore((state) => state.profile);
   const cvs = useCvBuilderStore((state) => state.cvs);
+  const cv = cvs.find((item) => item.id === cvId) ?? cvs[0];
   const findings = getDoctorFindings(profile);
   const dateIssues = findings.some(
     (finding) => finding.kind === 'invalid-dates' || finding.kind === 'overlapping-dates',
@@ -24,7 +26,7 @@ export default function DoctorScreen() {
       <Card>
         <View style={styles.summaryRow}>
           <View style={styles.summaryCopy}>
-            <AppText style={styles.sectionTitle}>{cvs[0]?.title ?? 'Your profile'}</AppText>
+            <AppText style={styles.sectionTitle}>{cv?.name ?? 'Your profile'}</AppText>
             <AppText style={styles.bodyText}>
               {findings.length
                 ? `${findings.length} ${findings.length === 1 ? 'thing' : 'things'} to fix`

@@ -6,15 +6,15 @@ import { createProfileEntryId, emptyProfile, type CvProfile } from '../features/
 
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
-type CvStatus = 'healthy' | 'issues' | 'inProgress';
+export type CvStyle = Omit<ExportSettings, 'template' | 'exportsUnlocked'>;
 
 export type Cv = {
   id: string;
-  title: string;
-  format: CvFormat;
-  editedLabel: string;
-  status: CvStatus;
-  issueCount?: number;
+  name: string;
+  regionId: CvFormat;
+  templateId: ExportSettings['template'];
+  style: CvStyle;
+  updatedAt: string;
 };
 
 export type VaultFact = {
@@ -58,6 +58,11 @@ type CvBuilderState = {
   coachAnswers: string[];
   saveDataEnabled: boolean;
   addCv: (format: CvFormat) => void;
+  updateCvFormat: (id: string, format: CvFormat) => void;
+  updateCvTemplate: (id: string, templateId: ExportSettings['template']) => void;
+  updateCvStyle: (id: string, style: Partial<CvStyle>) => void;
+  duplicateCv: (id: string) => string | undefined;
+  deleteCv: (id: string) => void;
   updateProfile: (profile: CvProfile) => void;
   updateExportSettings: (settings: Partial<ExportSettings>) => void;
   startJobFit: (posting: string, initialCvText: string) => void;
@@ -80,28 +85,40 @@ const initialExportSettings: ExportSettings = {
   exportsUnlocked: false,
 };
 
+const initialCvStyle: CvStyle = {
+  paperSize: initialExportSettings.paperSize,
+  accentColor: initialExportSettings.accentColor,
+  spacing: initialExportSettings.spacing,
+  blackOnly: initialExportSettings.blackOnly,
+  country: initialExportSettings.country,
+};
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+
 const initialCvs: Cv[] = [
   {
     id: 'cv-remote-junior-dev',
-    title: 'Remote junior dev',
-    format: 'US',
-    editedLabel: 'Edited today',
-    status: 'healthy',
+    name: 'Remote junior dev',
+    regionId: 'US',
+    templateId: 'Classic',
+    style: { ...initialCvStyle },
+    updatedAt: daysAgo(0),
   },
   {
     id: 'cv-masters-application',
-    title: 'Masters application',
-    format: 'Academic',
-    editedLabel: 'Edited 2 days ago',
-    status: 'issues',
-    issueCount: 3,
+    name: 'Masters application',
+    regionId: 'Academic',
+    templateId: 'Academic',
+    style: { ...initialCvStyle, paperSize: 'A4' },
+    updatedAt: daysAgo(2),
   },
   {
     id: 'cv-internship-uk',
-    title: 'Internship, UK',
-    format: 'UK',
-    editedLabel: 'Edited last week',
-    status: 'inProgress',
+    name: 'Internship, UK',
+    regionId: 'UK',
+    templateId: 'Classic',
+    style: { ...initialCvStyle, country: 'UK', paperSize: 'A4' },
+    updatedAt: daysAgo(7),
   },
 ];
 
@@ -155,11 +172,211 @@ const clearedState = {
   cvHealthIssues: [],
 };
 
+type PersistedCvBuilderData = Pick<
+  CvBuilderState,
+  | 'cvs'
+  | 'vaultFacts'
+  | 'cvHealthScore'
+  | 'cvHealthIssues'
+  | 'profile'
+  | 'exportSettings'
+  | 'jobFitPosting'
+  | 'jobFitCvText'
+  | 'jobFitDecision'
+  | 'coachAnswers'
+  | 'saveDataEnabled'
+>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isCvFormat(value: unknown): value is CvFormat {
+  return (
+    value === 'US' ||
+    value === 'UK' ||
+    value === 'German' ||
+    value === 'Europass' ||
+    value === 'Academic' ||
+    value === 'Technical'
+  );
+}
+
+function isTemplate(value: unknown): value is ExportSettings['template'] {
+  return value === 'Classic' || value === 'Modern' || value === 'Compact' || value === 'Academic';
+}
+
+function isCvStyle(value: unknown): value is CvStyle {
+  return (
+    isRecord(value) &&
+    (value.paperSize === 'A4' || value.paperSize === 'Letter') &&
+    (value.accentColor === 'teal' ||
+      value.accentColor === 'ink' ||
+      value.accentColor === 'orange' ||
+      value.accentColor === 'plain') &&
+    (value.spacing === 'Compact' || value.spacing === 'Comfortable') &&
+    typeof value.blackOnly === 'boolean' &&
+    (value.country === 'US' || value.country === 'UK' || value.country === 'German')
+  );
+}
+
+function getCvStyleForFormat(format: CvFormat, fallback: CvStyle): CvStyle {
+  return {
+    ...fallback,
+    country:
+      format === 'US' || format === 'UK' || format === 'German' ? format : fallback.country,
+    paperSize: format === 'US' ? 'Letter' : 'A4',
+  };
+}
+
+function getUpdatedAt(previousUpdatedAt?: string): string {
+  const now = Date.now();
+  const previous = previousUpdatedAt ? Date.parse(previousUpdatedAt) : Number.NaN;
+  return new Date(Number.isFinite(previous) ? Math.max(now, previous + 1) : now).toISOString();
+}
+
+function isExportSettings(value: unknown): value is ExportSettings {
+  return (
+    isRecord(value) &&
+    isTemplate(value.template) &&
+    (value.paperSize === 'A4' || value.paperSize === 'Letter') &&
+    (value.accentColor === 'teal' ||
+      value.accentColor === 'ink' ||
+      value.accentColor === 'orange' ||
+      value.accentColor === 'plain') &&
+    (value.spacing === 'Compact' || value.spacing === 'Comfortable') &&
+    typeof value.blackOnly === 'boolean' &&
+    (value.country === 'US' || value.country === 'UK' || value.country === 'German') &&
+    typeof value.exportsUnlocked === 'boolean'
+  );
+}
+
+function isPersistedData(value: unknown): value is PersistedCvBuilderData {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.cvs) &&
+    Array.isArray(value.vaultFacts) &&
+    typeof value.cvHealthScore === 'number' &&
+    Array.isArray(value.cvHealthIssues) &&
+    isRecord(value.profile) &&
+    isRecord(value.exportSettings) &&
+    typeof value.jobFitPosting === 'string' &&
+    typeof value.jobFitCvText === 'string' &&
+    (value.jobFitDecision === null || isRecord(value.jobFitDecision)) &&
+    Array.isArray(value.coachAnswers) &&
+    value.coachAnswers.every((answer) => typeof answer === 'string') &&
+    typeof value.saveDataEnabled === 'boolean'
+  );
+}
+
+function normalizeCv(value: unknown, settings: ExportSettings): Cv | null {
+  if (!isRecord(value) || typeof value.id !== 'string') {
+    return null;
+  }
+
+  const regionId = isCvFormat(value.regionId)
+    ? value.regionId
+    : isCvFormat(value.format)
+      ? value.format
+      : 'US';
+  const name =
+    typeof value.name === 'string'
+      ? value.name
+      : typeof value.title === 'string'
+        ? value.title
+        : `${regionId} CV`;
+  const style = isCvStyle(value.style)
+    ? value.style
+    : value.format || value.title
+      ? { ...initialCvStyle, ...settings }
+      : { ...initialCvStyle };
+  const updatedAt =
+    typeof value.updatedAt === 'string' && !Number.isNaN(Date.parse(value.updatedAt))
+      ? value.updatedAt
+      : new Date().toISOString();
+
+  return {
+    id: value.id,
+    name,
+    regionId,
+    templateId: isTemplate(value.templateId) ? value.templateId : settings.template,
+    style: {
+      paperSize: style.paperSize,
+      accentColor: style.accentColor,
+      spacing: style.spacing,
+      blackOnly: style.blackOnly,
+      country: style.country,
+    },
+    updatedAt,
+  };
+}
+
+export function getCvExportSettings(cv: Cv, fallback: ExportSettings): ExportSettings {
+  return {
+    ...fallback,
+    ...cv.style,
+    template: cv.templateId,
+  };
+}
+
 export const useCvBuilderStore = create<CvBuilderState>()(
   persist(
     (set) => ({
       ...initialState,
-      updateProfile: (profile) => set({ profile }),
+      updateProfile: (profile) =>
+        set((state) => ({
+          profile,
+          cvs: state.cvs.map((cv) => ({ ...cv, updatedAt: getUpdatedAt(cv.updatedAt) })),
+        })),
+      updateCvFormat: (id, format) =>
+        set((state) => ({
+          cvs: state.cvs.map((cv) =>
+            cv.id === id
+              ? {
+                  ...cv,
+                  regionId: format,
+                  style: getCvStyleForFormat(format, cv.style),
+                  updatedAt: getUpdatedAt(cv.updatedAt),
+                }
+              : cv,
+          ),
+        })),
+      updateCvTemplate: (id, templateId) =>
+        set((state) => ({
+          cvs: state.cvs.map((cv) =>
+            cv.id === id ? { ...cv, templateId, updatedAt: getUpdatedAt(cv.updatedAt) } : cv,
+          ),
+        })),
+      updateCvStyle: (id, style) =>
+        set((state) => ({
+          cvs: state.cvs.map((cv) =>
+            cv.id === id
+              ? { ...cv, style: { ...cv.style, ...style }, updatedAt: getUpdatedAt(cv.updatedAt) }
+              : cv,
+          ),
+        })),
+      duplicateCv: (id) => {
+        const source = useCvBuilderStore.getState().cvs.find((cv) => cv.id === id);
+        if (!source) {
+          return undefined;
+        }
+
+        const duplicateId = createProfileEntryId();
+        set((state) => ({
+          cvs: [
+            {
+              ...source,
+              id: duplicateId,
+              name: `Copy of ${source.name}`,
+              style: { ...source.style },
+              updatedAt: getUpdatedAt(source.updatedAt),
+            },
+            ...state.cvs,
+          ],
+        }));
+        return duplicateId;
+      },
+      deleteCv: (id) => set((state) => ({ cvs: state.cvs.filter((cv) => cv.id !== id) })),
       updateExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } })),
       startJobFit: (posting, initialCvText) =>
@@ -190,11 +407,18 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         set((state) => ({
           cvs: [
             {
-              id: `cv-${Date.now()}`,
-              title: `${format} CV`,
-              format,
-              editedLabel: 'Edited just now',
-              status: 'inProgress',
+              id: createProfileEntryId(),
+              name: `${format} CV`,
+              regionId: format,
+              templateId: state.exportSettings.template,
+              style: getCvStyleForFormat(format, {
+                paperSize: state.exportSettings.paperSize,
+                accentColor: state.exportSettings.accentColor,
+                spacing: state.exportSettings.spacing,
+                blackOnly: state.exportSettings.blackOnly,
+                country: state.exportSettings.country,
+              }),
+              updatedAt: getUpdatedAt(),
             },
             ...state.cvs,
           ],
@@ -204,6 +428,24 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persistedState, currentState) => {
+        if (!isPersistedData(persistedState)) {
+          return currentState;
+        }
+
+        const settings = isExportSettings(persistedState.exportSettings)
+          ? persistedState.exportSettings
+          : currentState.exportSettings;
+
+        return {
+          ...currentState,
+          ...persistedState,
+          exportSettings: settings,
+          cvs: persistedState.cvs
+            .map((cv) => normalizeCv(cv, settings))
+            .filter((cv): cv is Cv => cv !== null),
+        };
+      },
       partialize: (state) =>
         state.saveDataEnabled
           ? state

@@ -4,7 +4,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 ## Screens (design numbers 01 to 37)
 - [x] Welcome and auth: 01 Splash, 02 Welcome, 03 Language, 04 Sign up, 05 Reset, 36 Log in, 37 Check email
-- [x] Home: 06 Dashboard, 07 My CVs, 08 New CV
+- [x] Home: 06 Dashboard, 07 My CVs, 08 New CV, 38 CV detail
 - [x] Profile: 09 Hub, 10 Personal, 11 Summary, 12 Experience, 13 Edit role,
       14 Education, 15 Skills, 16 Projects, 17 More sections
 - [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
@@ -32,9 +32,10 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Screens 31 and 32 run two scripted interview questions and store only the user's answers; deterministic review flags answers over 100 words and answers without a result indicator, without generating answer text.
 - Screen 35 is the Me profile with a persistent local avatar, account/privacy navigation, language selection, tour replay entry, and confirmed logout. Screens 39 and 40 edit the account name, show email read-only, provide a mock password-change dialog, export profile/CVs as JSON, and confirm deletion of account and CV data. Screen 40 privacy copy lives in `src/content/privacy.ts`; the Draft tag remains explicit.
 - Screen 35 clears `hasSeenTour` before returning to Home from App tour; the guided tour itself is implemented in Prompt 11e. Screens 33 and 34 show a clearly labeled demo price and fake checkout success; no payment is processed.
+- Prompt 11d makes each CV card open its detail screen, stores format/template/style and last-edited time per CV, and keeps profile data shared. Profile saves refresh every CV timestamp; duplicate and confirmed delete actions operate on only the selected CV.
 - Prompt 10 adds English/French UI localization, accessible labels and roles, loading/error/empty states, and a confirmed data reset that preserves the user's data-saving preference.
 - PDF export renders the saved CV as HTML, creates and shares a PDF on native platforms, and opens a browser print window with that CV for Save as PDF on web. No actual payment, backend, or AI service was added.
 - Added focused tests for PDF HTML generation, French localization (including empty states), and clearing personal store data.
 
 ## Next
-Prompt 11c complete; ready for the next prompt.
+Prompt 11d complete; ready for Prompt 11e.

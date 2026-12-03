@@ -1,11 +1,17 @@
 import { router } from 'expo-router';
-import { FileText, Plus } from 'lucide-react-native';
+import { ChevronRight, FileText, Plus } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Card, EmptyState, Icon, OnboardingScreen, StatusTag, useTranslate } from '@/components';
+import { getCvEditedLabel } from '@/lib/cv-date';
 import { useCvBuilderStore, type Cv } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
+
+const sampleStatuses: Record<string, { label: string; status: 'success' | 'warning' }> = {
+  'cv-remote-junior-dev': { label: 'Healthy', status: 'success' },
+  'cv-masters-application': { label: '3 issues', status: 'warning' },
+};
 
 export default function CvsScreen() {
   const cvs = useCvBuilderStore((state) => state.cvs);
@@ -36,27 +42,33 @@ export default function CvsScreen() {
 }
 
 function CvCard({ cv }: { cv: Cv }) {
-  const status =
-    cv.status === 'healthy'
-      ? { label: 'Healthy', status: 'success' as const }
-      : cv.status === 'issues'
-        ? { label: `${cv.issueCount ?? 0} issues`, status: 'warning' as const }
-        : { label: 'In progress', status: 'neutral' as const };
+  const status = sampleStatuses[cv.id];
+  const t = useTranslate();
 
   return (
-    <Card style={styles.cvCard}>
-      <View style={styles.cvInfo}>
-        <View style={styles.documentIcon}>
-          <Icon icon={FileText} color={Colors.primary} size={Spacing.large} />
+    <Pressable
+      accessibilityHint={t('Open this CV')}
+      accessibilityLabel={t(`${cv.name}, ${cv.regionId} format, ${getCvEditedLabel(cv.updatedAt)}`)}
+      accessibilityRole="button"
+      onPress={() => router.navigate(`/cv/${cv.id}`)}
+      style={styles.cvPressable}>
+      <Card style={styles.cvCard}>
+        <View style={styles.cvInfo}>
+          <View style={styles.documentIcon}>
+            <Icon icon={FileText} color={Colors.primary} size={Spacing.large} />
+          </View>
+          <View style={styles.cvCopy}>
+            <AppText style={styles.cvTitle}>{cv.name}</AppText>
+            <AppText style={styles.mutedText}>{cv.regionId} format</AppText>
+            <AppText style={styles.mutedText}>{getCvEditedLabel(cv.updatedAt)}</AppText>
+          </View>
         </View>
-        <View style={styles.cvCopy}>
-          <AppText style={styles.cvTitle}>{cv.title}</AppText>
-          <AppText style={styles.mutedText}>{cv.format} format</AppText>
-          <AppText style={styles.mutedText}>{cv.editedLabel}</AppText>
+        <View style={styles.cardMeta}>
+          {status ? <StatusTag label={status.label} status={status.status} /> : null}
+          <Icon color={Colors.mutedText} icon={ChevronRight} />
         </View>
-      </View>
-      <StatusTag label={status.label} status={status.status} />
-    </Card>
+      </Card>
+    </Pressable>
   );
 }
 
@@ -75,6 +87,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.medium,
   },
+  cvPressable: {
+    minHeight: Spacing.touchTarget,
+    borderRadius: Spacing.radiusCard,
+  },
   cvInfo: {
     flex: 1,
     flexDirection: 'row',
@@ -92,6 +108,11 @@ const styles = StyleSheet.create({
   cvCopy: {
     flex: 1,
     gap: Spacing.extraSmall,
+  },
+  cardMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.small,
   },
   cvTitle: {
     color: Colors.ink,

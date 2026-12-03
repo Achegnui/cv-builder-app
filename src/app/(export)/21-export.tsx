@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import * as Print from 'expo-print';
@@ -15,12 +15,15 @@ import {
 } from '@/components';
 import { createCvPdfHtml } from '@/features/export/pdf';
 import { useLanguageStore } from '@/store/language';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ExportScreen() {
+  const { cvId } = useLocalSearchParams<{ cvId?: string }>();
+  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
   const profile = useCvBuilderStore((state) => state.profile);
-  const settings = useCvBuilderStore((state) => state.exportSettings);
+  const globalSettings = useCvBuilderStore((state) => state.exportSettings);
+  const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
   const language = useLanguageStore((state) => state.language);
   const hasPhone = Boolean(profile.personal.phone.trim());
   const [isExporting, setIsExporting] = useState(false);
@@ -112,9 +115,9 @@ export default function ExportScreen() {
         </Card>
       ) : null}
       <Card>
-        <AppText style={styles.cvTitle}>Remote junior dev</AppText>
+        <AppText style={styles.cvTitle}>{cv?.name ?? 'Your CV'}</AppText>
         <AppText style={styles.cvDetails} translate={false}>
-          {`${t(settings.country)} ${t('format')}, ${t(settings.template)}, ${t(settings.paperSize)}`}
+          {`${t(cv?.regionId ?? settings.country)} ${t('format')}, ${t(settings.template)}, ${t(settings.paperSize)}`}
         </AppText>
       </Card>
       <ExportPreview
