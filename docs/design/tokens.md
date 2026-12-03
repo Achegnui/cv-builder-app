@@ -23,4 +23,5 @@
 - Buttons: height 52, fully rounded (radius 26). Inputs: height 52, radius 14.
 - Cards: radius 20, padding 16, 1 px border. Chips: height 40, fully rounded.
 - Bottom navigation: height 84, four tabs (Home, CVs, Vault, Me).
+- Profile avatar: 96 x 96, circular.
 - Icons: 2 px stroke, rounded line icons (lucide).

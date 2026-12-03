@@ -28,6 +28,8 @@ type AuthState = {
   signUp: (name: string, email: string) => void;
   logIn: (email: string, password: string) => boolean;
   logOut: () => void;
+  deleteAccount: () => void;
+  setHasSeenTour: (hasSeenTour: boolean) => void;
   updateProfile: (profile: Partial<Pick<AuthUser, 'name' | 'email' | 'photoUri'>>) => void;
   requestReset: (email: string) => void;
 };
@@ -63,6 +65,13 @@ export const useAuthStore = create<AuthState>()(
         return canLogIn;
       },
       logOut: () => set({ isLoggedIn: false }),
+      deleteAccount: () =>
+        set({
+          user: null,
+          isLoggedIn: false,
+          hasSeenTour: false,
+        }),
+      setHasSeenTour: (hasSeenTour) => set({ hasSeenTour }),
       updateProfile: (profile) =>
         set((state) => ({
           user: state.user ? { ...state.user, ...profile } : null,

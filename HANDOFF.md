@@ -10,7 +10,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
 - [x] Doctor and Vault: 23 Doctor, 24 Issue, 25 Vault, 26 Add fact
 - [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
-- [x] Coach and settings: 31 Coach, 32 Review, 35 Settings
+- [x] Coach and Me: 31 Coach, 32 Review, 35 Me, 39 Account, 40 Privacy
 - [x] Account export flow: 33 Pricing, 34 Checkout
 
 ## Decisions
@@ -30,10 +30,11 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Screens 27 to 30 compare local posting keywords with saved skills, experience, and verified vault facts. The estimate is deterministic and labeled as honest; tailoring adds only exact verified fact text, and Accept/Reject persist the CV text and decision locally.
 - Prompt 11b updates the Dashboard greeting from the device's local time and saved account name, links the health card and Doctor findings to their screens, and derives issue counts and rows from the Doctor results.
 - Screens 31 and 32 run two scripted interview questions and store only the user's answers; deterministic review flags answers over 100 words and answers without a result indicator, without generating answer text.
-- Screen 35 saves the selected language locally, lets users disable data persistence, and requires confirmation before resetting profile, CVs, vault facts, and interview answers. Screens 33 and 34 show a clearly labeled demo price and fake checkout success; no payment is processed.
+- Screen 35 is the Me profile with a persistent local avatar, account/privacy navigation, language selection, tour replay entry, and confirmed logout. Screens 39 and 40 edit the account name, show email read-only, provide a mock password-change dialog, export profile/CVs as JSON, and confirm deletion of account and CV data. Screen 40 privacy copy lives in `src/content/privacy.ts`; the Draft tag remains explicit.
+- Screen 35 clears `hasSeenTour` before returning to Home from App tour; the guided tour itself is implemented in Prompt 11e. Screens 33 and 34 show a clearly labeled demo price and fake checkout success; no payment is processed.
 - Prompt 10 adds English/French UI localization, accessible labels and roles, loading/error/empty states, and a confirmed data reset that preserves the user's data-saving preference.
 - PDF export renders the saved CV as HTML, creates and shares a PDF on native platforms, and opens a browser print window with that CV for Save as PDF on web. No actual payment, backend, or AI service was added.
 - Added focused tests for PDF HTML generation, French localization (including empty states), and clearing personal store data.
 
 ## Next
-Prompt 11b complete; ready for the next prompt.
+Prompt 11c complete; ready for the next prompt.
