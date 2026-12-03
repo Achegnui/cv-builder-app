@@ -1,22 +1,38 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
+import { Camera, ChevronRight, LogOut } from 'lucide-react-native';
+import { Modal, Pressable, StyleSheet, View, Platform } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen, useTranslate } from '@/components';
+import { Button, Card, Icon, OnboardingScreen, useTranslate } from '@/components';
+import { useAuthStore } from '@/store/auth';
 import { loadLanguage, saveLanguage, type Language } from '@/store/language';
-import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
-export default function SettingsScreen() {
-  const saveDataEnabled = useCvBuilderStore((state) => state.saveDataEnabled);
-  const setSaveDataEnabled = useCvBuilderStore((state) => state.setSaveDataEnabled);
-  const clearAllData = useCvBuilderStore((state) => state.clearAllData);
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+export default function MeScreen() {
+  const user = useAuthStore((state) => state.user);
+  const updateProfile = useAuthStore((state) => state.updateProfile);
+  const setHasSeenTour = useAuthStore((state) => state.setHasSeenTour);
+  const logOut = useAuthStore((state) => state.logOut);
   const t = useTranslate();
   const [language, setLanguage] = useState<Language>('English');
   const [languageError, setLanguageError] = useState('');
-  const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
-  const [deleteSuccess, setDeleteSuccess] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -38,129 +54,183 @@ export default function SettingsScreen() {
     };
   }, []);
 
+  const choosePhoto = async () => {
+    setPhotoError('');
+    setPhotoBusy(true);
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setPhotoError('Allow photo library access to choose a profile photo.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.85,
+        base64: Platform.OS === 'web',
+      });
+
+      if (result.canceled) {
+        return;
+      }
+
+      const asset = result.assets[0];
+      if (Platform.OS === 'web') {
+        if (!asset.base64) {
+          throw new Error('The selected photo could not be saved.');
+        }
+        updateProfile({
+          photoUri: `data:${asset.mimeType ?? 'image/jpeg'};base64,${asset.base64}`,
+        });
+      } else {
+        const { File, Paths } = await import('expo-file-system');
+        const extension = asset.mimeType?.split('/')[1] ?? 'jpg';
+        const destination = new File(Paths.document, `profile-photo-${Date.now()}.${extension}`);
+        await new File(asset.uri).copy(destination);
+        updateProfile({ photoUri: destination.uri });
+      }
+    } catch (error) {
+      console.error('Could not update the profile photo:', error);
+      setPhotoError('Could not save your photo. Please try again.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   const changeLanguage = async (nextLanguage: Language) => {
     try {
       await saveLanguage(nextLanguage);
       setLanguage(nextLanguage);
       setLanguageError('');
+      setLanguageOpen(false);
     } catch (error) {
       console.error('Could not save language settings:', error);
       setLanguageError('Could not save your language preference.');
     }
   };
 
-  const deleteData = async () => {
-    try {
-      await saveLanguage('English');
-      clearAllData();
-      setLanguage('English');
-      setDeleteConfirmationOpen(false);
-      setDeleteError('');
-      setDeleteSuccess(true);
-    } catch (error) {
-      console.error('Could not delete app data:', error);
-      setDeleteError('Could not clear your data. Please try again.');
-    }
-  };
-
   return (
     <OnboardingScreen contentStyle={styles.content}>
-      <AppText style={styles.title}>Settings</AppText>
-      <Card>
-        <AppText style={styles.sectionTitle}>Language</AppText>
-        <View style={styles.languageOptions}>
-          {(['English', 'Français'] as const).map((option) => {
-            const selected = language === option;
-            return (
+      <Pressable
+        accessibilityLabel={t('Change profile photo')}
+        accessibilityRole="button"
+        disabled={photoBusy}
+        onPress={choosePhoto}
+        style={styles.avatarButton}>
+        {user?.photoUri ? (
+          <Image contentFit="cover" source={{ uri: user.photoUri }} style={styles.avatar} />
+        ) : (
+          <View style={styles.avatar}>
+            <AppText style={styles.initials}>{getInitials(user?.name ?? '') || '—'}</AppText>
+          </View>
+        )}
+        <View style={styles.cameraBadge}>
+          <Icon icon={Camera} color={Colors.cardSurface} size={Spacing.iconSize - Spacing.extraSmall} />
+        </View>
+      </Pressable>
+      <View style={styles.userDetails}>
+        <AppText accessibilityRole="header" style={styles.title}>
+          {user?.name ?? 'Your profile'}
+        </AppText>
+        <AppText style={styles.description}>{user?.email ?? ''}</AppText>
+        {photoError ? (
+          <AppText accessibilityRole="alert" style={styles.error}>
+            {photoError}
+          </AppText>
+        ) : null}
+      </View>
+      <MenuRow
+        description="Name, email, password"
+        onPress={() => router.push('/(account)/39-account')}
+        title="Account"
+      />
+      <MenuRow
+        description="What we store and why"
+        onPress={() => router.push('/(account)/40-privacy')}
+        title="Privacy"
+      />
+      <MenuRow
+        description={language}
+        onPress={() => setLanguageOpen(true)}
+        title="Language"
+      />
+      <MenuRow
+        description="Replay the quick guide"
+        onPress={() => {
+          setHasSeenTour(false);
+          router.navigate('/(tabs)/home');
+        }}
+        title="App tour"
+      />
+      {languageError ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {languageError}
+        </AppText>
+      ) : null}
+      <Pressable
+        accessibilityLabel={t('Log out')}
+        accessibilityRole="button"
+        onPress={() => setLogoutConfirmationOpen(true)}
+        style={styles.logoutButton}>
+        <Icon icon={LogOut} color={Colors.primary} />
+        <AppText style={styles.logoutText}>Log out</AppText>
+      </Pressable>
+      <Modal
+        accessibilityViewIsModal
+        animationType="fade"
+        onRequestClose={() => setLanguageOpen(false)}
+        transparent
+        visible={languageOpen}>
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.modalCard}>
+            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+              Language
+            </AppText>
+            {(['English', 'Français'] as const).map((option) => (
               <Pressable
                 accessibilityLabel={t(option)}
                 accessibilityRole="button"
-                accessibilityState={{ selected }}
+                accessibilityState={{ selected: language === option }}
                 key={option}
                 onPress={() => changeLanguage(option)}
-                style={[styles.languageOption, selected && styles.selectedLanguage]}>
-                <AppText style={[styles.languageText, selected && styles.selectedLanguageText]}>
-                  {option}
-                </AppText>
+                style={styles.languageOption}>
+                <AppText style={styles.languageText}>{option}</AppText>
+                {language === option ? <AppText style={styles.selectedMark}>✓</AppText> : null}
               </Pressable>
-            );
-          })}
+            ))}
+            <Button label="Cancel" onPress={() => setLanguageOpen(false)} variant="ghost" />
+          </Card>
         </View>
-        {languageError ? (
-          <AppText accessibilityRole="alert" style={styles.error}>
-            {languageError}
-          </AppText>
-        ) : null}
-      </Card>
-      <Card style={styles.settingRow}>
-        <View style={styles.settingCopy}>
-          <AppText style={styles.sectionTitle}>Account</AppText>
-          <AppText style={styles.description}>Email and password</AppText>
-        </View>
-        <AppText style={styles.description}>Local demo</AppText>
-      </Card>
-      <Card style={styles.settingRow}>
-        <View style={styles.settingCopy}>
-          <AppText style={styles.sectionTitle}>Save my data</AppText>
-          <AppText style={styles.description}>Keep your profile on this device</AppText>
-        </View>
-        <Switch
-          accessibilityHint={t('Controls whether your profile is kept on this device.')}
-          accessibilityLabel={t('Save my data')}
-          accessibilityRole="switch"
-          accessibilityState={{ checked: saveDataEnabled }}
-          onValueChange={setSaveDataEnabled}
-          trackColor={{ false: Colors.cardBorder, true: Colors.mint }}
-          thumbColor={saveDataEnabled ? Colors.primary : Colors.cardSurface}
-          value={saveDataEnabled}
-        />
-      </Card>
-      <Card style={styles.settingRow}>
-        <View style={styles.settingCopy}>
-          <AppText style={styles.sectionTitle}>Privacy</AppText>
-          <AppText style={styles.description}>Your data stays in this local demo</AppText>
-        </View>
-      </Card>
-      <Card style={styles.dangerCard}>
-        <AppText style={styles.dangerTitle}>Delete all my data</AppText>
-        <AppText style={styles.dangerDescription}>
-          Removes your profile, CVs and vault. This cannot be undone.
-        </AppText>
-        <Button
-          label="Delete all my data"
-          onPress={() => {
-            setDeleteError('');
-            setDeleteConfirmationOpen(true);
-          }}
-          variant="ghost"
-        />
-      </Card>
-      {deleteSuccess ? (
-        <AppText accessibilityRole="alert" style={styles.success}>
-          Your data has been deleted.
-        </AppText>
-      ) : null}
+      </Modal>
       <Modal
         accessibilityViewIsModal
-        onRequestClose={() => setDeleteConfirmationOpen(false)}
+        onRequestClose={() => setLogoutConfirmationOpen(false)}
         transparent
-        visible={deleteConfirmationOpen}
+        visible={logoutConfirmationOpen}
         animationType="fade">
         <View style={styles.modalBackdrop}>
-          <Card style={styles.confirmation}>
+          <Card style={styles.modalCard}>
             <AppText accessibilityRole="header" style={styles.sectionTitle}>
-              Delete all your data?
+              Log out?
             </AppText>
             <AppText style={styles.description}>
-              Your profile, CVs, vault facts and interview answers will be removed.
+              You can log back in on this device with your account details.
             </AppText>
-            {deleteError ? (
-              <AppText accessibilityRole="alert" style={styles.error}>
-                {deleteError}
-              </AppText>
-            ) : null}
-            <Button label="Cancel" onPress={() => setDeleteConfirmationOpen(false)} variant="ghost" />
-            <Button label="Delete all my data" onPress={deleteData} />
+            <Button
+              label="Cancel"
+              onPress={() => setLogoutConfirmationOpen(false)}
+              variant="ghost"
+            />
+            <Button
+              label="Log out"
+              onPress={() => {
+                logOut();
+                setLogoutConfirmationOpen(false);
+                router.replace('/(welcome)/02-welcome');
+              }}
+            />
           </Card>
         </View>
       </Modal>
@@ -168,82 +238,132 @@ export default function SettingsScreen() {
   );
 }
 
+function MenuRow({
+  description,
+  onPress,
+  title,
+}: {
+  description: string;
+  onPress: () => void;
+  title: string;
+}) {
+  const t = useTranslate();
+
+  return (
+    <Pressable
+      accessibilityLabel={`${t(title)}. ${t(description)}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={styles.menuRow}>
+      <View style={styles.menuCopy}>
+        <AppText style={styles.sectionTitle}>{title}</AppText>
+        <AppText style={styles.description}>{description}</AppText>
+      </View>
+      <Icon icon={ChevronRight} color={Colors.mutedText} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   content: {
+    alignItems: 'stretch',
     gap: Spacing.sectionGap,
+  },
+  avatarButton: {
+    alignSelf: 'center',
+    width: Spacing.avatarSize,
+    height: Spacing.avatarSize,
+  },
+  avatar: {
+    width: Spacing.avatarSize,
+    height: Spacing.avatarSize,
+    borderRadius: Spacing.avatarSize / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.mint,
+  },
+  initials: {
+    color: Colors.darkTealText,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.bigNumber,
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: Spacing.touchTarget - Spacing.medium,
+    height: Spacing.touchTarget - Spacing.medium,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Spacing.radiusPill,
+    borderWidth: Spacing.hairline * 3,
+    borderColor: Colors.pageBackground,
+    backgroundColor: Colors.primary,
+  },
+  userDetails: {
+    alignItems: 'center',
+    gap: Spacing.extraSmall,
   },
   title: {
     color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
+    textAlign: 'center',
   },
   sectionTitle: {
     color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
-  languageOptions: {
-    flexDirection: 'row',
-    gap: Spacing.small,
-  },
   languageOption: {
     minHeight: Spacing.touchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.sectionGap,
-    borderWidth: Spacing.hairline,
-    borderColor: Colors.cardBorder,
-    borderRadius: Spacing.radiusPill,
-  },
-  selectedLanguage: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.mint,
-  },
-  languageText: {
-    color: Colors.mutedText,
-    fontFamily: Fonts.family.body,
-    fontSize: Fonts.size.bodySmall,
-  },
-  selectedLanguageText: {
-    color: Colors.darkTealText,
-    fontFamily: Fonts.family.bodySemibold,
-  },
-  settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: Spacing.sectionGap,
   },
-  settingCopy: {
+  languageText: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  menuRow: {
+    minHeight: Spacing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.medium,
+    padding: Spacing.sectionGap,
+    borderWidth: Spacing.hairline,
+    borderColor: Colors.cardBorder,
+    borderRadius: Spacing.radiusCard,
+    backgroundColor: Colors.cardSurface,
+  },
+  menuCopy: {
     flex: 1,
     gap: Spacing.extraSmall,
-    paddingRight: Spacing.medium,
   },
   description: {
     color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  dangerCard: {
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertSurface,
+  logoutButton: {
+    minHeight: Spacing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.small,
+    marginTop: Spacing.small,
   },
-  dangerTitle: {
-    color: Colors.alertText,
+  logoutText: {
+    color: Colors.primary,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
-  },
-  dangerDescription: {
-    color: Colors.alertText,
-    fontFamily: Fonts.family.body,
-    fontSize: Fonts.size.bodySmall,
   },
   error: {
     color: Colors.alertText,
     fontFamily: Fonts.family.body,
-    fontSize: Fonts.size.bodySmall,
-  },
-  success: {
-    color: Colors.darkTealText,
-    fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
   modalBackdrop: {
@@ -252,7 +372,12 @@ const styles = StyleSheet.create({
     padding: Spacing.screenPadding,
     backgroundColor: Colors.overlay,
   },
-  confirmation: {
+  modalCard: {
     width: '100%',
+  },
+  selectedMark: {
+    color: Colors.primary,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.body,
   },
 });

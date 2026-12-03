@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 
@@ -9,9 +10,10 @@ type ScreenHeaderProps = {
   title: string;
   subtitle?: string;
   onBack: () => void;
+  rightAccessory?: ReactNode;
 };
 
-export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, onBack, rightAccessory }: ScreenHeaderProps) {
   const t = useTranslate();
 
   return (
@@ -27,6 +29,7 @@ export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
         <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
         {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       </View>
+      {rightAccessory}
     </View>
   );
 }

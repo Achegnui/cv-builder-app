@@ -8,6 +8,7 @@ export const Spacing = {
   extraLarge: 32,
   screenPadding: 24,
   touchTarget: 48,
+  avatarSize: 96,
   buttonHeight: 52,
   inputHeight: 52,
   chipHeight: 40,

@@ -1,0 +1,257 @@
+import { useState } from 'react';
+import { router } from 'expo-router';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
+import { clearAccountData } from '@/features/account/data';
+import { useAuthStore } from '@/store/auth';
+import { Colors, Fonts, Spacing } from '@/theme';
+
+export default function AccountScreen() {
+  const user = useAuthStore((state) => state.user);
+  const updateProfile = useAuthStore((state) => state.updateProfile);
+  const [name, setName] = useState(user?.name ?? '');
+  const [nameError, setNameError] = useState('');
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const saveName = () => {
+    const normalizedName = name.trim();
+    if (normalizedName.length < 2) {
+      setNameError('Enter a name with at least 2 characters.');
+      setSaved(false);
+      return;
+    }
+
+    updateProfile({ name: normalizedName });
+    setNameError('');
+    setSaved(true);
+  };
+
+  const deleteData = async () => {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await clearAccountData();
+      setDeleteOpen(false);
+      router.replace('/(welcome)/02-welcome');
+    } catch (error) {
+      console.error('Could not delete account data:', error);
+      setDeleteError('Could not clear your data. Please try again.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <OnboardingScreen contentStyle={styles.content}>
+      <ScreenHeader onBack={() => router.back()} title="Account" />
+      <TextField
+        autoCapitalize="words"
+        label="Full name"
+        onChangeText={(value) => {
+          setName(value);
+          setSaved(false);
+          setNameError('');
+        }}
+        placeholder="Your full name"
+        value={name}
+      />
+      {nameError ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {nameError}
+        </AppText>
+      ) : null}
+      <View style={styles.emailField}>
+        <AppText style={styles.label}>Email</AppText>
+        <AppText accessibilityLabel={`Email: ${user?.email ?? ''}`} style={styles.emailValue}>
+          {user?.email ?? ''}
+        </AppText>
+      </View>
+      <AppText style={styles.helperText}>Changing your email needs a confirmation link.</AppText>
+      <PressablePasswordRow />
+      <Button label="Save changes" onPress={saveName} />
+      {saved ? (
+        <AppText accessibilityRole="alert" style={styles.success}>
+          Your name has been saved.
+        </AppText>
+      ) : null}
+      <Card style={styles.dangerCard}>
+        <AppText style={styles.dangerTitle}>Delete my data</AppText>
+        <AppText style={styles.dangerDescription}>
+          Removes your profile, CVs and vault. This cannot be undone.
+        </AppText>
+        <Button
+          label="Delete my data"
+          onPress={() => {
+            setDeleteError('');
+            setDeleteOpen(true);
+          }}
+          variant="ghost"
+        />
+      </Card>
+      <Modal
+        accessibilityViewIsModal
+        animationType="fade"
+        onRequestClose={() => setDeleteOpen(false)}
+        transparent
+        visible={deleteOpen}>
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.confirmation}>
+            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+              Delete all your data?
+            </AppText>
+            <AppText style={styles.helperText}>
+              Your profile, CVs, vault facts and account details will be removed.
+            </AppText>
+            {deleteError ? (
+              <AppText accessibilityRole="alert" style={styles.error}>
+                {deleteError}
+              </AppText>
+            ) : null}
+            <Button
+              disabled={deleting}
+              label="Cancel"
+              onPress={() => setDeleteOpen(false)}
+              variant="ghost"
+            />
+            <Button
+              disabled={deleting}
+              label={deleting ? 'Deleting…' : 'Delete my data'}
+              onPress={deleteData}
+            />
+          </Card>
+        </View>
+      </Modal>
+    </OnboardingScreen>
+  );
+}
+
+function PressablePasswordRow() {
+  const [messageVisible, setMessageVisible] = useState(false);
+
+  return (
+    <>
+      <Pressable
+        accessibilityLabel="Change password. Mock screen"
+        accessibilityRole="button"
+        onPress={() => setMessageVisible(true)}
+        style={styles.passwordRow}>
+        <View style={styles.passwordCopy}>
+          <AppText style={styles.sectionTitle}>Change password</AppText>
+          <AppText style={styles.helperText}>Mock screen</AppText>
+        </View>
+        <AppText style={styles.chevron}>›</AppText>
+      </Pressable>
+      <Modal
+        accessibilityViewIsModal
+        animationType="fade"
+        onRequestClose={() => setMessageVisible(false)}
+        transparent
+        visible={messageVisible}>
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.confirmation}>
+            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+              Change password
+            </AppText>
+            <AppText style={styles.helperText}>
+              This is a local demo. Password changes will be available when accounts are connected.
+            </AppText>
+            <Button label="Close" onPress={() => setMessageVisible(false)} />
+          </Card>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    gap: Spacing.sectionGap,
+  },
+  label: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.label,
+  },
+  emailField: {
+    gap: Spacing.extraSmall,
+  },
+  emailValue: {
+    minHeight: Spacing.inputHeight,
+    paddingHorizontal: Spacing.sectionGap,
+    paddingVertical: Spacing.sectionGap,
+    borderWidth: Spacing.hairline,
+    borderColor: Colors.cardBorder,
+    borderRadius: Spacing.radiusInput,
+    backgroundColor: Colors.mint,
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.body,
+  },
+  helperText: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  passwordRow: {
+    minHeight: Spacing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.sectionGap,
+    borderWidth: Spacing.hairline,
+    borderColor: Colors.cardBorder,
+    borderRadius: Spacing.radiusCard,
+    backgroundColor: Colors.cardSurface,
+  },
+  passwordCopy: {
+    gap: Spacing.extraSmall,
+  },
+  sectionTitle: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  chevron: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.screenTitle,
+  },
+  dangerCard: {
+    backgroundColor: Colors.alertSurface,
+    borderColor: Colors.alertSurface,
+  },
+  dangerTitle: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  dangerDescription: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  error: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  success: {
+    color: Colors.darkTealText,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.bodySmall,
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: Spacing.screenPadding,
+    backgroundColor: Colors.overlay,
+  },
+  confirmation: {
+    width: '100%',
+  },
+});

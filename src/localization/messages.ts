@@ -387,8 +387,49 @@ const frenchMessages: Record<string, string> = {
     'Paiement de démonstration uniquement. Aucun paiement ne sera effectué.',
   'Complete demo checkout': 'Terminer le paiement de démonstration',
   Settings: 'Paramètres',
+  'Change profile photo': 'Changer la photo de profil',
+  'Allow photo library access to choose a profile photo.':
+    'Autorisez l’accès aux photos pour choisir une photo de profil.',
+  'Could not save your photo. Please try again.':
+    'Impossible d’enregistrer votre photo. Réessayez.',
   Language: 'Langue',
   Account: 'Compte',
+  'Name, email, password': 'Nom, adresse e-mail, mot de passe',
+  'What we store and why': 'Ce que nous conservons et pourquoi',
+  'Replay the quick guide': 'Revoir le guide rapide',
+  'Change password': 'Changer le mot de passe',
+  'Mock screen': 'Écran de démonstration',
+  'This is a local demo. Password changes will be available when accounts are connected.':
+    'Ceci est une démo locale. Le changement de mot de passe sera disponible lorsque les comptes seront connectés.',
+  'Changing your email needs a confirmation link.':
+    'La modification de votre adresse e-mail nécessite un lien de confirmation.',
+  'Enter a name with at least 2 characters.':
+    'Saisissez un nom d’au moins 2 caractères.',
+  'Your name has been saved.': 'Votre nom a été enregistré.',
+  'Delete my data': 'Supprimer mes données',
+  'Your profile, CVs, vault facts and account details will be removed.':
+    'Votre profil, vos CV, les faits du coffre et les détails du compte seront supprimés.',
+  'Could not delete account data:': 'Impossible de supprimer les données du compte :',
+  'Could not export account data:': 'Impossible d’exporter les données du compte :',
+  'Could not prepare your data export. Please try again.':
+    'Impossible de préparer l’export de vos données. Réessayez.',
+  'Preparing…': 'Préparation…',
+  'Plain-language summary. Have it reviewed before launch.':
+    'Résumé en langage clair. À faire réviser avant le lancement.',
+  'What we store': 'Ce que nous conservons',
+  'Your profile, CVs and vault facts, so you can edit them any time.':
+    'Votre profil, vos CV et les faits du coffre, pour les modifier à tout moment.',
+  'How AI uses your facts': 'Comment l’IA utilise vos faits',
+  'AI only uses facts you entered and marked as yours.':
+    'L’IA utilise uniquement les faits que vous avez saisis et marqués comme vôtres.',
+  'Your control': 'Vos choix',
+  'Download or delete all your data from your account at any time.':
+    'Téléchargez ou supprimez vos données depuis votre compte à tout moment.',
+  Draft: 'Brouillon',
+  'Download my data': 'Télécharger mes données',
+  'Log out?': 'Se déconnecter ?',
+  'You can log back in on this device with your account details.':
+    'Vous pourrez vous reconnecter sur cet appareil avec les détails de votre compte.',
   'Email and password': 'Adresse e-mail et mot de passe',
   'Local demo': 'Démo locale',
   'Save my data': 'Enregistrer mes données',
