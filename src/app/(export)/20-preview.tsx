@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, Chip, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
-import type { ExportSettings } from '@/store/cv-builder';
+import { getCvExportSettings, type ExportSettings } from '@/store/cv-builder';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -17,9 +17,20 @@ const countryNotes: Record<ExportSettings['country'], string> = {
 };
 
 export default function PreviewScreen() {
-  const settings = useCvBuilderStore((state) => state.exportSettings);
+  const { cvId } = useLocalSearchParams<{ cvId?: string }>();
+  const globalSettings = useCvBuilderStore((state) => state.exportSettings);
+  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
   const profile = useCvBuilderStore((state) => state.profile);
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
+  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
+  const updateCountry = (country: ExportSettings['country']) => {
+    if (cv) {
+      updateCvStyle(cv.id, { country });
+      return;
+    }
+    updateExportSettings({ country });
+  };
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -29,7 +40,7 @@ export default function PreviewScreen() {
           <Chip
             key={country}
             label={country}
-            onPress={() => updateExportSettings({ country })}
+            onPress={() => updateCountry(country)}
             selected={settings.country === country}
           />
         ))}
@@ -38,7 +49,15 @@ export default function PreviewScreen() {
       <Card style={styles.warning}>
         <AppText style={styles.warningText}>{countryNotes[settings.country]}</AppText>
       </Card>
-      <Button label="Continue to export" onPress={() => router.push('/(export)/21-export')} />
+      <Button
+        label="Continue to export"
+        onPress={() =>
+          router.push({
+            pathname: '/(export)/21-export',
+            params: cv ? { cvId: cv.id } : {},
+          })
+        }
+      />
     </OnboardingScreen>
   );
 }

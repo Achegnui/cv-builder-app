@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
@@ -11,7 +11,7 @@ import {
   ScreenHeader,
   useTranslate,
 } from '@/components';
-import type { ExportSettings } from '@/store/cv-builder';
+import { getCvExportSettings, type CvStyle, type ExportSettings } from '@/store/cv-builder';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -23,10 +23,21 @@ const accents: { key: ExportSettings['accentColor']; color: string; label: strin
 ];
 
 export default function StyleScreen() {
-  const settings = useCvBuilderStore((state) => state.exportSettings);
+  const { cvId } = useLocalSearchParams<{ cvId?: string }>();
+  const globalSettings = useCvBuilderStore((state) => state.exportSettings);
+  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
   const profile = useCvBuilderStore((state) => state.profile);
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
+  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
   const t = useTranslate();
+  const updateSettings = (style: Partial<CvStyle>) => {
+    if (cv) {
+      updateCvStyle(cv.id, style);
+      return;
+    }
+    updateExportSettings(style);
+  };
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -37,7 +48,7 @@ export default function StyleScreen() {
           <Chip
             key={paperSize}
             label={paperSize}
-            onPress={() => updateExportSettings({ paperSize })}
+            onPress={() => updateSettings({ paperSize })}
             selected={settings.paperSize === paperSize}
           />
         ))}
@@ -51,7 +62,7 @@ export default function StyleScreen() {
             accessibilityHint={t('Select this accent color for the CV preview.')}
             accessibilityRole="button"
             accessibilityState={{ selected: settings.accentColor === key }}
-            onPress={() => updateExportSettings({ accentColor: key })}
+            onPress={() => updateSettings({ accentColor: key })}
             style={styles.colorTarget}>
             <View
               style={[
@@ -69,7 +80,7 @@ export default function StyleScreen() {
           <Chip
             key={spacing}
             label={spacing}
-            onPress={() => updateExportSettings({ spacing })}
+            onPress={() => updateSettings({ spacing })}
             selected={settings.spacing === spacing}
           />
         ))}
@@ -82,13 +93,21 @@ export default function StyleScreen() {
           </View>
           <Chip
             label={settings.blackOnly ? 'On' : 'Off'}
-            onPress={() => updateExportSettings({ blackOnly: !settings.blackOnly })}
+            onPress={() => updateSettings({ blackOnly: !settings.blackOnly })}
             selected={settings.blackOnly}
           />
         </View>
       </Card>
       <ExportPreview profile={profile} settings={settings} />
-      <Button label="See preview" onPress={() => router.push('/(export)/20-preview')} />
+      <Button
+        label="See preview"
+        onPress={() =>
+          router.push({
+            pathname: '/(export)/20-preview',
+            params: cv ? { cvId: cv.id } : {},
+          })
+        }
+      />
     </OnboardingScreen>
   );
 }

@@ -1,18 +1,29 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
-import type { ExportSettings } from '@/store/cv-builder';
+import { getCvExportSettings, type ExportSettings } from '@/store/cv-builder';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const templates: ExportSettings['template'][] = ['Classic', 'Modern', 'Compact', 'Academic'];
 
 export default function TemplatesScreen() {
-  const settings = useCvBuilderStore((state) => state.exportSettings);
+  const { cvId } = useLocalSearchParams<{ cvId?: string }>();
+  const globalSettings = useCvBuilderStore((state) => state.exportSettings);
+  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
   const profile = useCvBuilderStore((state) => state.profile);
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
+  const updateCvTemplate = useCvBuilderStore((state) => state.updateCvTemplate);
+  const setTemplate = (template: ExportSettings['template']) => {
+    if (cv) {
+      updateCvTemplate(cv.id, template);
+      return;
+    }
+    updateExportSettings({ template });
+  };
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -29,7 +40,7 @@ export default function TemplatesScreen() {
               key={template}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              onPress={() => updateExportSettings({ template })}
+              onPress={() => setTemplate(template)}
               style={styles.templateButton}>
               <Card style={[styles.templateCard, selected && styles.selectedCard]}>
                 <ExportPreview compact profile={profile} settings={{ ...settings, template }} />
@@ -43,7 +54,15 @@ export default function TemplatesScreen() {
       <Card style={styles.hint}>
         <AppText style={styles.hintText}>Every template has an ATS-safe version.</AppText>
       </Card>
-      <Button label="Use template" onPress={() => router.push('/(export)/19-style')} />
+      <Button
+        label="Use template"
+        onPress={() =>
+          router.push({
+            pathname: '/(export)/19-style',
+            params: cv ? { cvId: cv.id } : {},
+          })
+        }
+      />
     </OnboardingScreen>
   );
 }
