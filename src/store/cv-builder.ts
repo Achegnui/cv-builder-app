@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { createProfileEntryId, emptyProfile, type CvProfile } from '../features/profile/types';
+import { createProfileEntryId, emptyProfile, type CvProfile, type ProfileDefaults } from '../features/profile/types';
 
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
@@ -51,6 +51,7 @@ type CvBuilderState = {
   cvHealthScore: number;
   cvHealthIssues: CvHealthIssue[];
   profile: CvProfile;
+  profileDefaults: ProfileDefaults;
   exportSettings: ExportSettings;
   jobFitPosting: string;
   jobFitCvText: string;
@@ -65,6 +66,7 @@ type CvBuilderState = {
   deleteCv: (id: string) => void;
   updateProfile: (profile: CvProfile) => void;
   updateExportSettings: (settings: Partial<ExportSettings>) => void;
+  saveProfileDefaults: (defaults: ProfileDefaults) => void;
   startJobFit: (posting: string, initialCvText: string) => void;
   saveJobFitCvText: (cvText: string, decision: JobFitDecision) => void;
   addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified'>) => void;
@@ -154,6 +156,7 @@ const initialState = {
   cvs: initialCvs,
   vaultFacts: initialVaultFacts,
   cvHealthScore: 82,
+  profileDefaults: { phone: '', location: '', role: '', link: '' },
   cvHealthIssues: initialHealthIssues,
   profile: emptyProfile,
   exportSettings: initialExportSettings,
@@ -328,6 +331,20 @@ export const useCvBuilderStore = create<CvBuilderState>()(
           profile,
           cvs: state.cvs.map((cv) => ({ ...cv, updatedAt: getUpdatedAt(cv.updatedAt) })),
         })),
+      saveProfileDefaults: (defaults) =>
+        set((state) => ({
+          profileDefaults: defaults,
+          profile: {
+            ...state.profile,
+            personal: {
+              ...state.profile.personal,
+              phone: defaults.phone,
+              location: defaults.location,
+              role: defaults.role,
+              link: defaults.link,
+            },
+          },
+        })),
       updateCvFormat: (id, format) =>
         set((state) => ({
           cvs: state.cvs.map((cv) =>
@@ -399,12 +416,18 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         })),
       addCoachAnswer: (answer) =>
         set((state) => ({ coachAnswers: [...state.coachAnswers, answer] })),
-      clearCoachAnswers: () => set({ coachAnswers: [] }),
-      setSaveDataEnabled: (saveDataEnabled) => set({ saveDataEnabled }),
-      clearAllData: () =>
-        set((state) => ({ ...clearedState, saveDataEnabled: state.saveDataEnabled })),
       addCv: (format) => {
         set((state) => ({
+          profile: {
+            ...state.profile,
+            personal: {
+              ...state.profile.personal,
+              phone: state.profile.personal.phone || state.profileDefaults.phone,
+              location: state.profile.personal.location || state.profileDefaults.location,
+              role: state.profile.personal.role || state.profileDefaults.role,
+              link: state.profile.personal.link || state.profileDefaults.link,
+            },
+          },
           cvs: [
             {
               id: createProfileEntryId(),
@@ -424,6 +447,10 @@ export const useCvBuilderStore = create<CvBuilderState>()(
           ],
         }));
       },
+      clearCoachAnswers: () => set({ coachAnswers: [] }),
+      setSaveDataEnabled: (saveDataEnabled) => set({ saveDataEnabled }),
+      clearAllData: () =>
+        set((state) => ({ ...clearedState, saveDataEnabled: state.saveDataEnabled })),
     }),
     {
       name: '@cv-builder/home-data',

@@ -589,6 +589,23 @@ const frenchMessages: Record<string, string> = {
   'Add the tools or technology used.': 'Ajoutez les outils ou technologies utilisés.',
   'Enter a valid project URL.': 'Saisissez une URL de projet valide.',
   'Add one result.': 'Ajoutez un résultat.',
+  'Step 1 of 2': 'Étape 1 sur 2',
+  'Step 2 of 2': 'Étape 2 sur 2',
+  'Set up once, reuse everywhere': 'Configurer une fois, réutiliser partout',
+  'This fills every new CV for you. You can change it any time.':
+    'Cela remplit chaque nouveau CV pour vous. Vous pouvez le modifier à tout moment.',
+  'from sign up': 'depuis l’inscription',
+  'Role you want': 'Poste souhaité',
+  'Import from an existing CV': 'Importer un CV existant',
+  'Skip for now': 'Ignorer pour l’instant',
+  'Import your CV': 'Importer votre CV',
+  'Upload an existing CV or paste your text to populate your profile automatically.':
+    'Téléchargez un CV existant ou coller votre texte pour remplir votre profil automatiquement.',
+  'CV import is coming soon': 'L’import de CV arrive bientôt',
+  'You can skip for now to start building and customizing your CVs instantly.':
+    'Vous pouvez ignorer cette étape pour commencer à créer et personnaliser vos CV instantanément.',
+  'Skip to Home': 'Aller à l’accueil',
+  'Back to profile setup': 'Retour à la configuration du profil',
 };
 
 export function translateText(text: string, language: Language): string {

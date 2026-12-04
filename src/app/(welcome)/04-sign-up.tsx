@@ -23,7 +23,7 @@ export default function SignUpScreen() {
   const onSubmit = handleSubmit(async ({ name, email }) => {
     try {
       useAuthStore.getState().signUp(name, email);
-      router.replace('/(tabs)/home');
+      router.replace('/(welcome)/43-profile-setup' as any);
     } catch (error) {
       console.error('Could not create the local account:', error);
       setError('root', {

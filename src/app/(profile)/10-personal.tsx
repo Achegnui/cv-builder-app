@@ -7,22 +7,48 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { personalSchema, type PersonalForm } from '@/features/profile/schemas';
+import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PersonalScreen() {
+  const authUser = useAuthStore((state) => state.user);
   const personal = useCvBuilderStore((state) => state.profile.personal);
   const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const saveProfileDefaults = useCvBuilderStore((state) => state.saveProfileDefaults);
   const profile = useCvBuilderStore((state) => state.profile);
+  const initialValues: PersonalForm = {
+    fullName: personal.fullName || authUser?.name || '',
+    email: personal.email || authUser?.email || '',
+    phone: personal.phone,
+    location: personal.location,
+    role: personal.role,
+    link: personal.link,
+  };
   const { control, handleSubmit, reset } = useForm<PersonalForm>({
-    defaultValues: personal,
+    defaultValues: initialValues,
     resolver: zodResolver(personalSchema),
   });
 
-  useEffect(() => reset(personal), [personal, reset]);
+  useEffect(() => {
+    reset({
+      fullName: personal.fullName || authUser?.name || '',
+      email: personal.email || authUser?.email || '',
+      phone: personal.phone,
+      location: personal.location,
+      role: personal.role,
+      link: personal.link,
+    });
+  }, [authUser?.email, authUser?.name, personal, reset]);
 
   const save = handleSubmit((values) => {
     updateProfile({ ...profile, personal: values });
+    saveProfileDefaults({
+      phone: values.phone,
+      location: values.location,
+      role: values.role,
+      link: values.link,
+    });
     router.replace('/(profile)/09-hub');
   });
 
@@ -46,6 +72,12 @@ export default function PersonalScreen() {
         placeholder="+1 ..."
       />
       <ProfileFormField control={control} label="Location" name="location" placeholder="City, country" />
+      <ProfileFormField
+        control={control}
+        label="Role you want"
+        name="role"
+        placeholder="e.g. Frontend developer"
+      />
       <ProfileFormField
         autoCapitalize="none"
         control={control}

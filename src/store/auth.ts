@@ -23,6 +23,7 @@ type AuthState = {
   user: AuthUser | null;
   isLoggedIn: boolean;
   hasSeenTour: boolean;
+  hasCompletedProfileSetup: boolean;
   hasHydrated: boolean;
   hydrationError: boolean;
   signUp: (name: string, email: string) => void;
@@ -30,6 +31,7 @@ type AuthState = {
   logOut: () => void;
   deleteAccount: () => void;
   setHasSeenTour: (hasSeenTour: boolean) => void;
+  setHasCompletedProfileSetup: (hasCompletedProfileSetup: boolean) => void;
   updateProfile: (profile: Partial<Pick<AuthUser, 'name' | 'email' | 'photoUri'>>) => void;
   requestReset: (email: string) => void;
 };
@@ -40,6 +42,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isLoggedIn: false,
       hasSeenTour: false,
+      hasCompletedProfileSetup: false,
       hasHydrated: false,
       hydrationError: false,
       // TODO: Replace this device-local mock with a real auth provider before production.
@@ -52,6 +55,7 @@ export const useAuthStore = create<AuthState>()(
             photoUri: null,
           },
           isLoggedIn: true,
+          hasCompletedProfileSetup: false,
         }),
       logIn: (email, password) => {
         const registeredUser = get().user;
@@ -70,8 +74,10 @@ export const useAuthStore = create<AuthState>()(
           user: null,
           isLoggedIn: false,
           hasSeenTour: false,
+          hasCompletedProfileSetup: false,
         }),
       setHasSeenTour: (hasSeenTour) => set({ hasSeenTour }),
+      setHasCompletedProfileSetup: (hasCompletedProfileSetup) => set({ hasCompletedProfileSetup }),
       updateProfile: (profile) =>
         set((state) => ({
           user: state.user ? { ...state.user, ...profile } : null,
@@ -85,6 +91,7 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         isLoggedIn: state.isLoggedIn,
         hasSeenTour: state.hasSeenTour,
+        hasCompletedProfileSetup: state.hasCompletedProfileSetup,
       }),
       onRehydrateStorage: () => (_state, error) => {
         if (error) {

@@ -5,6 +5,7 @@ export const personalSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
   phone: z.string(),
   location: z.string(),
+  role: z.string(),
   link: z.string(),
 });
 
