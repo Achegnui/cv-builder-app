@@ -39,5 +39,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Added focused tests for PDF HTML generation, French localization (including empty states), and clearing personal store data.
 - Prompt 11e adds the 4-step guided first-run app tour (`AppTourProvider` and `useAppTourTarget`) highlighting the Dashboard health card and the CVs, Vault, and Me bottom tabs, gated by `hasSeenTour` in `useAuthStore` and replayable from Me -> App tour, with Reanimated spotlight ring pulse and bouncing arrow animations disabled when reduce motion is enabled.
 
+- Prompt 11e / CV Import Entry Points: added entry points to CV import (screens 44 and 45) from Vault (screen 25), Profile hub (screen 09), and Profile setup (screen 43) with `from` route params and return navigation, including Vault confirmation banner for added unverified facts.
 ## Next
 Prompt 11e complete.

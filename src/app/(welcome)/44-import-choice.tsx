@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { AlertCircle, ChevronLeft, FileUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -29,6 +29,7 @@ function isAllowedDocument(name?: string, mimeType?: string): boolean {
 export default function ImportChoiceScreen() {
   const t = useTranslate();
   const setExtractedCv = useCvBuilderStore((s) => s.setExtractedCv);
+  const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastFile, setLastFile] = useState<{ name?: string; size?: number; uri?: string; mimeType?: string } | null>(null);
@@ -41,11 +42,25 @@ export default function ImportChoiceScreen() {
       const extracted = await extractCv(file);
       setExtractedCv(extracted);
       setLastFile(null);
-      router.push('/(welcome)/45-review-import' as any);
+      router.push({ pathname: '/(welcome)/45-review-import', params: from ? { from } : {} } as any);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Could not read that file. Please try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleBack = () => {
+    if (from === 'vault') {
+      router.replace('/(tabs)/vault');
+    } else if (from === 'hub') {
+      router.replace('/(profile)/09-hub');
+    } else if (from === 'setup') {
+      router.replace('/(welcome)/43-profile-setup' as any);
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(welcome)/43-profile-setup' as any);
     }
   };
 
@@ -110,7 +125,7 @@ export default function ImportChoiceScreen() {
       <Pressable
         accessibilityLabel={t('Go back')}
         accessibilityRole="button"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/(welcome)/43-profile-setup' as any))}
+        onPress={handleBack}
         style={styles.backBtn}>
         <Icon icon={ChevronLeft} color={Colors.primary} size={Spacing.iconSize} />
       </Pressable>

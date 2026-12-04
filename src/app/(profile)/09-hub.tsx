@@ -119,6 +119,22 @@ export default function ProfileHubScreen() {
             </Pressable>
           );
         })}
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('Import from a CV')}
+          onPress={() => router.push({ pathname: '/(welcome)/44-import-choice', params: { from: 'hub' } } as any)}
+          style={styles.sectionPressable}>
+          <Card style={styles.sectionCard}>
+            <View style={styles.sectionCopy}>
+              <AppText style={styles.sectionTitle}>Import from a CV</AppText>
+              <AppText style={styles.description} translate={false}>Fill your profile from an old CV</AppText>
+            </View>
+            <View style={styles.incompleteStatus}>
+              <Icon color={Colors.mutedText} icon={ChevronRight} />
+            </View>
+          </Card>
+        </Pressable>
       </View>
       <Button label="Design and export" onPress={() => router.push('/(export)/18-templates')} />
     </OnboardingScreen>
