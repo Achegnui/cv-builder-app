@@ -23,7 +23,8 @@ export default function LogInScreen() {
   const onSubmit = handleSubmit(async ({ email, password }) => {
     try {
       if (useAuthStore.getState().logIn(email, password)) {
-        router.replace('/(tabs)/home');
+        const hasCompletedSetup = useAuthStore.getState().hasCompletedProfileSetup;
+        router.replace(hasCompletedSetup ? '/(tabs)/home' : ('/(welcome)/43-profile-setup' as any));
         return;
       }
 

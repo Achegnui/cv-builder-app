@@ -11,6 +11,7 @@ import { Colors, Fonts, Spacing } from '@/theme';
 export default function SplashScreen() {
   const t = useTranslate();
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const hasCompletedProfileSetup = useAuthStore((state) => state.hasCompletedProfileSetup);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const hydrationError = useAuthStore((state) => state.hydrationError);
   const [minimumDelayComplete, setMinimumDelayComplete] = useState(false);
@@ -28,8 +29,14 @@ export default function SplashScreen() {
     }
 
     didNavigate.current = true;
-    router.replace(isLoggedIn ? '/(tabs)/home' : '/(welcome)/02-welcome');
-  }, [hasHydrated, hydrationError, isLoggedIn, minimumDelayComplete]);
+    router.replace(
+      isLoggedIn
+        ? hasCompletedProfileSetup
+          ? '/(tabs)/home'
+          : ('/(welcome)/43-profile-setup' as any)
+        : '/(welcome)/02-welcome',
+    );
+  }, [hasCompletedProfileSetup, hasHydrated, hydrationError, isLoggedIn, minimumDelayComplete]);
 
   if (hydrationError) {
     return (

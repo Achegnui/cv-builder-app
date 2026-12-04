@@ -12,7 +12,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
 - [x] Coach and Me: 31 Coach, 32 Review, 35 Me, 39 Account, 40 Privacy
 - [x] Account export flow: 33 Pricing, 34 Checkout
-- [x] Guided app tour: 41 Tour 1, 42 Tour 2
+- [x] Guided app tour and Profile setup: 41 Tour 1, 42 Tour 2, 43 Profile setup, 44 Import choice
 
 ## Decisions
 - Prompt 11a adds a device-local mock auth store that persists account details but never passwords, validated sign-up/login/reset screens, and splash routing based on saved login state. Password reset and auth remain clearly marked as demo-only; no reset email is sent.

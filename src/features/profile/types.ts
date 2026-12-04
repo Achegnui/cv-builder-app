@@ -34,12 +34,20 @@ export type MoreSections = {
   grants: string[];
 };
 
+export type ProfileDefaults = {
+  phone: string;
+  location: string;
+  role: string;
+  link: string;
+};
+
 export type CvProfile = {
   personal: {
     fullName: string;
     email: string;
     phone: string;
     location: string;
+    role: string;
     link: string;
   };
   summary: string;
@@ -56,6 +64,7 @@ export const emptyProfile: CvProfile = {
     email: '',
     phone: '',
     location: '',
+    role: '',
     link: '',
   },
   summary: '',
