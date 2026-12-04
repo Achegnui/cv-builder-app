@@ -4,6 +4,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { createProfileEntryId, emptyProfile, type CvProfile, type ProfileDefaults } from '../features/profile/types';
 
+import type { ExtractedCv } from '../features/import/types';
+
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
 export type CvStyle = Omit<ExportSettings, 'template' | 'exportsUnlocked'>;
@@ -66,6 +68,7 @@ type CvBuilderState = {
   jobFitDecision: JobFitDecision | null;
   savedJob: SavedJob | null;
   coachAnswers: string[];
+  extractedCv: ExtractedCv | null;
   saveDataEnabled: boolean;
   addCv: (format: CvFormat) => void;
   updateCvFormat: (id: string, format: CvFormat) => void;
@@ -83,6 +86,7 @@ type CvBuilderState = {
   setVaultFactVerified: (id: string, verified: boolean) => void;
   addCoachAnswer: (answer: string) => void;
   clearCoachAnswers: () => void;
+  setExtractedCv: (extractedCv: ExtractedCv | null) => void;
   setSaveDataEnabled: (enabled: boolean) => void;
   clearAllData: () => void;
 };
@@ -178,6 +182,7 @@ const initialState = {
   jobFitDecision: null,
   savedJob: null,
   coachAnswers: [],
+  extractedCv: null,
   saveDataEnabled: true,
 };
 
@@ -203,6 +208,7 @@ type PersistedCvBuilderData = Pick<
   | 'jobFitDecision'
   | 'savedJob'
   | 'coachAnswers'
+  | 'extractedCv'
   | 'saveDataEnabled'
 >;
 
@@ -292,6 +298,7 @@ function isPersistedData(value: unknown): value is PersistedCvBuilderData {
         typeof (value.savedJob as any).savedAt === 'string')) &&
     Array.isArray(value.coachAnswers) &&
     value.coachAnswers.every((answer) => typeof answer === 'string') &&
+    (value.extractedCv === null || isRecord(value.extractedCv)) &&
     typeof value.saveDataEnabled === 'boolean'
   );
 }
@@ -498,6 +505,7 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         }));
       },
       clearCoachAnswers: () => set({ coachAnswers: [] }),
+      setExtractedCv: (extractedCv) => set({ extractedCv }),
       setSaveDataEnabled: (saveDataEnabled) => set({ saveDataEnabled }),
       clearAllData: () =>
         set((state) => ({ ...clearedState, saveDataEnabled: state.saveDataEnabled })),
@@ -517,6 +525,7 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         return {
           ...currentState,
           ...persistedState,
+          extractedCv: null,
           exportSettings: settings,
           cvs: persistedState.cvs
             .map((cv) => normalizeCv(cv, settings))
@@ -525,8 +534,8 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       },
       partialize: (state) =>
         state.saveDataEnabled
-          ? state
-          : { ...clearedState, saveDataEnabled: false },
+          ? { ...state, extractedCv: null }
+          : { ...clearedState, extractedCv: null, saveDataEnabled: false },
     },
   ),
 );
