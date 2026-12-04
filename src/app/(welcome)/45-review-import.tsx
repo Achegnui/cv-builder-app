@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -27,6 +27,7 @@ export default function ReviewImportScreen() {
   const saveDefaults = useCvBuilderStore((s) => s.saveProfileDefaults);
   const addFact = useCvBuilderStore((s) => s.addVaultFact);
   const setHasSetup = useAuthStore((s) => s.setHasCompletedProfileSetup);
+  const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
 
   const basic = getBasicReviewItems(cv);
   const vault = getVaultReviewItems(cv);
@@ -46,14 +47,29 @@ export default function ReviewImportScreen() {
     const personal = buildUpdatedPersonal(cv, profile.personal, map, res);
     updateProfile({ ...profile, personal });
     saveDefaults({ phone: personal.phone, location: personal.location, role: personal.role, link: defaults.link || personal.link });
+    const vaultItemsAdded = vault.filter((i) => map[i.id]).length;
     vault.forEach((i) => { if (map[i.id]) addFact({ label: i.label, category: 'Imported from CV' }); });
     setCv(null);
     setHasSetup(true);
-    router.replace('/(tabs)/home');
+    if (from === 'vault') {
+      router.replace({ pathname: '/(tabs)/vault', params: { addedCount: String(vaultItemsAdded) } } as any);
+    } else if (from === 'hub') {
+      router.replace('/(profile)/09-hub');
+    } else if (from === 'setup') {
+      router.replace('/(tabs)/home');
+    } else {
+      router.replace('/(tabs)/home');
+    }
   };
 
   const handleSave = () => {
-    if (!cv) { router.replace('/(welcome)/44-import-choice' as any); return; }
+    if (!cv) {
+      if (from === 'vault') router.replace('/(tabs)/vault');
+      else if (from === 'hub') router.replace('/(profile)/09-hub');
+      else if (from === 'setup') router.replace('/(welcome)/43-profile-setup' as any);
+      else router.replace('/(welcome)/44-import-choice' as any);
+      return;
+    }
     const found = findProfileConflicts(cv, profile.personal, map);
     if (found.length > 0) { setConflicts(found); return; }
     commit({});
@@ -61,8 +77,17 @@ export default function ReviewImportScreen() {
 
   const handleBack = () => {
     setCv(null);
-    if (router.canGoBack()) router.back();
-    else router.replace('/(welcome)/44-import-choice' as any);
+    if (from === 'vault') {
+      router.replace('/(tabs)/vault');
+    } else if (from === 'hub') {
+      router.replace('/(profile)/09-hub');
+    } else if (from === 'setup') {
+      router.replace('/(welcome)/43-profile-setup' as any);
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(welcome)/44-import-choice' as any);
+    }
   };
 
   if (!cv) {

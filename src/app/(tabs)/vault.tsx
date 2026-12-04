@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
@@ -9,6 +9,8 @@ import { Colors, Fonts, Spacing } from '@/theme';
 export default function VaultScreen() {
   const facts = useCvBuilderStore((state) => state.vaultFacts);
   const setVaultFactVerified = useCvBuilderStore((state) => state.setVaultFactVerified);
+  const { addedCount } = useLocalSearchParams<{ addedCount?: string }>();
+  const addedNum = addedCount ? Number(addedCount) : 0;
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -18,6 +20,14 @@ export default function VaultScreen() {
           Facts the AI is allowed to use. Verified means you confirmed it.
         </AppText>
       </View>
+
+      {addedNum > 0 ? (
+        <Card style={styles.bannerCard}>
+          <AppText style={styles.bannerText}>
+            {addedNum} fact{addedNum === 1 ? '' : 's'} added as unverified
+          </AppText>
+        </Card>
+      ) : null}
 
       {facts.length ? (
         facts.map((fact) => (
@@ -34,6 +44,11 @@ export default function VaultScreen() {
         />
       )}
 
+      <Button
+        label="Import facts from a CV"
+        onPress={() => router.push({ pathname: '/(welcome)/44-import-choice', params: { from: 'vault' } } as any)}
+        variant="ghost"
+      />
       <Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />
     </OnboardingScreen>
   );
@@ -84,6 +99,15 @@ const styles = StyleSheet.create({
   description: {
     color: Colors.mutedText,
     fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  bannerCard: {
+    backgroundColor: Colors.successSurface,
+    borderColor: Colors.successSurface,
+  },
+  bannerText: {
+    color: Colors.darkTealText,
+    fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
   factPressable: {

@@ -1,4 +1,4 @@
-import { useFonts } from 'expo-font';
+import * as Font from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -18,10 +18,35 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  const [fontsLoaded, setFontsLoaded] = useState(() => {
+    try {
+      return Object.keys(fontAssets).every((fontName) => Font.isLoaded(fontName));
+    } catch {
+      return false;
+    }
+  });
+  const [fontError, setFontError] = useState<Error | null>(null);
   const [languageReady, setLanguageReady] = useState(false);
   const [languageError, setLanguageError] = useState(false);
   const [languageAttempt, setLanguageAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Font.loadAsync(fontAssets)
+      .then(() => {
+        if (active) {
+          setFontsLoaded(true);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setFontError(err instanceof Error ? err : new Error(String(err)));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError || languageReady) {
@@ -72,3 +97,4 @@ export default function RootLayout() {
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }
+

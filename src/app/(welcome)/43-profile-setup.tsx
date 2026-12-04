@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
-import { AppText, Button, Card, Icon, OnboardingScreen, ProfileFormField } from '@/components';
+import { AppText, Button, Card, Icon, OnboardingScreen, ProfileFormField, useTranslate } from '@/components';
 import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -20,6 +20,7 @@ const profileSetupSchema = z.object({
 type ProfileSetupForm = z.infer<typeof profileSetupSchema>;
 
 export default function ProfileSetupScreen() {
+  const t = useTranslate();
   const user = useAuthStore((state) => state.user);
   const setHasCompletedProfileSetup = useAuthStore((state) => state.setHasCompletedProfileSetup);
   const saveProfileDefaults = useCvBuilderStore((state) => state.saveProfileDefaults);
@@ -104,9 +105,10 @@ export default function ProfileSetupScreen() {
         <View style={styles.footerLinks}>
           <AppText
             accessibilityRole="button"
+            accessibilityLabel={t('Import from an existing CV')}
             onPress={() => {
               setHasCompletedProfileSetup(true);
-              router.replace('/(welcome)/44-import-choice' as any);
+              router.replace({ pathname: '/(welcome)/44-import-choice', params: { from: 'setup' } } as any);
             }}
             style={styles.linkText}>
             Import from an existing CV
