@@ -118,6 +118,17 @@ export function createCvPdfHtml(
   const pagePadding = Spacing.large;
   const templateClass = settings.template.toLowerCase();
   const spacingClass = settings.spacing.toLowerCase();
+  const pdfFontMap: Record<string, string> = {
+    inter: "'Inter', Arial, sans-serif",
+    arimo: "'Arimo', Arial, sans-serif",
+    gelasio: "'Gelasio', Georgia, serif",
+    lora: "'Lora', Georgia, serif",
+    merriweather: "'Merriweather', Georgia, serif",
+    'source-sans-3': "'Source Sans 3', Arial, sans-serif",
+    'playfair-display': "'Playfair Display', Georgia, serif",
+  };
+  // TODO: Embed the chosen font file (${settings.fontId}) in the PDF later.
+  const pdfFontFamily = pdfFontMap[settings.fontId || 'inter'] || `'${Fonts.family.body}', Arial, sans-serif`;
   const countryNote =
     settings.country === 'German'
       ? `<p class="secondary">${t('Photo and date of birth are shown in this preview. Include personal details only when appropriate for the role.')}</p>`
@@ -134,7 +145,7 @@ export function createCvPdfHtml(
       * { box-sizing: border-box; }
       body {
         color: ${Colors.ink};
-        font-family: '${Fonts.family.body}', Arial, sans-serif;
+        font-family: ${pdfFontFamily};
         font-size: ${bodyFontSize}px;
         line-height: 1.45;
         margin: 0;

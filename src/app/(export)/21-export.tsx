@@ -16,7 +16,7 @@ import {
 import { createCvPdfHtml } from '@/features/export/pdf';
 import { useLanguageStore } from '@/store/language';
 import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
 
 export default function ExportScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
@@ -24,12 +24,27 @@ export default function ExportScreen() {
   const profile = useCvBuilderStore((state) => state.profile);
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
   const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
+  const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
+  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
   const language = useLanguageStore((state) => state.language);
   const hasPhone = Boolean(profile.personal.phone.trim());
   const [isExporting, setIsExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState('');
   const [exportError, setExportError] = useState('');
   const t = useTranslate();
+
+  const currentFont =
+    fontLibrary.find((f: (typeof fontLibrary)[number]) => f.id === settings.fontId) ||
+    fontLibrary[0];
+  const showAtsWarning = settings.atsSafeExport && !currentFont.isAtssafe;
+
+  const switchFontToInter = () => {
+    if (cv) {
+      updateCvStyle(cv.id, { fontId: 'inter' });
+    } else {
+      updateExportSettings({ fontId: 'inter' });
+    }
+  };
 
   const downloadPdf = async () => {
     if (!hasPhone) {
@@ -101,6 +116,19 @@ export default function ExportScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Export" />
+      {showAtsWarning ? (
+        <Card style={styles.warning}>
+          <AppText style={styles.warningTitle}>Font is not ATS-safe</AppText>
+          <AppText style={styles.warningText}>
+            Selected font is not ATS-safe, but ATS-safe export is turned on.
+          </AppText>
+          <Button
+            label="Switch font"
+            onPress={switchFontToInter}
+            variant="ghost"
+          />
+        </Card>
+      ) : null}
       {!hasPhone ? (
         <Card style={styles.warning}>
           <AppText style={styles.warningTitle}>1 placeholder left</AppText>

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 import type { CvProfile } from '@/features/profile/types';
 import type { ExportSettings } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Colors, Fonts, Spacing, useLoadedFont } from '@/theme';
 
 type ExportPreviewProps = {
   settings: ExportSettings;
@@ -25,6 +25,7 @@ export function ExportPreview({
   showWatermark = false,
 }: ExportPreviewProps) {
   const t = useTranslate();
+  const loadedFont = useLoadedFont(settings.fontId || 'inter');
   const accent = settings.blackOnly ? Colors.ink : accentColors[settings.accentColor];
   const name = profile.personal.fullName.trim() || t('Your name');
   const contacts = [
@@ -64,7 +65,7 @@ export function ExportPreview({
             style={[
               styles.name,
               compact && styles.compactName,
-              { color: accent },
+              { color: accent, fontFamily: loadedFont },
               settings.template === 'Academic' && styles.centered,
             ]}>
             {name}
@@ -72,22 +73,23 @@ export function ExportPreview({
           <AppText
             numberOfLines={1}
             translate={false}
-            style={[styles.contact, settings.template === 'Academic' && styles.centered]}>
+            style={[styles.contact, { fontFamily: loadedFont }, settings.template === 'Academic' && styles.centered]}>
             {contacts.length ? contacts.join(' · ') : t('Add your contact details')}
           </AppText>
         </View>
         {showPhotoAndBirthDate ? (
           <View style={styles.photoSlot}>
-            <AppText style={styles.photoText}>Photo</AppText>
+            <AppText style={[styles.photoText, { fontFamily: loadedFont }]}>Photo</AppText>
           </View>
         ) : null}
       </View>
       {showPhotoAndBirthDate ? (
-        <AppText style={styles.birthDate}>Date of birth: not provided</AppText>
+        <AppText style={[styles.birthDate, { fontFamily: loadedFont }]}>Date of birth: not provided</AppText>
       ) : null}
       <PreviewSection
         accent={accent}
         compact={compact}
+        fontFamily={loadedFont}
         heading="SUMMARY"
         text={summaryLine}
         translate={false}
@@ -95,6 +97,7 @@ export function ExportPreview({
       <PreviewSection
         accent={accent}
         compact={compact}
+        fontFamily={loadedFont}
         heading="EXPERIENCE"
         text={roleLine}
         translate={false}
@@ -102,6 +105,7 @@ export function ExportPreview({
       <PreviewSection
         accent={accent}
         compact={compact}
+        fontFamily={loadedFont}
         heading="SKILLS"
         text={skillsLine}
         translate={false}
@@ -118,16 +122,17 @@ export function ExportPreview({
 type PreviewSectionProps = {
   accent: string;
   compact: boolean;
+  fontFamily?: string;
   heading: string;
   text: string;
   translate?: boolean;
 };
 
-function PreviewSection({ accent, compact, heading, text, translate = true }: PreviewSectionProps) {
+function PreviewSection({ accent, compact, fontFamily, heading, text, translate = true }: PreviewSectionProps) {
   return (
     <View style={[styles.section, compact && styles.compactSection]}>
-      <AppText style={[styles.sectionHeading, { color: accent }]}>{heading}</AppText>
-      <AppText numberOfLines={compact ? 1 : 2} style={styles.sectionText} translate={translate}>
+      <AppText style={[styles.sectionHeading, { color: accent }, fontFamily ? { fontFamily } : null]}>{heading}</AppText>
+      <AppText numberOfLines={compact ? 1 : 2} style={[styles.sectionText, fontFamily ? { fontFamily } : null]} translate={translate}>
         {text}
       </AppText>
       <View style={styles.textLines}>
