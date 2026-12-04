@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { ChevronRight, Zap } from 'lucide-react-native';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, EmptyState, Icon, OnboardingScreen, useAppTourTarget, useTranslate } from '@/components';
 import { getDoctorFindings } from '@/features/profile/doctor';
+import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
 import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -15,9 +17,17 @@ export default function DashboardScreen() {
   const cvsCount = useCvBuilderStore((state) => state.cvs.length);
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
   const profile = useCvBuilderStore((state) => state.profile);
+  const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
+  const savedJob = useCvBuilderStore((state) => state.savedJob);
   const userName = useAuthStore((state) => state.user?.name);
   const findings = getDoctorFindings(profile);
   const t = useTranslate();
+
+  const matches = useMemo(
+    () => getJobFitMatches(savedJob ? savedJob.text : '', profile, vaultFacts),
+    [savedJob, profile, vaultFacts],
+  );
+  const score = getJobFitScore(matches);
 
   return (
     <OnboardingScreen>
@@ -85,16 +95,31 @@ export default function DashboardScreen() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${t('Check a job posting')}. ${t('See matches and gaps')}`}
-        onPress={() => router.navigate('/(jobfit)/27-paste')}
+        accessibilityLabel={
+          savedJob
+            ? `${t('Compare with a job')}. ${savedJob.title}, ${score}% match, honest estimate. ${t('Open comparison')}`
+            : `${t('Paste a job posting')}. ${t('See matches and gaps')}`
+        }
+        onPress={() =>
+          savedJob
+            ? router.navigate('/(jobfit)/47-compare' as any)
+            : router.navigate('/(jobfit)/27-paste')
+        }
         style={styles.actionPressable}>
         <Card style={styles.actionCard}>
           <View style={styles.actionRow}>
             <Icon icon={Zap} color={Colors.primary} />
             <View style={styles.actionCopy}>
-              <AppText style={styles.sectionTitle}>Check a job posting</AppText>
-              <AppText style={styles.mutedText}>See matches and gaps</AppText>
+              <AppText style={styles.sectionTitle}>
+                {savedJob ? 'Compare with a job' : 'Paste a job posting'}
+              </AppText>
+              <AppText style={styles.mutedText}>
+                {savedJob
+                  ? `${savedJob.title}: ${score}% match (honest estimate)`
+                  : 'See matches and gaps'}
+              </AppText>
             </View>
+            <Icon icon={ChevronRight} color={Colors.mutedText} />
           </View>
         </Card>
       </Pressable>

@@ -35,6 +35,12 @@ export type JobFitDecision = {
   outcome: 'accepted' | 'rejected';
 };
 
+export type SavedJob = {
+  title: string;
+  text: string;
+  savedAt: string;
+};
+
 export type ExportSettings = {
   template: 'Classic' | 'Modern' | 'Compact' | 'Academic';
   paperSize: 'A4' | 'Letter';
@@ -58,6 +64,7 @@ type CvBuilderState = {
   jobFitPosting: string;
   jobFitCvText: string;
   jobFitDecision: JobFitDecision | null;
+  savedJob: SavedJob | null;
   coachAnswers: string[];
   saveDataEnabled: boolean;
   addCv: (format: CvFormat) => void;
@@ -70,6 +77,7 @@ type CvBuilderState = {
   updateExportSettings: (settings: Partial<ExportSettings>) => void;
   saveProfileDefaults: (defaults: ProfileDefaults) => void;
   startJobFit: (posting: string, initialCvText: string) => void;
+  saveSavedJob: (posting: string) => void;
   saveJobFitCvText: (cvText: string, decision: JobFitDecision) => void;
   addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified'>) => void;
   setVaultFactVerified: (id: string, verified: boolean) => void;
@@ -168,6 +176,7 @@ const initialState = {
   jobFitPosting: '',
   jobFitCvText: '',
   jobFitDecision: null,
+  savedJob: null,
   coachAnswers: [],
   saveDataEnabled: true,
 };
@@ -178,6 +187,7 @@ const clearedState = {
   vaultFacts: [],
   cvHealthScore: 0,
   cvHealthIssues: [],
+  savedJob: null,
 };
 
 type PersistedCvBuilderData = Pick<
@@ -191,6 +201,7 @@ type PersistedCvBuilderData = Pick<
   | 'jobFitPosting'
   | 'jobFitCvText'
   | 'jobFitDecision'
+  | 'savedJob'
   | 'coachAnswers'
   | 'saveDataEnabled'
 >;
@@ -274,6 +285,11 @@ function isPersistedData(value: unknown): value is PersistedCvBuilderData {
     typeof value.jobFitPosting === 'string' &&
     typeof value.jobFitCvText === 'string' &&
     (value.jobFitDecision === null || isRecord(value.jobFitDecision)) &&
+    (value.savedJob === null ||
+      (isRecord(value.savedJob) &&
+        typeof (value.savedJob as any).title === 'string' &&
+        typeof (value.savedJob as any).text === 'string' &&
+        typeof (value.savedJob as any).savedAt === 'string')) &&
     Array.isArray(value.coachAnswers) &&
     value.coachAnswers.every((answer) => typeof answer === 'string') &&
     typeof value.saveDataEnabled === 'boolean'
@@ -408,12 +424,34 @@ export const useCvBuilderStore = create<CvBuilderState>()(
       deleteCv: (id) => set((state) => ({ cvs: state.cvs.filter((cv) => cv.id !== id) })),
       updateExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } })),
-      startJobFit: (posting, initialCvText) =>
+      saveSavedJob: (posting) => {
+        const trimmed = posting.trim();
+        const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
+        const title = (lines[0] || 'Job posting').slice(0, 60);
+        set({
+          jobFitPosting: trimmed,
+          savedJob: {
+            title,
+            text: trimmed,
+            savedAt: new Date().toISOString(),
+          },
+        });
+      },
+      startJobFit: (posting, initialCvText) => {
+        const trimmed = posting.trim();
+        const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
+        const title = (lines[0] || 'Job posting').slice(0, 60);
         set((state) => ({
-          jobFitPosting: posting,
+          jobFitPosting: trimmed,
+          savedJob: {
+            title,
+            text: trimmed,
+            savedAt: new Date().toISOString(),
+          },
           jobFitCvText: state.jobFitCvText || initialCvText,
           jobFitDecision: null,
-        })),
+        }));
+      },
       saveJobFitCvText: (jobFitCvText, jobFitDecision) =>
         set({ jobFitCvText, jobFitDecision }),
       addVaultFact: (fact) =>

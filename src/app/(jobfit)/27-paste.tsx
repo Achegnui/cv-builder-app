@@ -12,6 +12,7 @@ export default function PasteScreen() {
   const savedPosting = useCvBuilderStore((state) => state.jobFitPosting);
   const profile = useCvBuilderStore((state) => state.profile);
   const startJobFit = useCvBuilderStore((state) => state.startJobFit);
+  const saveSavedJob = useCvBuilderStore((state) => state.saveSavedJob);
   const [postingDraft, setPostingDraft] = useState<string | null>(null);
   const [error, setError] = useState('');
   const posting = postingDraft ?? savedPosting;
@@ -22,6 +23,7 @@ export default function PasteScreen() {
       return;
     }
 
+    saveSavedJob(posting.trim());
     startJobFit(posting.trim(), getInitialCvText(profile));
     router.push('/(jobfit)/28-gap-report');
   };
