@@ -7,7 +7,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Home: 06 Dashboard, 07 My CVs, 08 New CV, 38 CV detail
 - [x] Profile: 09 Hub, 10 Personal, 11 Summary, 12 Experience, 13 Edit role,
       14 Education, 15 Skills, 16 Projects, 17 More sections
-- [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt
+- [x] Design and export: 18 Templates, 19 Style, 20 Preview, 21 Export, 22 Receipt, 46 Fonts
 - [x] Doctor and Vault: 23 Doctor, 24 Issue, 25 Vault, 26 Add fact
 - [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after
 - [x] Coach and Me: 31 Coach, 32 Review, 35 Me, 39 Account, 40 Privacy

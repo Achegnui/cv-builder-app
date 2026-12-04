@@ -43,6 +43,8 @@ export type ExportSettings = {
   blackOnly: boolean;
   country: 'US' | 'UK' | 'German';
   exportsUnlocked: boolean;
+  fontId?: string;
+  atsSafeExport?: boolean;
 };
 
 type CvBuilderState = {
@@ -85,6 +87,8 @@ const initialExportSettings: ExportSettings = {
   blackOnly: false,
   country: 'US',
   exportsUnlocked: false,
+  fontId: 'inter',
+  atsSafeExport: false,
 };
 
 const initialCvStyle: CvStyle = {
@@ -93,6 +97,7 @@ const initialCvStyle: CvStyle = {
   spacing: initialExportSettings.spacing,
   blackOnly: initialExportSettings.blackOnly,
   country: initialExportSettings.country,
+  fontId: initialExportSettings.fontId,
 };
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -219,7 +224,8 @@ function isCvStyle(value: unknown): value is CvStyle {
       value.accentColor === 'plain') &&
     (value.spacing === 'Compact' || value.spacing === 'Comfortable') &&
     typeof value.blackOnly === 'boolean' &&
-    (value.country === 'US' || value.country === 'UK' || value.country === 'German')
+    (value.country === 'US' || value.country === 'UK' || value.country === 'German') &&
+    typeof (value as any).fontId === 'string'
   );
 }
 
@@ -250,7 +256,9 @@ function isExportSettings(value: unknown): value is ExportSettings {
     (value.spacing === 'Compact' || value.spacing === 'Comfortable') &&
     typeof value.blackOnly === 'boolean' &&
     (value.country === 'US' || value.country === 'UK' || value.country === 'German') &&
-    typeof value.exportsUnlocked === 'boolean'
+    typeof value.exportsUnlocked === 'boolean' &&
+    typeof (value as any).fontId === 'string' &&
+    typeof (value as any).atsSafeExport === 'boolean'
   );
 }
 
@@ -309,6 +317,8 @@ function normalizeCv(value: unknown, settings: ExportSettings): Cv | null {
       spacing: style.spacing,
       blackOnly: style.blackOnly,
       country: style.country,
+      fontId: style.fontId || settings.fontId || 'inter',
+      atsSafeExport: style.atsSafeExport ?? settings.atsSafeExport ?? false,
     },
     updatedAt,
   };
@@ -319,6 +329,8 @@ export function getCvExportSettings(cv: Cv, fallback: ExportSettings): ExportSet
     ...fallback,
     ...cv.style,
     template: cv.templateId,
+    fontId: cv.style.fontId || fallback.fontId || 'inter',
+    atsSafeExport: cv.style.atsSafeExport ?? fallback.atsSafeExport ?? false,
   };
 }
 

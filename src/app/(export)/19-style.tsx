@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
@@ -7,13 +8,14 @@ import {
   Card,
   Chip,
   ExportPreview,
+  Icon,
   OnboardingScreen,
   ScreenHeader,
   useTranslate,
 } from '@/components';
 import { getCvExportSettings, type CvStyle, type ExportSettings } from '@/store/cv-builder';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
 
 const accents: { key: ExportSettings['accentColor']; color: string; label: string }[] = [
   { key: 'teal', color: Colors.primary, label: 'Teal' },
@@ -38,6 +40,11 @@ export default function StyleScreen() {
     }
     updateExportSettings(style);
   };
+
+  const currentFont =
+    fontLibrary.find((f: (typeof fontLibrary)[number]) => f.id === settings.fontId) ||
+    fontLibrary[0];
+  const fontSubtitle = `${currentFont.displayName}, ${currentFont.tag}`;
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -85,6 +92,27 @@ export default function StyleScreen() {
           />
         ))}
       </View>
+      <Pressable
+        accessibilityLabel="Font selection"
+        accessibilityRole="button"
+        onPress={() =>
+          router.push({
+            pathname: '/(export)/46-fonts' as any,
+            params: cv ? { cvId: cv.id } : {},
+          })
+        }>
+        <Card>
+          <View style={styles.settingRow}>
+            <View style={styles.settingCopy}>
+              <AppText style={styles.settingTitle}>Font</AppText>
+              <AppText style={styles.settingDescription} translate={false}>
+                {fontSubtitle}
+              </AppText>
+            </View>
+            <Icon color={Colors.mutedText} icon={ChevronRight} />
+          </View>
+        </Card>
+      </Pressable>
       <Card>
         <View style={styles.settingRow}>
           <View style={styles.settingCopy}>
@@ -95,6 +123,19 @@ export default function StyleScreen() {
             label={settings.blackOnly ? 'On' : 'Off'}
             onPress={() => updateSettings({ blackOnly: !settings.blackOnly })}
             selected={settings.blackOnly}
+          />
+        </View>
+      </Card>
+      <Card>
+        <View style={styles.settingRow}>
+          <View style={styles.settingCopy}>
+            <AppText style={styles.settingTitle}>ATS-safe export</AppText>
+            <AppText style={styles.settingDescription}>Warn if font is not ATS-safe</AppText>
+          </View>
+          <Chip
+            label={settings.atsSafeExport ? 'On' : 'Off'}
+            onPress={() => updateSettings({ atsSafeExport: !settings.atsSafeExport })}
+            selected={settings.atsSafeExport}
           />
         </View>
       </Card>
