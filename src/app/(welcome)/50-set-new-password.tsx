@@ -1,0 +1,149 @@
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/app-text';
+
+import { AuthTextField, Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
+import { newPasswordSchema, type NewPasswordForm } from '@/features/auth/schemas';
+import { useAuthActions } from '@/data/hooks';
+import { Colors, Fonts, Spacing } from '@/theme';
+
+export default function SetNewPasswordScreen() {
+  const { resetPassword } = useAuthActions();
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<NewPasswordForm>({
+    resolver: zodResolver(newPasswordSchema),
+    defaultValues: { password: '', confirmPassword: '' },
+  });
+
+  const onSubmit = handleSubmit(async ({ password }) => {
+    try {
+      await resetPassword(password);
+      router.replace({
+        pathname: '/(welcome)/36-log-in',
+        params: { message: 'Password updated. Log in with your new password.' },
+      } as any);
+    } catch (error) {
+      console.error('Could not reset password:', error);
+      setError('root', {
+        type: 'server',
+        message: 'We could not update your password. Please try again.',
+      });
+    }
+  });
+
+  return (
+    <OnboardingScreen>
+      <ScreenHeader onBack={() => router.replace('/(welcome)/36-log-in')} title="" />
+      <View style={styles.intro}>
+        <AppText accessibilityRole="header" style={styles.title}>
+          Set a new password
+        </AppText>
+        <AppText style={styles.subtitle}>Choose a password you have not used here before.</AppText>
+      </View>
+
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <AuthTextField
+            autoCapitalize="none"
+            autoComplete="new-password"
+            errorMessage={errors.password?.message}
+            label="New password"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            password
+            placeholder="At least 8 characters"
+            textContentType="newPassword"
+            value={field.value}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="confirmPassword"
+        render={({ field }) => (
+          <AuthTextField
+            autoCapitalize="none"
+            autoComplete="new-password"
+            errorMessage={errors.confirmPassword?.message}
+            label="Confirm new password"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            password
+            placeholder="Type it again"
+            textContentType="newPassword"
+            value={field.value}
+          />
+        )}
+      />
+
+      <Card style={styles.hintCard}>
+        <AppText style={styles.hintText}>
+          Use at least 8 characters, with letters and numbers.
+        </AppText>
+      </Card>
+
+      {errors.root?.message ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {errors.root.message}
+        </AppText>
+      ) : null}
+
+      <View style={styles.actions}>
+        <Button
+          disabled={isSubmitting}
+          label={isSubmitting ? 'Saving…' : 'Save new password'}
+          onPress={() => {
+            void onSubmit();
+          }}
+        />
+      </View>
+    </OnboardingScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  intro: {
+    gap: Spacing.small,
+    marginTop: Spacing.small,
+    marginBottom: Spacing.medium,
+  },
+  title: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.screenTitle,
+    lineHeight: Fonts.size.screenTitle + Spacing.small,
+  },
+  subtitle: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.body,
+    lineHeight: Fonts.size.body + Spacing.small,
+  },
+  hintCard: {
+    backgroundColor: Colors.cardSurface,
+    paddingVertical: Spacing.medium,
+  },
+  hintText: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  actions: {
+    marginTop: 'auto',
+    paddingTop: Spacing.large,
+    paddingBottom: Spacing.large,
+  },
+  error: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+});

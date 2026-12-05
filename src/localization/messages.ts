@@ -44,6 +44,32 @@ const frenchMessages: Record<string, string> = {
   'We could not log you in. Please try again.': 'Impossible de vous connecter. Réessayez.',
   'We could not prepare the reset email. Please try again.':
     'Impossible de préparer l’e-mail de réinitialisation. Réessayez.',
+  'Confirm your email': 'Confirmez votre adresse e-mail',
+  'We sent a link to ': 'Un lien a été envoyé à ',
+  'Check your spam folder if you do not see it.': 'Vérifiez votre dossier de spam si vous ne le voyez pas.',
+  'Resend email': 'Renvoyer l’e-mail',
+  'Use a different email': 'Utiliser une autre adresse e-mail',
+  'Simulate: open confirmation link': 'Simuler : ouvrir le lien de confirmation',
+  'Simulate: expired link': 'Simuler : lien expiré',
+  'Email confirmed': 'E-mail confirmé',
+  'Your account is ready. Next, tell us a little about you so every CV starts filled in.':
+    'Votre compte est prêt. Ensuite, parlez-nous un peu de vous pour que chaque CV commence pré-rempli.',
+  'Set a new password': 'Définir un nouveau mot de passe',
+  'Choose a password you have not used here before.': 'Choisissez un mot de passe que vous n’avez pas encore utilisé ici.',
+  'New password': 'Nouveau mot de passe',
+  'Confirm new password': 'Confirmer le nouveau mot de passe',
+  'Use at least 8 characters, with letters and numbers.': 'Utilisez au moins 8 caractères, avec des lettres et des chiffres.',
+  'Save new password': 'Enregistrer le nouveau mot de passe',
+  'Password updated. Log in with your new password.': 'Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.',
+  'This link has expired': 'Ce lien a expiré',
+  'Links work once and only for a short time. Ask for a new one.':
+    'Les liens ne fonctionnent qu’une seule fois et pour une courte durée. Demandez-en un nouveau.',
+  'Send a new link': 'Envoyer un nouveau lien',
+  'Please confirm your email first': 'Veuillez d’abord confirmer votre adresse e-mail',
+  'Verification email resent.': 'E-mail de vérification renvoyé.',
+  'Password must be at least 8 characters and contain letters and numbers.':
+    'Le mot de passe doit contenir au moins 8 caractères et inclure des lettres et des chiffres.',
+  'Passwords must match.': 'Les mots de passe doivent correspondre.',
   'Check your email': 'Consultez votre messagerie',
   'Open email app': 'Ouvrir l’application e-mail',
   'Resend link': 'Renvoyer le lien',
@@ -710,6 +736,10 @@ export function translateText(text: string, language: Language): string {
   match = /^Good (morning|afternoon|evening), (.+)$/.exec(text);
   if (match) {
     return `${translateText(`Good ${match[1]}`, language)}, ${match[2]}`;
+  }
+  match = /^You can resend in (\d+) seconds$/.exec(text);
+  if (match) {
+    return `Vous pouvez renvoyer dans ${match[1]} secondes`;
   }
 
   match = /^Your answer (\d+)$/.exec(text);

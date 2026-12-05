@@ -19,6 +19,7 @@ export type AuthUser = {
   name: string;
   email: string;
   photoUri: string | null;
+  emailConfirmed?: boolean;
 };
 
 type AuthState = {
@@ -36,6 +37,10 @@ type AuthState = {
   setHasCompletedProfileSetup: (hasCompletedProfileSetup: boolean) => void;
   updateProfile: (profile: Partial<Pick<AuthUser, 'name' | 'email' | 'photoUri'>>) => void;
   requestReset: (email: string) => void;
+  confirmEmail: () => void;
+  verifyToken: (token: string) => boolean;
+  resendConfirmation: () => void;
+  resetPassword: (password: string) => void;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -58,6 +63,7 @@ export const useAuthStore = create<AuthState>()(
             name: name.trim(),
             email: email.trim().toLowerCase(),
             photoUri: null,
+            emailConfirmed: false,
           },
           isLoggedIn: true,
           hasCompletedProfileSetup: false,
@@ -89,6 +95,13 @@ export const useAuthStore = create<AuthState>()(
           user: state.user ? { ...state.user, ...profile, updatedAt: new Date().toISOString() } : null,
         })),
       requestReset: (_email) => undefined,
+      confirmEmail: () =>
+        set((state) => ({
+          user: state.user ? { ...state.user, emailConfirmed: true, updatedAt: new Date().toISOString() } : null,
+        })),
+      verifyToken: (token) => token === 'valid',
+      resendConfirmation: () => undefined,
+      resetPassword: (_password) => undefined,
     }),
     {
       name: '@cv-builder/auth',

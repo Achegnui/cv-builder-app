@@ -1,6 +1,6 @@
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
@@ -11,6 +11,9 @@ import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SignUpScreen() {
   const { signUp } = useAuthActions();
+  const { email: paramEmail } = useLocalSearchParams<{ email?: string }>();
+  const prefillEmail = typeof paramEmail === 'string' ? paramEmail : '';
+
   const {
     control,
     handleSubmit,
@@ -18,13 +21,13 @@ export default function SignUpScreen() {
     formState: { errors, isSubmitting },
   } = useForm<SignUpForm>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: { name: '', email: prefillEmail, password: '', confirmPassword: '' },
   });
 
   const onSubmit = handleSubmit(async ({ name, email }) => {
     try {
       await signUp({ name, email });
-      router.replace('/(welcome)/43-profile-setup' as any);
+      router.replace('/(welcome)/48-confirm-email' as any);
     } catch (error) {
       console.error('Could not create the local account:', error);
       setError('root', {
