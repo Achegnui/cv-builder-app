@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { AppText, Button, Card, Icon, OnboardingScreen, ProfileFormField, useTranslate } from '@/components';
 import { useAuthStore } from '@/store/auth';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const profileSetupSchema = z.object({
@@ -23,8 +23,8 @@ export default function ProfileSetupScreen() {
   const t = useTranslate();
   const user = useAuthStore((state) => state.user);
   const setHasCompletedProfileSetup = useAuthStore((state) => state.setHasCompletedProfileSetup);
-  const saveProfileDefaults = useCvBuilderStore((state) => state.saveProfileDefaults);
-  const profilePersonal = useCvBuilderStore((state) => state.profile.personal);
+  const { profile, saveProfileDefaults } = useProfile();
+  const profilePersonal = profile.personal;
 
   const { control, handleSubmit } = useForm<ProfileSetupForm>({
     resolver: zodResolver(profileSetupSchema),

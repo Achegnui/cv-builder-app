@@ -8,13 +8,13 @@ import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { clearAccountData } from '@/features/account/data';
 import { privacySections } from '@/content/privacy';
 import { useAuthStore } from '@/store/auth';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useCvs, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PrivacyScreen() {
   const user = useAuthStore((state) => state.user);
-  const profile = useCvBuilderStore((state) => state.profile);
-  const cvs = useCvBuilderStore((state) => state.cvs);
+  const { profile } = useProfile();
+  const { cvs } = useCvs();
   const [exportError, setExportError] = useState('');
   const [exportBusy, setExportBusy] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);

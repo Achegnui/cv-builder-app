@@ -16,16 +16,14 @@ import { ImportConflictCard } from '@/features/import/import-conflict-card';
 import { useAuthStore } from '@/store/auth';
 import { createProfileEntryId } from '@/features/profile/types';
 import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ReviewImportScreen() {
   const t = useTranslate();
   const cv = useCvBuilderStore((s) => s.extractedCv);
   const setCv = useCvBuilderStore((s) => s.setExtractedCv);
-  const profile = useCvBuilderStore((s) => s.profile);
-  const defaults = useCvBuilderStore((s) => s.profileDefaults);
-  const updateProfile = useCvBuilderStore((s) => s.updateProfile);
-  const saveDefaults = useCvBuilderStore((s) => s.saveProfileDefaults);
+  const { profile, updateProfile, saveProfileDefaults } = useProfile();
   const addFact = useCvBuilderStore((s) => s.addVaultFact);
   const setHasSetup = useAuthStore((s) => s.setHasCompletedProfileSetup);
   const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
@@ -47,9 +45,9 @@ export default function ReviewImportScreen() {
     if (!cv) return;
     const personal = buildUpdatedPersonal(cv, profile.personal, map, res);
     const newEducationEntries = cv.education
-      .map((item, i) => ({ id: `edu-${i}`, text: item.text }))
-      .filter((i) => map[i.id])
-      .map((i) => ({
+      .map((item: any, i: number) => ({ id: `edu-${i}`, text: item.text }))
+      .filter((i: any) => map[i.id])
+      .map((i: any) => ({
         id: createProfileEntryId(),
         degree: i.text,
         school: '',
@@ -60,7 +58,7 @@ export default function ReviewImportScreen() {
       }));
     const updatedEducation = [...profile.education, ...newEducationEntries];
     updateProfile({ ...profile, personal, education: updatedEducation });
-    saveDefaults({ phone: personal.phone, location: personal.location, role: personal.role, link: defaults.link || personal.link });
+    saveProfileDefaults({ phone: personal.phone, location: personal.location, role: personal.role, link: personal.link });
     const vaultItemsAdded = vault.filter((i) => map[i.id]).length;
     vault.forEach((i) => { if (map[i.id]) addFact({ label: i.label, category: 'Imported from CV' }); });
     setCv(null);

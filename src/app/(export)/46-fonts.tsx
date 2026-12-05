@@ -5,6 +5,7 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Chip, OnboardingScreen, ScreenHeader } from '@/components';
 import { getCvExportSettings, useCvBuilderStore, type CvStyle } from '@/store/cv-builder';
+import { useCv } from '@/data/hooks';
 import { Colors, Fonts, Spacing, fontLibrary, useLoadedFont } from '@/theme';
 
 type FontFilter = 'All' | 'ATS-safe' | 'Serif' | 'Sans';
@@ -12,10 +13,9 @@ type FontFilter = 'All' | 'ATS-safe' | 'Serif' | 'Sans';
 export default function FontsScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
-  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const { cv, updateCv } = useCv(cvId);
   const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
-  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
 
   const [filter, setFilter] = useState<FontFilter>('All');
   const [selectedFontId, setSelectedFontId] = useState(settings.fontId || 'inter');
@@ -30,7 +30,7 @@ export default function FontsScreen() {
   const saveFont = () => {
     const style: Partial<CvStyle> = { fontId: selectedFontId };
     if (cv) {
-      updateCvStyle(cv.id, style);
+      updateCv(cv.id, { style });
     } else {
       updateExportSettings(style);
     }

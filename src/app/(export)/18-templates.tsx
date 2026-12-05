@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
-import { getCvExportSettings, type ExportSettings } from '@/store/cv-builder';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { getCvExportSettings, type ExportSettings, useCvBuilderStore } from '@/store/cv-builder';
+import { useCv, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const templates: ExportSettings['template'][] = ['Classic', 'Modern', 'Compact', 'Academic'];
@@ -12,14 +12,13 @@ const templates: ExportSettings['template'][] = ['Classic', 'Modern', 'Compact',
 export default function TemplatesScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
-  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const { cv, updateCv } = useCv(cvId);
   const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
-  const profile = useCvBuilderStore((state) => state.profile);
+  const { profile } = useProfile();
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
-  const updateCvTemplate = useCvBuilderStore((state) => state.updateCvTemplate);
   const setTemplate = (template: ExportSettings['template']) => {
     if (cv) {
-      updateCvTemplate(cv.id, template);
+      updateCv(cv.id, { templateId: template });
       return;
     }
     updateExportSettings({ template });

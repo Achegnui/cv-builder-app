@@ -13,8 +13,8 @@ import {
   ScreenHeader,
   useTranslate,
 } from '@/components';
-import { getCvExportSettings, type CvStyle, type ExportSettings } from '@/store/cv-builder';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { getCvExportSettings, type CvStyle, type ExportSettings, useCvBuilderStore } from '@/store/cv-builder';
+import { useCv, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
 
 const accents: { key: ExportSettings['accentColor']; color: string; label: string }[] = [
@@ -27,15 +27,14 @@ const accents: { key: ExportSettings['accentColor']; color: string; label: strin
 export default function StyleScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
-  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const { cv, updateCv } = useCv(cvId);
   const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
-  const profile = useCvBuilderStore((state) => state.profile);
+  const { profile } = useProfile();
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
-  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
   const t = useTranslate();
   const updateSettings = (style: Partial<CvStyle>) => {
     if (cv) {
-      updateCvStyle(cv.id, style);
+      updateCv(cv.id, { style });
       return;
     }
     updateExportSettings(style);

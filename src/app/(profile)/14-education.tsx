@@ -4,12 +4,11 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button, Card, EmptyState, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
 import type { EducationEntry } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function EducationListScreen() {
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, removeItem, reorderItems } = useProfile();
   const t = useTranslate();
 
   const openEducation = (educationId?: string) => {
@@ -24,7 +23,7 @@ export default function EducationListScreen() {
     if (targetIndex < 0 || targetIndex >= profile.education.length) return;
     const items = [...profile.education];
     [items[index], items[targetIndex]] = [items[targetIndex], items[index]];
-    updateProfile({ ...profile, education: items });
+    reorderItems('education', items.map((item) => item.id));
   };
 
   const removeEducation = (educationId: string) => {
@@ -37,10 +36,7 @@ export default function EducationListScreen() {
           text: t('Delete'),
           style: 'destructive',
           onPress: () => {
-            updateProfile({
-              ...profile,
-              education: profile.education.filter((item) => item.id !== educationId),
-            });
+            removeItem('education', educationId);
           },
         },
       ],

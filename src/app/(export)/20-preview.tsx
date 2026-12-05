@@ -3,8 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, Chip, ExportPreview, OnboardingScreen, ScreenHeader } from '@/components';
-import { getCvExportSettings, type ExportSettings } from '@/store/cv-builder';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { getCvExportSettings, type ExportSettings, useCvBuilderStore } from '@/store/cv-builder';
+import { useCv, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const countries: ExportSettings['country'][] = ['US', 'UK', 'German'];
@@ -19,14 +19,13 @@ const countryNotes: Record<ExportSettings['country'], string> = {
 export default function PreviewScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
-  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
+  const { cv, updateCv } = useCv(cvId);
   const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
-  const profile = useCvBuilderStore((state) => state.profile);
+  const { profile } = useProfile();
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
-  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
   const updateCountry = (country: ExportSettings['country']) => {
     if (cv) {
-      updateCvStyle(cv.id, { country });
+      updateCv(cv.id, { style: { country } });
       return;
     }
     updateExportSettings({ country });

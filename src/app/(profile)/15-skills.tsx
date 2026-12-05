@@ -8,12 +8,11 @@ import { AppText } from '@/components/app-text';
 import { Button, Chip, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { skillSchema, type SkillForm } from '@/features/profile/schemas';
 import { skillGroups, type SkillGroup } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SkillsScreen() {
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, addItem, removeItem } = useProfile();
   const [selectedGroup, setSelectedGroup] = useState<SkillGroup>('frontend');
   const { control, handleSubmit, reset, resetField } = useForm<SkillForm>({
     defaultValues: { skill: '' },
@@ -27,25 +26,13 @@ export default function SkillsScreen() {
       group.some((item) => item.toLocaleLowerCase() === skill.toLocaleLowerCase()),
     );
     if (!isDuplicate) {
-      updateProfile({
-        ...profile,
-        skills: {
-          ...profile.skills,
-          [selectedGroup]: [...profile.skills[selectedGroup], skill],
-        },
-      });
+      addItem(selectedGroup, skill);
     }
     resetField('skill');
   });
 
   const removeSkill = (group: SkillGroup, skill: string) => {
-    updateProfile({
-      ...profile,
-      skills: {
-        ...profile.skills,
-        [group]: profile.skills[group].filter((item) => item !== skill),
-      },
-    });
+    removeItem(group, skill);
   };
 
   const save = () => {

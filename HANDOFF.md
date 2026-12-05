@@ -41,3 +41,4 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Prompt 11e / CV Import Entry Points: added entry points to CV import (screens 44 and 45) from Vault (screen 25), Profile hub (screen 09), and Profile setup (screen 43) with `from` route params and return navigation, including Vault confirmation banner for added unverified facts.
 - Prompt: Education updated to support multiple entries (list view with add, edit, reorder, delete with confirmation; version migration; CV Doctor rules; job fit matching; PDF/preview export; import review save). Projects, Certifications, Awards, Languages, and Publications already supported multiple items.
+- Added repository layer (`src/data/repositories/profileRepo.ts`, `src/data/repositories/cvRepo.ts`) and hooks (`src/data/hooks/index.ts`) with user scoping, and converted profile, CV, export, and dashboard screens to use the hooks without visual or behavior changes.

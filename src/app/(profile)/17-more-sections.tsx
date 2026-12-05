@@ -10,7 +10,7 @@ import {
   moreSectionsSchema,
   type MoreSectionsForm,
 } from '@/features/profile/schemas';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const sectionFields: { key: keyof MoreSectionsForm; label: string; placeholder: string }[] = [
@@ -22,9 +22,8 @@ const sectionFields: { key: keyof MoreSectionsForm; label: string; placeholder: 
 ];
 
 export default function MoreSectionsScreen() {
-  const more = useCvBuilderStore((state) => state.profile.more);
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, updateProfile } = useProfile();
+  const more = profile.more;
   const { control, handleSubmit, reset } = useForm<MoreSectionsForm>({
     defaultValues: {
       certifications: more.certifications.join('\n'),

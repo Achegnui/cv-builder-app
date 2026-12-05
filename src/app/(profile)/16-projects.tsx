@@ -18,7 +18,7 @@ import {
 } from '@/components';
 import { projectSchema, type ProjectForm } from '@/features/profile/schemas';
 import { createProfileEntryId, type Project } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const emptyProject: ProjectForm = {
@@ -29,8 +29,7 @@ const emptyProject: ProjectForm = {
 };
 
 export default function ProjectsScreen() {
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, addItem, updateItem, removeItem } = useProfile();
   const t = useTranslate();
   const [showForm, setShowForm] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
@@ -53,28 +52,16 @@ export default function ProjectsScreen() {
   };
 
   const saveProject = handleSubmit((values) => {
-    const now = new Date().toISOString();
-    const updatedProject: Project = {
-      ...values,
-      id: editingProjectId ?? createProfileEntryId(),
-      createdAt: editingProject?.createdAt ?? now,
-      updatedAt: now,
-    };
-    const projects = editingProjectId
-      ? profile.projects.map((project) =>
-          project.id === editingProjectId ? updatedProject : project,
-        )
-      : [...profile.projects, updatedProject];
-
-    updateProfile({ ...profile, projects });
+    if (editingProjectId) {
+      updateItem('projects', editingProjectId, values);
+    } else {
+      addItem('projects', values);
+    }
     router.replace('/(profile)/09-hub');
   });
 
   const removeProject = (projectId: string) => {
-    updateProfile({
-      ...profile,
-      projects: profile.projects.filter((project) => project.id !== projectId),
-    });
+    removeItem('projects', projectId);
   };
 
   return (
