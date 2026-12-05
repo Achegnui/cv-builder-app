@@ -7,29 +7,39 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, Icon, OnboardingScreen } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
 
+import { PASS_PRICE_XAF } from '@/config/pricing';
+import { useEntitlement } from '@/data/hooks';
+
 export default function ReceiptScreen() {
-  const [downloadMessage, setDownloadMessage] = useState('');
+  const { entitlement } = useEntitlement();
+  const formattedPrice = `${PASS_PRICE_XAF.toLocaleString()} XAF`;
+  const expiresAt = entitlement?.expiresAt ? new Date(entitlement.expiresAt) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  const dateString = expiresAt.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  const reference = entitlement?.reference ?? 'MOMO-XXXXXX';
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <View style={styles.checkCircle}>
         <Icon color={Colors.darkTealText} icon={Check} size={Spacing.large} />
       </View>
-      <AppText style={styles.title}>Payment confirmed</AppText>
-      <AppText style={styles.message}>Your export is unlocked. A receipt was sent to your email.</AppText>
+      <AppText style={styles.title}>Your pass is active</AppText>
+      <AppText style={styles.message}>
+        {`Valid until ${dateString}. It ends on its own.`}
+      </AppText>
       <Card>
         <View style={styles.receiptRow}>
-          <AppText style={styles.receiptTitle}>One-time pass</AppText>
-          <AppText style={styles.receiptTitle}>[YOUR PRICE]</AppText>
+          <AppText style={styles.receiptTitle}>30-day pass</AppText>
+          <AppText style={styles.receiptTitle} translate={false}>{formattedPrice}</AppText>
         </View>
-        <AppText style={styles.description}>No auto-renewal. Paid with mobile money.</AppText>
+        <AppText style={styles.description} translate={false}>
+          {`Paid with mobile money. Reference [${reference}].`}
+        </AppText>
       </Card>
       <View style={styles.actions}>
         <Button
           label="Download CV"
-          onPress={() => setDownloadMessage('CV downloads are coming soon.')}
+          onPress={() => router.replace('/(export)/21-export')}
         />
-        {downloadMessage ? <AppText style={styles.message}>{downloadMessage}</AppText> : null}
         <Button label="Back to home" onPress={() => router.replace('/(tabs)/home')} variant="ghost" />
       </View>
     </OnboardingScreen>

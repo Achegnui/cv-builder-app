@@ -8,6 +8,7 @@ import { localJobRepo } from '../repositories/jobRepo';
 import { localAuthRepo } from '../repositories/authRepo';
 import { localSettingsRepo } from '../repositories/settingsRepo';
 import { localImportRepo } from '../repositories/importRepo';
+import { localEntitlementRepo } from '../repositories/entitlementRepo';
 
 export function useSession() {
   const user = useAuthStore((state) => state.user);
@@ -51,6 +52,25 @@ export function useAuthActions() {
     },
   };
 }
+export function useEntitlement() {
+  const entitlement = useCvBuilderStore((state) => state.entitlement);
+  const now = Date.now();
+  const expiresAt = entitlement?.expiresAt ?? null;
+  const isActive = Boolean(expiresAt && Date.parse(expiresAt) > now);
+  const daysLeft = expiresAt && Number.isFinite(Date.parse(expiresAt))
+    ? Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / (1000 * 60 * 60 * 24)))
+    : 0;
+  return {
+    isActive,
+    expiresAt,
+    daysLeft,
+    entitlement,
+    getEntitlement: localEntitlementRepo.getEntitlement,
+    grantPass: localEntitlementRepo.grantPass,
+    clearEntitlement: localEntitlementRepo.clearEntitlement,
+  };
+}
+
 
 export function useLanguage() {
   const language = useLanguageStore((state) => state.language);

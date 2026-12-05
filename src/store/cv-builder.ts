@@ -7,6 +7,13 @@ import { useAuthStore } from './auth';
 
 import type { ExtractedCv } from '../features/import/types';
 
+export type Entitlement = {
+  startsAt: string | null;
+  expiresAt: string | null;
+  source: string | null;
+  reference: string | null;
+};
+
 export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Technical';
 
 export type CvStyle = Omit<ExportSettings, 'template' | 'exportsUnlocked'>;
@@ -75,6 +82,7 @@ type CvBuilderState = {
   profile: CvProfile;
   profileDefaults: ProfileDefaults;
   exportSettings: ExportSettings;
+  entitlement: Entitlement | null;
   jobFitPosting: string;
   jobFitCvText: string;
   jobFitDecision: JobFitDecision | null;
@@ -146,6 +154,7 @@ const initialState = {
   cvHealthIssues: [],
   profile: emptyProfile,
   exportSettings: initialExportSettings,
+  entitlement: null,
   jobFitPosting: '',
   jobFitCvText: '',
   jobFitDecision: null,
@@ -540,12 +549,20 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 5,
+      version: 6,
       migrate: (persistedState: any, version: number) => {
         const now = new Date().toISOString();
         const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
 
         if (persistedState) {
+          if (!persistedState.entitlement) {
+            persistedState.entitlement = null;
+          }
+          if (persistedState.entitlement?.expiresAt && Date.parse(persistedState.entitlement.expiresAt) > Date.now()) {
+            if (persistedState.exportSettings) {
+              persistedState.exportSettings.exportsUnlocked = true;
+            }
+          }
           if (version < 4) {
             if (!Array.isArray(persistedState.cvs)) {
               persistedState.cvs = [];
