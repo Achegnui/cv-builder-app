@@ -3,7 +3,7 @@
 Update this file at the end of every task. Mark screens done and note decisions.
 
 ## Screens (design numbers 01 to 37)
-- [x] Welcome and auth: 01 Splash, 02 Welcome, 03 Language, 04 Sign up, 05 Reset, 36 Log in, 37 Check email
+- [x] Welcome and auth: 01 Splash, 02 Welcome, 03 Language, 04 Sign up, 05 Reset, 36 Log in, 37 Check email, 48 Confirm email, 49 Email confirmed, 50 Set new password, 51 Link expired
 - [x] Home: 06 Dashboard, 07 My CVs, 08 New CV, 38 CV detail
 - [x] Profile: 09 Hub, 10 Personal, 11 Summary, 12 Experience, 13 Edit role,
       14 Education, 15 Skills, 16 Projects, 17 More sections

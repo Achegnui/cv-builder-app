@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
@@ -8,10 +9,14 @@ import { AuthLink, AuthTextField, Button, OnboardingScreen } from '@/components'
 import { logInSchema, type LogInForm } from '@/features/auth/schemas';
 import { useAuthActions, useSession } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
+import { useAuthStore } from '@/store/auth';
 
 export default function LogInScreen() {
   const { logIn } = useAuthActions();
-  const { hasCompletedProfileSetup } = useSession();
+  const { hasCompletedProfileSetup, user } = useSession();
+  const { message: routeMessage } = useLocalSearchParams<{ message?: string }>();
+  const [successMessage, setSuccessMessage] = useState(typeof routeMessage === 'string' ? routeMessage : '');
+
   const {
     control,
     handleSubmit,
@@ -26,6 +31,11 @@ export default function LogInScreen() {
     try {
       const success = await logIn({ email, password });
       if (success) {
+        const currentUser = useAuthStore.getState().user;
+        if (currentUser && currentUser.emailConfirmed === false) {
+          router.replace('/(welcome)/48-confirm-email' as any);
+          return;
+        }
         router.replace(hasCompletedProfileSetup ? '/(tabs)/home' : ('/(welcome)/43-profile-setup' as any));
         return;
       }
@@ -91,6 +101,11 @@ export default function LogInScreen() {
         label="Forgot password?"
         style={styles.forgotLink}
       />
+      {successMessage ? (
+        <AppText style={styles.successMessage}>
+          {successMessage}
+        </AppText>
+      ) : null}
       {errors.root?.message ? (
         <AppText accessibilityRole="alert" style={styles.error}>
           {errors.root.message}
@@ -150,6 +165,12 @@ const styles = StyleSheet.create({
     color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
+  },
+  successMessage: {
+    color: Colors.primary,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+    marginBottom: Spacing.small,
   },
 });
 

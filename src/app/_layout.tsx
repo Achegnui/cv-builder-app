@@ -1,10 +1,10 @@
 import * as Font from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, type ErrorBoundaryProps, usePathname, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { ErrorState, LoadingState } from '@/components';
-import { useLanguage } from '@/data/hooks';
+import { useLanguage, useSession } from '@/data/hooks';
 import { fontAssets } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -15,6 +15,31 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, [error]);
 
   return <ErrorState onRetry={retry} />;
+}
+
+function RouteGuard() {
+  const { isLoggedIn, user } = useSession();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (isLoggedIn && user && user.emailConfirmed === false) {
+      const allowed =
+        pathname.includes('48-confirm-email') ||
+        pathname.includes('49-email-confirmed') ||
+        pathname.includes('50-set-new-password') ||
+        pathname.includes('51-link-expired') ||
+        pathname.includes('auth/confirm') ||
+        pathname.includes('auth/reset') ||
+        pathname.includes('01-splash') ||
+        pathname === '/' ||
+        pathname === '';
+      if (!allowed) {
+        router.replace('/(welcome)/48-confirm-email' as any);
+      }
+    }
+  }, [isLoggedIn, user, pathname]);
+
+  return null;
 }
 
 export default function RootLayout() {
@@ -96,7 +121,13 @@ export default function RootLayout() {
     return <LoadingState label="Loading your CV Builder…" />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <>
+      <RouteGuard />
+      <Stack screenOptions={{ headerShown: false }} />
+    </>
+  );
 }
+
 
 

@@ -14,6 +14,10 @@ export interface AuthRepo {
   requestPasswordReset(email: string): Promise<void>;
   markTourSeen(): Promise<void>;
   deleteAllUserData(): Promise<void>;
+  confirmEmail(): Promise<void>;
+  verifyToken(token: string): Promise<boolean>;
+  resendConfirmation(): Promise<void>;
+  resetPassword(password: string): Promise<void>;
 }
 
 export const localAuthRepo: AuthRepo = {
@@ -47,6 +51,18 @@ export const localAuthRepo: AuthRepo = {
   },
   async markTourSeen() {
     useAuthStore.getState().setHasSeenTour(true);
+  },
+  async confirmEmail() {
+    useAuthStore.getState().confirmEmail();
+  },
+  async verifyToken(token) {
+    return useAuthStore.getState().verifyToken(token);
+  },
+  async resendConfirmation() {
+    useAuthStore.getState().resendConfirmation();
+  },
+  async resetPassword(password) {
+    useAuthStore.getState().resetPassword(password);
   },
   async deleteAllUserData() {
     const photoUri = useAuthStore.getState().user?.photoUri;
