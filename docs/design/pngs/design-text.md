@@ -1,4 +1,4 @@
-# Design text for all 47 screens (390 x 844)
+# Design text for all 53 screens (390 x 844)
 Colors: teal #0E6B5C, mint #E8F1EE, amber #F7C873, ink #12201D, alert #C2410C. Fonts: Space Grotesk (headings), Inter (body).
 
 ## s01-splash
@@ -231,15 +231,15 @@ Add your phone number in Personal info before exporting.
 Remote junior dev
 US format, Classic, Letter
 Download PDF
-Download Word
+Word (coming soon)
 Free exports carry a watermark.
 
 ## s22-receipt
-Payment confirmed
-Your export is unlocked. A receipt was sent to your email.
-One-time pass
+Your pass is active
+Valid until 4 January. It ends on its own.
+30-day pass
 [YOUR PRICE]
-No auto-renewal. Paid with mobile money.
+Paid with mobile money. Reference [REFERENCE].
 Download CV
 Back to home
 
@@ -348,25 +348,25 @@ Say what changed because of your work.
 Try again
 
 ## s33-pricing
-Fair pricing
-Pay once. No trial that renews on its own.
-One-time pass
+30-day pass
+Pay once for 30 days. It ends on its own. No automatic renewal.
+30-day pass
 [YOUR PRICE]
-Unlimited exports for 30 days
-No watermark, PDF and Word
+PDF exports with no watermark
+We remind you 3 days before it ends
 Free
 Build and preview. Exports have a watermark.
-Unlock exports
+Get a 30-day pass
 
 ## s34-checkout
 Pay
-One-time pass: [YOUR PRICE]
+30-day pass: [YOUR PRICE]
 Mobile money
-Approve on your phone
+MTN MoMo or Orange Money
 Card
-Visa or Mastercard
+Coming soon
 Mobile money number
-Full price shown before you pay. No hidden fees.
+You approve the payment on your phone. We never charge you again unless you buy another pass.
 Pay now
 
 ## s35-settings
@@ -564,3 +564,52 @@ Nothing found
 1 year 8 months
 Tailor my CV
 Change job
+
+## s48-confirm-email
+Confirm your email
+We sent a link to alex@example.com. Open it on this phone to finish creating your account.
+Check your spam folder if you do not see it.
+Open email app
+Resend email
+You can resend in 30 seconds
+Use a different email
+
+## s49-email-confirmed
+Email confirmed
+Your account is ready. Next, tell us a little about you so every CV starts filled in.
+Continue
+
+## s50-new-password
+Set a new password
+Choose a password you have not used here before.
+New password
+Confirm new password
+Use at least 8 characters, with letters and numbers.
+Save new password
+
+## s51-link-expired
+This link has expired
+Links work once and only for a short time. Ask for a new one.
+Send a new link
+Back to log in
+
+## s52-waiting-payment
+Approve on your phone
+We sent a payment request to your MTN MoMo number ending in 4567.
+1
+Look for the prompt on your phone.
+2
+Enter your mobile money PIN to approve.
+3
+Come back here. This screen updates by itself.
+30-day pass
+[YOUR PRICE]
+Waiting for approval. Please do not close the app.
+Cancel
+
+## s53-payment-failed
+Payment not completed
+The request expired or was declined. If money left your account, contact support with the reference below.
+Reference: [REFERENCE]
+Try again
+Change number
