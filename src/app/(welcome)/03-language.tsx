@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, LoadingState, OnboardingScreen, useTranslate } from '@/components';
-import { loadLanguage, saveLanguage, type Language } from '@/store/language';
+import { useLanguage } from '@/data/hooks';
+import type { Language } from '@/localization/messages';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function LanguageScreen() {
-  const [language, setLanguage] = useState<Language>('English');
+  const { language: savedLanguage, getLanguage, setLanguage: saveLanguage } = useLanguage();
+  const [language, setLanguage] = useState<Language>(savedLanguage);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -17,10 +19,10 @@ export default function LanguageScreen() {
   useEffect(() => {
     let isMounted = true;
 
-    loadLanguage()
-      .then((savedLanguage) => {
+    getLanguage()
+      .then((loadedLanguage) => {
         if (isMounted) {
-          setLanguage(savedLanguage);
+          setLanguage(loadedLanguage);
         }
       })
       .catch(() => {
@@ -37,7 +39,7 @@ export default function LanguageScreen() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [getLanguage]);
 
   const continueWithLanguage = async () => {
     setIsSaving(true);
@@ -159,3 +161,4 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.large,
   },
 });
+

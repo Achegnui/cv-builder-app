@@ -4,7 +4,7 @@ import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { ErrorState, LoadingState } from '@/components';
-import { loadLanguage } from '@/store/language';
+import { useLanguage } from '@/data/hooks';
 import { fontAssets } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -18,6 +18,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
+  const { getLanguage } = useLanguage();
   const [fontsLoaded, setFontsLoaded] = useState(() => {
     try {
       return Object.keys(fontAssets).every((fontName) => Font.isLoaded(fontName));
@@ -56,7 +57,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     let active = true;
-    loadLanguage()
+    getLanguage()
       .catch((error: unknown) => {
         console.error('Could not load the saved language:', error);
         if (active) {
@@ -72,7 +73,7 @@ export default function RootLayout() {
     return () => {
       active = false;
     };
-  }, [languageAttempt]);
+  }, [getLanguage, languageAttempt]);
 
   if (fontError) {
     throw fontError;
@@ -97,4 +98,5 @@ export default function RootLayout() {
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }
+
 

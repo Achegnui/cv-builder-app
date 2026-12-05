@@ -6,10 +6,12 @@ import { AppText } from '@/components/app-text';
 
 import { AuthLink, AuthTextField, Button, OnboardingScreen } from '@/components';
 import { logInSchema, type LogInForm } from '@/features/auth/schemas';
-import { useAuthStore } from '@/store/auth';
+import { useAuthActions, useSession } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function LogInScreen() {
+  const { logIn } = useAuthActions();
+  const { hasCompletedProfileSetup } = useSession();
   const {
     control,
     handleSubmit,
@@ -22,9 +24,9 @@ export default function LogInScreen() {
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     try {
-      if (useAuthStore.getState().logIn(email, password)) {
-        const hasCompletedSetup = useAuthStore.getState().hasCompletedProfileSetup;
-        router.replace(hasCompletedSetup ? '/(tabs)/home' : ('/(welcome)/43-profile-setup' as any));
+      const success = await logIn({ email, password });
+      if (success) {
+        router.replace(hasCompletedProfileSetup ? '/(tabs)/home' : ('/(welcome)/43-profile-setup' as any));
         return;
       }
 
@@ -150,3 +152,4 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.bodySmall,
   },
 });
+

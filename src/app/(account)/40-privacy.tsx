@@ -5,14 +5,13 @@ import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
-import { clearAccountData } from '@/features/account/data';
 import { privacySections } from '@/content/privacy';
-import { useAuthStore } from '@/store/auth';
-import { useCvs, useProfile } from '@/data/hooks';
+import { useSession, useAuthActions, useCvs, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PrivacyScreen() {
-  const user = useAuthStore((state) => state.user);
+  const { user } = useSession();
+  const { deleteAccount: clearAccountData } = useAuthActions();
   const { profile } = useProfile();
   const { cvs } = useCvs();
   const [exportError, setExportError] = useState('');

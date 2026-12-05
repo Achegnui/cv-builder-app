@@ -6,11 +6,12 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 
 import { Button, Icon, OnboardingScreen } from '@/components';
-import { useAuthStore } from '@/store/auth';
+import { useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function CheckEmailScreen() {
   const t = useTranslate();
+  const { requestPasswordReset } = useAuthActions();
   const { email: routeEmail } = useLocalSearchParams<{ email?: string }>();
   const email = typeof routeEmail === 'string' ? routeEmail : '';
   const [message, setMessage] = useState('');
@@ -30,7 +31,7 @@ export default function CheckEmailScreen() {
   };
 
   const resendResetLink = () => {
-    useAuthStore.getState().requestReset(email);
+    void requestPasswordReset(email);
     setMessage('This is a local demo. No reset email has been sent.');
   };
 
@@ -116,3 +117,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

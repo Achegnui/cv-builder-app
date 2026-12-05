@@ -13,19 +13,15 @@ import {
 } from '@/features/import/helpers';
 import { ImportCheckRow } from '@/features/import/import-check-row';
 import { ImportConflictCard } from '@/features/import/import-conflict-card';
-import { useAuthStore } from '@/store/auth';
-import { createProfileEntryId } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
-import { useProfile, useVault } from '@/data/hooks';
+import { useAuthActions, useImport, useProfile } from '@/data/hooks';
+import { localImportRepo } from '@/data/repositories/importRepo';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ReviewImportScreen() {
   const t = useTranslate();
-  const cv = useCvBuilderStore((s) => s.extractedCv);
-  const setCv = useCvBuilderStore((s) => s.setExtractedCv);
-  const { profile, updateProfile, saveProfileDefaults } = useProfile();
-  const { addImportedFacts } = useVault();
-  const setHasSetup = useAuthStore((s) => s.setHasCompletedProfileSetup);
+  const { extractedCv: cv, setExtractedCv: setCv } = useImport();
+  const { profile } = useProfile();
+  const { setHasCompletedProfileSetup: setHasSetup } = useAuthActions();
   const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
 
   const basic = getBasicReviewItems(cv);
@@ -43,27 +39,8 @@ export default function ReviewImportScreen() {
 
   const commit = async (res: Record<string, 'keep' | 'replace'>) => {
     if (!cv) return;
-    const personal = buildUpdatedPersonal(cv, profile.personal, map, res);
-    const newEducationEntries = cv.education
-      .map((item: any, i: number) => ({ id: `edu-${i}`, text: item.text }))
-      .filter((i: any) => map[i.id])
-      .map((i: any) => ({
-        id: createProfileEntryId(),
-        degree: i.text,
-        school: '',
-        classification: '',
-        gpa: '',
-        startYear: '',
-        endYear: '',
-      }));
-    const updatedEducation = [...profile.education, ...newEducationEntries];
-    updateProfile({ ...profile, personal, education: updatedEducation });
-    saveProfileDefaults({ phone: personal.phone, location: personal.location, role: personal.role, link: personal.link });
+    await localImportRepo.applyImport(cv, map, res);
     const vaultItemsAdded = vault.filter((i) => map[i.id]).length;
-    const itemsToAdd = vault.filter((i) => map[i.id]).map((i) => ({ label: i.label, category: 'Imported from CV' }));
-    if (itemsToAdd.length > 0) {
-      await addImportedFacts(itemsToAdd);
-    }
     setCv(null);
     setHasSetup(true);
     if (from === 'vault') {

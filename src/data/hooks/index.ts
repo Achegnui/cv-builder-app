@@ -1,8 +1,72 @@
 import { useCvBuilderStore } from '@/store/cv-builder';
+import { useAuthStore } from '@/store/auth';
+import { useLanguageStore } from '@/store/language';
 import { localProfileRepo } from '../repositories/profileRepo';
 import { localCvRepo } from '../repositories/cvRepo';
 import { localVaultRepo } from '../repositories/vaultRepo';
 import { localJobRepo } from '../repositories/jobRepo';
+import { localAuthRepo } from '../repositories/authRepo';
+import { localSettingsRepo } from '../repositories/settingsRepo';
+import { localImportRepo } from '../repositories/importRepo';
+
+export function useSession() {
+  const user = useAuthStore((state) => state.user);
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const hasSeenTour = useAuthStore((state) => state.hasSeenTour);
+  const hasCompletedProfileSetup = useAuthStore((state) => state.hasCompletedProfileSetup);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+  const hydrationError = useAuthStore((state) => state.hydrationError);
+  return {
+    user,
+    isLoggedIn,
+    hasSeenTour,
+    hasCompletedProfileSetup,
+    hasHydrated,
+    hydrationError,
+    getSession: localAuthRepo.getSession,
+  };
+}
+
+export function useAuthActions() {
+  return {
+    signUp: localAuthRepo.signUp,
+    logIn: localAuthRepo.logIn,
+    logOut: localAuthRepo.logOut,
+    updateUser: localAuthRepo.updateUser,
+    updateProfile: localAuthRepo.updateUser,
+    requestPasswordReset: localAuthRepo.requestPasswordReset,
+    requestReset: localAuthRepo.requestPasswordReset,
+    markTourSeen: localAuthRepo.markTourSeen,
+    setHasSeenTour: (hasSeenTour: boolean) => useAuthStore.getState().setHasSeenTour(hasSeenTour),
+    setHasCompletedProfileSetup: (hasCompletedProfileSetup: boolean) => useAuthStore.getState().setHasCompletedProfileSetup(hasCompletedProfileSetup),
+    deleteAccount: localAuthRepo.deleteAllUserData,
+    deleteAllUserData: localAuthRepo.deleteAllUserData,
+    rehydrate: () => {
+      useAuthStore.setState({ hasHydrated: false, hydrationError: false });
+      void useAuthStore.persist.rehydrate();
+    },
+  };
+}
+
+export function useLanguage() {
+  const language = useLanguageStore((state) => state.language);
+  return {
+    language,
+    getLanguage: localSettingsRepo.getLanguage,
+    setLanguage: localSettingsRepo.setLanguage,
+  };
+}
+
+export function useImport() {
+  const extractedCv = useCvBuilderStore((state) => state.extractedCv);
+  const setExtractedCv = useCvBuilderStore((state) => state.setExtractedCv);
+  return {
+    extractedCv,
+    setExtractedCv,
+    extractCv: localImportRepo.extractCv,
+    applyImport: localImportRepo.applyImport,
+  };
+}
 
 export function useProfile() {
   const profile = useCvBuilderStore((state) => state.profile);
