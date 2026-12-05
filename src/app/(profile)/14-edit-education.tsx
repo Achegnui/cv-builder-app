@@ -47,9 +47,12 @@ export default function EditEducationScreen() {
   }
 
   const save = handleSubmit((values) => {
+    const now = new Date().toISOString();
     const updatedEntry: EducationEntry = {
       ...values,
       id: educationId ?? createProfileEntryId(),
+      createdAt: education?.createdAt ?? now,
+      updatedAt: now,
     };
     const educationList = educationId
       ? profile.education.map((item) => (item.id === educationId ? updatedEntry : item))

@@ -47,9 +47,12 @@ export default function EditRoleScreen() {
   }
 
   const save = handleSubmit((values) => {
+    const now = new Date().toISOString();
     const updatedRole = {
       ...values,
       id: roleId ?? createProfileEntryId(),
+      createdAt: role?.createdAt ?? now,
+      updatedAt: now,
     };
     const experience = roleId
       ? profile.experience.map((item) => (item.id === roleId ? updatedRole : item))

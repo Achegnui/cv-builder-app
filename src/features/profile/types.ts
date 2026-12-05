@@ -1,5 +1,7 @@
 export type ExperienceRole = {
   id: string;
+  createdAt?: string;
+  updatedAt?: string;
   title: string;
   company: string;
   start: string;
@@ -9,6 +11,8 @@ export type ExperienceRole = {
 
 export type EducationEntry = {
   id: string;
+  createdAt?: string;
+  updatedAt?: string;
   degree: string;
   school: string;
   field?: string;
@@ -25,6 +29,8 @@ export type SkillGroups = Record<SkillGroup, string[]>;
 
 export type Project = {
   id: string;
+  createdAt?: string;
+  updatedAt?: string;
   title: string;
   stack: string;
   link: string;
@@ -47,6 +53,10 @@ export type ProfileDefaults = {
 };
 
 export type CvProfile = {
+  id?: string;
+  ownerId?: string;
+  createdAt?: string;
+  updatedAt?: string;
   personal: {
     fullName: string;
     email: string;
@@ -63,7 +73,13 @@ export type CvProfile = {
   more: MoreSections;
 };
 
+const now = new Date().toISOString();
+
 export const emptyProfile: CvProfile = {
+  id: createProfileEntryId(),
+  ownerId: 'default-user',
+  createdAt: now,
+  updatedAt: now,
   personal: {
     fullName: '',
     email: '',
