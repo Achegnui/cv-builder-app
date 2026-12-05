@@ -6,10 +6,11 @@ import { AppText } from '@/components/app-text';
 
 import { AuthTextField, Button, OnboardingScreen } from '@/components';
 import { resetPasswordSchema, type ResetPasswordForm } from '@/features/auth/schemas';
-import { useAuthStore } from '@/store/auth';
+import { useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ResetScreen() {
+  const { requestPasswordReset } = useAuthActions();
   const {
     control,
     handleSubmit,
@@ -22,7 +23,7 @@ export default function ResetScreen() {
 
   const onSubmit = handleSubmit(async ({ email }) => {
     try {
-      useAuthStore.getState().requestReset(email);
+      await requestPasswordReset(email);
       router.push({
         pathname: '/(welcome)/37-check-email',
         params: { email: email.trim() },
@@ -116,3 +117,4 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.bodySmall,
   },
 });
+

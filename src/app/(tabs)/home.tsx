@@ -8,9 +8,8 @@ import { Button, Card, EmptyState, Icon, OnboardingScreen, useAppTourTarget, use
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
-import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { useCvs, useProfile, useVault, useJobs } from '@/data/hooks';
+import { useCvs, useProfile, useVault, useJobs, useSession } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
@@ -22,7 +21,8 @@ export default function DashboardScreen() {
   const { vaultFacts } = useVault();
   const { jobs, activeJobId, activeJob } = useJobs();
   const savedJob = activeJob;
-  const userName = useAuthStore((state) => state.user?.name);
+  const { user } = useSession();
+  const userName = user?.name;
   const findings = getDoctorFindings(profile);
   const t = useTranslate();
 

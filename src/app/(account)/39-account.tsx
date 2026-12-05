@@ -5,14 +5,13 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { sampleCvs, sampleHealthIssues, sampleVaultFacts } from '@/dev/sampleData';
-import { clearAccountData } from '@/features/account/data';
-import { useAuthStore } from '@/store/auth';
+import { useSession, useAuthActions } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function AccountScreen() {
-  const user = useAuthStore((state) => state.user);
-  const updateProfile = useAuthStore((state) => state.updateProfile);
+  const { user } = useSession();
+  const { updateUser: updateProfile, deleteAccount: clearAccountData } = useAuthActions();
   const [name, setName] = useState(user?.name ?? '');
   const [nameError, setNameError] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);

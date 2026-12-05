@@ -6,8 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { AppText, Button, Card, Icon, OnboardingScreen, ProfileFormField, useTranslate } from '@/components';
-import { useAuthStore } from '@/store/auth';
-import { useProfile } from '@/data/hooks';
+import { useSession, useAuthActions, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const profileSetupSchema = z.object({
@@ -21,8 +20,8 @@ type ProfileSetupForm = z.infer<typeof profileSetupSchema>;
 
 export default function ProfileSetupScreen() {
   const t = useTranslate();
-  const user = useAuthStore((state) => state.user);
-  const setHasCompletedProfileSetup = useAuthStore((state) => state.setHasCompletedProfileSetup);
+  const { user } = useSession();
+  const { setHasCompletedProfileSetup } = useAuthActions();
   const { profile, saveProfileDefaults } = useProfile();
   const profilePersonal = profile.personal;
 

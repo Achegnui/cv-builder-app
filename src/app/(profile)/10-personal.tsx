@@ -7,12 +7,11 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { personalSchema, type PersonalForm } from '@/features/profile/schemas';
-import { useAuthStore } from '@/store/auth';
-import { useProfile } from '@/data/hooks';
+import { useSession, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PersonalScreen() {
-  const authUser = useAuthStore((state) => state.user);
+  const { user: authUser } = useSession();
   const { profile, updateProfile, saveProfileDefaults } = useProfile();
   const personal = profile.personal;
   const initialValues: PersonalForm = {

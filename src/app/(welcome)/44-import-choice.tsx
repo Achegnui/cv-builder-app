@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Icon, LoadingState, OnboardingScreen, useTranslate } from '@/components';
-import { extractCv, MAX_FILE_SIZE } from '@/features/import/extract';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { MAX_FILE_SIZE } from '@/features/import/extract';
+import { localImportRepo } from '@/data/repositories/importRepo';
+import { useImport } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx'];
@@ -28,7 +29,7 @@ function isAllowedDocument(name?: string, mimeType?: string): boolean {
 
 export default function ImportChoiceScreen() {
   const t = useTranslate();
-  const setExtractedCv = useCvBuilderStore((s) => s.setExtractedCv);
+  const { setExtractedCv } = useImport();
   const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export default function ImportChoiceScreen() {
     setLoading(true);
     setLastFile(file);
     try {
-      const extracted = await extractCv(file);
+      const extracted = await localImportRepo.extractCv(file);
       setExtractedCv(extracted);
       setLastFile(null);
       router.push({ pathname: '/(welcome)/45-review-import', params: from ? { from } : {} } as any);

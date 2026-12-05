@@ -7,8 +7,8 @@ import { Modal, Pressable, StyleSheet, View, Platform } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen, useTranslate } from '@/components';
-import { useAuthStore } from '@/store/auth';
-import { loadLanguage, saveLanguage, type Language } from '@/store/language';
+import { useSession, useAuthActions, useLanguage } from '@/data/hooks';
+import type { Language } from '@/localization/messages';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 function getInitials(name: string) {
@@ -22,12 +22,11 @@ function getInitials(name: string) {
 }
 
 export default function MeScreen() {
-  const user = useAuthStore((state) => state.user);
-  const updateProfile = useAuthStore((state) => state.updateProfile);
-  const setHasSeenTour = useAuthStore((state) => state.setHasSeenTour);
-  const logOut = useAuthStore((state) => state.logOut);
+  const { user } = useSession();
+  const { updateUser: updateProfile, setHasSeenTour, logOut } = useAuthActions();
+  const { language: savedLanguage, getLanguage, setLanguage: saveLanguage } = useLanguage();
   const t = useTranslate();
-  const [language, setLanguage] = useState<Language>('English');
+  const [language, setLanguage] = useState<Language>(savedLanguage);
   const [languageError, setLanguageError] = useState('');
   const [languageOpen, setLanguageOpen] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
@@ -36,7 +35,7 @@ export default function MeScreen() {
 
   useEffect(() => {
     let active = true;
-    loadLanguage()
+    getLanguage()
       .then((savedLanguage) => {
         if (active) {
           setLanguage(savedLanguage);

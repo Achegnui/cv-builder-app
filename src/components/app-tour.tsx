@@ -21,7 +21,7 @@ import Svg, { Path } from 'react-native-svg';
 import { AppText, useTranslate } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
-import { useAuthStore } from '@/store/auth';
+import { useSession, useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 type TargetRect = { x: number; y: number; width: number; height: number };
@@ -64,10 +64,8 @@ export function useAppTourTarget(step: number) {
 }
 
 export function AppTourProvider({ children }: { children: React.ReactNode }) {
-  const hasHydrated = useAuthStore((state) => state.hasHydrated);
-  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
-  const hasSeenTour = useAuthStore((state) => state.hasSeenTour);
-  const setHasSeenTour = useAuthStore((state) => state.setHasSeenTour);
+  const { hasHydrated, isLoggedIn, hasSeenTour } = useSession();
+  const { setHasSeenTour } = useAuthActions();
   const t = useTranslate();
 
   const [currentStep, setCurrentStep] = useState(0);

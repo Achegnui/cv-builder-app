@@ -5,15 +5,13 @@ import { router } from 'expo-router';
 import { FileText } from 'lucide-react-native';
 
 import { ErrorState, Icon, useTranslate } from '@/components';
-import { useAuthStore } from '@/store/auth';
+import { useSession, useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SplashScreen() {
   const t = useTranslate();
-  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
-  const hasCompletedProfileSetup = useAuthStore((state) => state.hasCompletedProfileSetup);
-  const hasHydrated = useAuthStore((state) => state.hasHydrated);
-  const hydrationError = useAuthStore((state) => state.hydrationError);
+  const { isLoggedIn, hasCompletedProfileSetup, hasHydrated, hydrationError } = useSession();
+  const { rehydrate } = useAuthActions();
   const [minimumDelayComplete, setMinimumDelayComplete] = useState(false);
   const didNavigate = useRef(false);
 
@@ -43,8 +41,7 @@ export default function SplashScreen() {
       <ErrorState
         description="Your saved account could not be loaded. Please try again."
         onRetry={() => {
-          useAuthStore.setState({ hasHydrated: false, hydrationError: false });
-          void useAuthStore.persist.rehydrate();
+          rehydrate();
         }}
       />
     );
@@ -92,3 +89,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

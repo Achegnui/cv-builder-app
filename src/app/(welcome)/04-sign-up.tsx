@@ -6,10 +6,11 @@ import { AppText } from '@/components/app-text';
 
 import { AuthLink, AuthTextField, Button, OnboardingScreen } from '@/components';
 import { signUpSchema, type SignUpForm } from '@/features/auth/schemas';
-import { useAuthStore } from '@/store/auth';
+import { useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SignUpScreen() {
+  const { signUp } = useAuthActions();
   const {
     control,
     handleSubmit,
@@ -22,7 +23,7 @@ export default function SignUpScreen() {
 
   const onSubmit = handleSubmit(async ({ name, email }) => {
     try {
-      useAuthStore.getState().signUp(name, email);
+      await signUp({ name, email });
       router.replace('/(welcome)/43-profile-setup' as any);
     } catch (error) {
       console.error('Could not create the local account:', error);
@@ -167,3 +168,4 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.bodySmall,
   },
 });
+
