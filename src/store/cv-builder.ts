@@ -43,8 +43,8 @@ export type JobFitDecision = {
   outcome: 'accepted' | 'rejected';
 };
 
-export type SavedJob = {
-  id?: string;
+export type Job = {
+  id: string;
   ownerId?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -52,6 +52,8 @@ export type SavedJob = {
   title: string;
   text: string;
 };
+
+export type SavedJob = Job;
 
 export type ExportSettings = {
   template: 'Classic' | 'Modern' | 'Compact' | 'Academic';
@@ -76,7 +78,8 @@ type CvBuilderState = {
   jobFitPosting: string;
   jobFitCvText: string;
   jobFitDecision: JobFitDecision | null;
-  savedJob: SavedJob | null;
+  jobs: Job[];
+  activeJobId: string | null;
   coachAnswers: string[];
   extractedCv: ExtractedCv | null;
   saveDataEnabled: boolean;
@@ -146,7 +149,8 @@ const initialState = {
   jobFitPosting: '',
   jobFitCvText: '',
   jobFitDecision: null,
-  savedJob: null,
+  jobs: [],
+  activeJobId: null,
   coachAnswers: [],
   extractedCv: null,
   saveDataEnabled: true,
@@ -158,7 +162,8 @@ const clearedState = {
   vaultFacts: [],
   cvHealthScore: 0,
   cvHealthIssues: [],
-  savedJob: null,
+  jobs: [],
+  activeJobId: null,
 };
 
 type PersistedCvBuilderData = Pick<
@@ -172,7 +177,8 @@ type PersistedCvBuilderData = Pick<
   | 'jobFitPosting'
   | 'jobFitCvText'
   | 'jobFitDecision'
-  | 'savedJob'
+  | 'jobs'
+  | 'activeJobId'
   | 'coachAnswers'
   | 'extractedCv'
   | 'saveDataEnabled'
@@ -257,11 +263,8 @@ function isPersistedData(value: unknown): value is PersistedCvBuilderData {
     typeof value.jobFitPosting === 'string' &&
     typeof value.jobFitCvText === 'string' &&
     (value.jobFitDecision === null || isRecord(value.jobFitDecision)) &&
-    (value.savedJob === null ||
-      (isRecord(value.savedJob) &&
-        typeof (value.savedJob as any).title === 'string' &&
-        typeof (value.savedJob as any).text === 'string' &&
-        typeof (value.savedJob as any).savedAt === 'string')) &&
+    Array.isArray(value.jobs) &&
+    (value.activeJobId === null || typeof value.activeJobId === 'string') &&
     Array.isArray(value.coachAnswers) &&
     value.coachAnswers.every((answer) => typeof answer === 'string') &&
     (value.extractedCv === null || isRecord(value.extractedCv)) &&
@@ -409,26 +412,44 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         const trimmed = posting.trim();
         const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
         const title = (lines[0] || 'Job posting').slice(0, 60);
-        set({
+        const now = new Date().toISOString();
+        const id = createProfileEntryId();
+        const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
+        const newJob: Job = {
+          id,
+          ownerId: currentUserId,
+          createdAt: now,
+          updatedAt: now,
+          savedAt: now,
+          title,
+          text: trimmed,
+        };
+        set((state) => ({
           jobFitPosting: trimmed,
-          savedJob: {
-            title,
-            text: trimmed,
-            savedAt: new Date().toISOString(),
-          },
-        });
+          jobs: [newJob, ...state.jobs],
+          activeJobId: id,
+        }));
       },
       startJobFit: (posting, initialCvText) => {
         const trimmed = posting.trim();
         const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
         const title = (lines[0] || 'Job posting').slice(0, 60);
+        const now = new Date().toISOString();
+        const id = createProfileEntryId();
+        const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
+        const newJob: Job = {
+          id,
+          ownerId: currentUserId,
+          createdAt: now,
+          updatedAt: now,
+          savedAt: now,
+          title,
+          text: trimmed,
+        };
         set((state) => ({
           jobFitPosting: trimmed,
-          savedJob: {
-            title,
-            text: trimmed,
-            savedAt: new Date().toISOString(),
-          },
+          jobs: [newJob, ...state.jobs],
+          activeJobId: id,
           jobFitCvText: state.jobFitCvText || initialCvText,
           jobFitDecision: null,
         }));
@@ -487,7 +508,7 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 4,
+      version: 5,
       migrate: (persistedState: any, version: number) => {
         const now = new Date().toISOString();
         const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
@@ -574,15 +595,46 @@ export const useCvBuilderStore = create<CvBuilderState>()(
             }));
           }
 
+          if (!Array.isArray(persistedState.jobs)) {
+            persistedState.jobs = [];
+          }
+          if (persistedState.activeJobId === undefined) {
+            persistedState.activeJobId = null;
+          }
+
           if (persistedState.savedJob && isRecord(persistedState.savedJob)) {
-            persistedState.savedJob = {
-              ...persistedState.savedJob,
+            const migratedJob = {
               id: persistedState.savedJob.id || createProfileEntryId(),
               ownerId: persistedState.savedJob.ownerId || currentUserId,
               createdAt: persistedState.savedJob.createdAt || persistedState.savedJob.savedAt || now,
               updatedAt: persistedState.savedJob.updatedAt || now,
               savedAt: persistedState.savedJob.savedAt || now,
+              title: persistedState.savedJob.title || 'Job posting',
+              text: persistedState.savedJob.text || '',
             };
+            if (persistedState.jobs.length === 0) {
+              persistedState.jobs = [migratedJob];
+            }
+            if (!persistedState.activeJobId) {
+              persistedState.activeJobId = migratedJob.id;
+            }
+            delete persistedState.savedJob;
+          }
+
+          if (Array.isArray(persistedState.jobs)) {
+            persistedState.jobs = persistedState.jobs.map((job: any) => ({
+              ...job,
+              id: job.id || createProfileEntryId(),
+              ownerId: job.ownerId || currentUserId,
+              createdAt: job.createdAt || job.savedAt || now,
+              updatedAt: job.updatedAt || now,
+              savedAt: job.savedAt || now,
+              title: job.title || 'Job posting',
+              text: job.text || '',
+            }));
+            if (!persistedState.activeJobId && persistedState.jobs.length > 0) {
+              persistedState.activeJobId = persistedState.jobs[0].id;
+            }
           }
         }
         return persistedState;

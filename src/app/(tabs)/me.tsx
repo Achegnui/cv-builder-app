@@ -78,12 +78,7 @@ export default function MeScreen() {
 
       const asset = result.assets[0];
       if (Platform.OS === 'web') {
-        if (!asset.base64) {
-          throw new Error('The selected photo could not be saved.');
-        }
-        updateProfile({
-          photoUri: `data:${asset.mimeType ?? 'image/jpeg'};base64,${asset.base64}`,
-        });
+        updateProfile({ photoUri: asset.uri });
       } else {
         const { File, Paths } = await import('expo-file-system');
         const extension = asset.mimeType?.split('/')[1] ?? 'jpg';
