@@ -11,7 +11,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Doctor and Vault: 23 Doctor, 24 Issue, 25 Vault, 26 Add fact
 - [x] Job fit: 27 Paste, 28 Gap report, 29 Fit check, 30 Before and after, 47 Compare with a job
 - [x] Coach and Me: 31 Coach, 32 Review, 35 Me, 39 Account, 40 Privacy
-- [x] Account export flow: 33 Pricing, 34 Checkout
+- [x] Account export flow: 33 Pricing, 34 Checkout, 52 Waiting for payment, 53 Payment not completed, 21 Export, 22 Receipt
 - [x] Guided app tour and Profile setup: 41 Tour 1, 42 Tour 2, 43 Profile setup, 44 Import an existing CV, 45 Review what we found
 
 ## Decisions

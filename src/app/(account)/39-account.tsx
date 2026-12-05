@@ -75,25 +75,47 @@ export default function AccountScreen() {
       <AppText style={styles.helperText}>Changing your email needs a confirmation link.</AppText>
       <PressablePasswordRow />
       {__DEV__ ? (
-        <Pressable
-          accessibilityLabel="Load sample data. Dev build only"
-          accessibilityRole="button"
-          onPress={() => {
-            useCvBuilderStore.setState({
-              cvs: sampleCvs,
-              vaultFacts: sampleVaultFacts,
-              cvHealthScore: 82,
-              cvHealthIssues: sampleHealthIssues,
-            });
-            setSaved(true);
-          }}
-          style={styles.passwordRow}>
-          <View style={styles.passwordCopy}>
-            <AppText style={styles.sectionTitle}>Load sample data</AppText>
-            <AppText style={styles.helperText}>Populate dev sample CVs and vault facts</AppText>
-          </View>
-          <AppText style={styles.chevron}>›</AppText>
-        </Pressable>
+        <>
+          <Pressable
+            accessibilityLabel="Load sample data. Dev build only"
+            accessibilityRole="button"
+            onPress={() => {
+              useCvBuilderStore.setState({
+                cvs: sampleCvs,
+                vaultFacts: sampleVaultFacts,
+                cvHealthScore: 82,
+                cvHealthIssues: sampleHealthIssues,
+              });
+              setSaved(true);
+            }}
+            style={styles.passwordRow}>
+            <View style={styles.passwordCopy}>
+              <AppText style={styles.sectionTitle}>Load sample data</AppText>
+              <AppText style={styles.helperText}>Populate dev sample CVs and vault facts</AppText>
+            </View>
+            <AppText style={styles.chevron}>›</AppText>
+          </Pressable>
+          <Pressable
+            accessibilityLabel="Clear 30-day pass. Dev build only"
+            accessibilityRole="button"
+            onPress={() => {
+              useCvBuilderStore.setState({
+                entitlement: null,
+                exportSettings: {
+                  ...useCvBuilderStore.getState().exportSettings,
+                  exportsUnlocked: false,
+                },
+              });
+              setSaved(true);
+            }}
+            style={styles.passwordRow}>
+            <View style={styles.passwordCopy}>
+              <AppText style={styles.sectionTitle}>Clear 30-day pass</AppText>
+              <AppText style={styles.helperText}>Reset active pass entitlement</AppText>
+            </View>
+            <AppText style={styles.chevron}>›</AppText>
+          </Pressable>
+        </>
       ) : null}
       <Button label="Save changes" onPress={saveName} />
       {saved ? (

@@ -5,26 +5,29 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
 
+import { PASS_PRICE_XAF } from '@/config/pricing';
+
 export default function PricingScreen() {
+  const formattedPrice = `${PASS_PRICE_XAF.toLocaleString()} XAF`;
+
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader
         onBack={() => router.back()}
-        subtitle="Pay once. No trial that renews on its own."
-        title="Fair pricing"
+        subtitle="Pay once for 30 days. It ends on its own. No automatic renewal."
+        title="30-day pass"
       />
       <Card style={styles.featured}>
-        <AppText style={styles.badge}>One-time pass</AppText>
-        <AppText style={styles.price}>US$4.99</AppText>
-        <AppText style={styles.description}>Demo price — no real payment</AppText>
-        <AppText style={styles.description}>Unlimited exports for 30 days</AppText>
-        <AppText style={styles.description}>No watermark, PDF</AppText>
+        <AppText style={styles.badge}>30-day pass</AppText>
+        <AppText style={styles.price} translate={false}>{formattedPrice}</AppText>
+        <AppText style={styles.description}>PDF exports with no watermark</AppText>
+        <AppText style={styles.description}>We remind you 3 days before it ends</AppText>
       </Card>
       <Card>
         <AppText style={styles.freeTitle}>Free</AppText>
         <AppText style={styles.description}>Build and preview. Exports have a watermark.</AppText>
       </Card>
-      <Button label="Unlock exports" onPress={() => router.push('/(account)/34-checkout')} />
+      <Button label="Get a 30-day pass" onPress={() => router.push('/(account)/34-checkout')} />
     </OnboardingScreen>
   );
 }

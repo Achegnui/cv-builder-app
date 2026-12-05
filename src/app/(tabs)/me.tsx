@@ -7,7 +7,7 @@ import { Modal, Pressable, StyleSheet, View, Platform } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen, useTranslate } from '@/components';
-import { useSession, useAuthActions, useLanguage } from '@/data/hooks';
+import { useSession, useAuthActions, useLanguage, useEntitlement } from '@/data/hooks';
 import type { Language } from '@/localization/messages';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -135,6 +135,18 @@ export default function MeScreen() {
           </AppText>
         ) : null}
       </View>
+      {(() => {
+        const { isActive, expiresAt } = useEntitlement();
+        const expiryDate = expiresAt ? new Date(expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : null;
+        const passDescription = isActive && expiryDate ? `Active until ${expiryDate}` : 'Not active';
+        return (
+          <MenuRow
+            description={passDescription}
+            onPress={() => router.push('/(account)/33-pricing')}
+            title="30-day pass"
+          />
+        );
+      })()}
       <MenuRow
         description="Name, email, password"
         onPress={() => router.push('/(account)/39-account')}
