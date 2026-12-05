@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
-import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
+import { Button, Card, EmptyState, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
@@ -25,8 +25,11 @@ export default function CompareScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Compare with a job" />
-        <AppText style={styles.bodyText}>Paste a job posting to see your side-by-side comparison.</AppText>
-        <Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />
+        <EmptyState
+          action={<Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />}
+          description="Paste a job posting to see your side-by-side comparison."
+          title="No saved job"
+        />
       </OnboardingScreen>
     );
   }

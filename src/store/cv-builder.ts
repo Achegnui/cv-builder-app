@@ -122,57 +122,6 @@ const initialCvStyle: CvStyle = {
   fontId: initialExportSettings.fontId,
 };
 
-const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-const nowIso = new Date().toISOString();
-
-const initialCvs: Cv[] = [
-  {
-    id: 'cv-remote-junior-dev',
-    ownerId: 'default-user',
-    createdAt: daysAgo(0),
-    updatedAt: daysAgo(0),
-    name: 'Remote junior dev',
-    regionId: 'US',
-    templateId: 'Classic',
-    style: { ...initialCvStyle },
-  },
-  {
-    id: 'cv-masters-application',
-    ownerId: 'default-user',
-    createdAt: daysAgo(2),
-    updatedAt: daysAgo(2),
-    name: 'Masters application',
-    regionId: 'Academic',
-    templateId: 'Academic',
-    style: { ...initialCvStyle, paperSize: 'A4' },
-  },
-  {
-    id: 'cv-internship-uk',
-    ownerId: 'default-user',
-    createdAt: daysAgo(7),
-    updatedAt: daysAgo(7),
-    name: 'Internship, UK',
-    regionId: 'UK',
-    templateId: 'Classic',
-    style: { ...initialCvStyle, country: 'UK', paperSize: 'A4' },
-  },
-];
-
-const initialVaultFacts: VaultFact[] = [
-  { id: 'fact-1', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'BSc Computer Science', category: 'Education', verified: true },
-  { id: 'fact-2', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'University of Bristol', category: 'Education', verified: true },
-  { id: 'fact-3', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'First-class honours', category: 'Education', verified: true },
-  { id: 'fact-4', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'React and TypeScript', category: 'Skills', verified: true },
-  { id: 'fact-5', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Node.js and Express', category: 'Skills', verified: true },
-  { id: 'fact-6', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'PostgreSQL', category: 'Skills', verified: true },
-  { id: 'fact-7', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Built an accessible job board', category: 'Projects', verified: true },
-  { id: 'fact-8', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Cut page load time by 35%', category: 'Experience', verified: true },
-  { id: 'fact-9', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Junior developer internship', category: 'Experience', verified: true },
-  { id: 'fact-10', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Team mentoring', category: 'Experience', verified: false },
-  { id: 'fact-11', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'AWS Cloud Practitioner', category: 'Certification', verified: true },
-  { id: 'fact-12', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Open-source contributor', category: 'Projects', verified: false },
-];
-
 const initialHealthIssues: CvHealthIssue[] = [
   {
     id: 'gpa-classification',
@@ -187,11 +136,11 @@ const initialHealthIssues: CvHealthIssue[] = [
 ];
 
 const initialState = {
-  cvs: initialCvs,
-  vaultFacts: initialVaultFacts,
-  cvHealthScore: 82,
+  cvs: [],
+  vaultFacts: [],
+  cvHealthScore: 0,
   profileDefaults: { phone: '', location: '', role: '', link: '' },
-  cvHealthIssues: initialHealthIssues,
+  cvHealthIssues: [],
   profile: emptyProfile,
   exportSettings: initialExportSettings,
   jobFitPosting: '',
@@ -538,12 +487,20 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 3,
+      version: 4,
       migrate: (persistedState: any, version: number) => {
         const now = new Date().toISOString();
         const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
 
         if (persistedState) {
+          if (version < 4) {
+            if (!Array.isArray(persistedState.cvs)) {
+              persistedState.cvs = [];
+            }
+            if (!Array.isArray(persistedState.vaultFacts)) {
+              persistedState.vaultFacts = [];
+            }
+          }
           if (version < 2 && persistedState.profile && persistedState.profile.education) {
             const edu = persistedState.profile.education;
             if (!Array.isArray(edu)) {

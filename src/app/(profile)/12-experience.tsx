@@ -55,6 +55,7 @@ export default function ExperienceScreen() {
         ))
       ) : (
         <EmptyState
+          action={<Button label="Add role" onPress={() => openRole()} />}
           description="Add one to show your experience."
           title="No roles yet"
         />

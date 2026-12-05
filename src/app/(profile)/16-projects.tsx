@@ -152,6 +152,7 @@ export default function ProjectsScreen() {
         <>
           {!profile.projects.length ? (
             <EmptyState
+              action={<Button label="Add project" onPress={openNewProject} variant="ghost" />}
               description="Add a project with a clear result."
               title="No projects yet"
             />
