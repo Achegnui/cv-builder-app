@@ -3,14 +3,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, EmptyState, OnboardingScreen, useTranslate } from '@/components';
-import { useCvBuilderStore, type VaultFact } from '@/store/cv-builder';
+import { useVault } from '@/data/hooks';
+import type { VaultFact } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function VaultScreen() {
-  const facts = useCvBuilderStore((state) => state.vaultFacts);
-  const setVaultFactVerified = useCvBuilderStore((state) => state.setVaultFactVerified);
+  const { vaultFacts: facts, setVaultFactVerified } = useVault();
   const { addedCount } = useLocalSearchParams<{ addedCount?: string }>();
   const addedNum = addedCount ? Number(addedCount) : 0;
+
 
   return (
     <OnboardingScreen contentStyle={styles.content}>

@@ -7,14 +7,13 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { summarySchema, type SummaryForm } from '@/features/profile/schemas';
-import { useProfile } from '@/data/hooks';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile, useVault } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function SummaryScreen() {
   const { profile, updateProfile } = useProfile();
   const summary = profile.summary;
-  const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
+  const { vaultFacts } = useVault();
   const { control, handleSubmit, reset, setValue } = useForm<SummaryForm>({
     defaultValues: { summary },
     resolver: zodResolver(summarySchema),

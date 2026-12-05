@@ -6,12 +6,14 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { addVerifiedFactToCvText, getVerifiedSuggestions } from '@/features/jobfit/matching';
 import { useCvBuilderStore } from '@/store/cv-builder';
+import { useJobs, useVault } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function BeforeAndAfterScreen() {
-  const posting = useCvBuilderStore((state) => state.jobFitPosting);
+  const { activeJob } = useJobs();
+  const posting = activeJob?.text ?? '';
   const cvText = useCvBuilderStore((state) => state.jobFitCvText);
-  const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
+  const { vaultFacts } = useVault();
   const decision = useCvBuilderStore((state) => state.jobFitDecision);
   const saveCvText = useCvBuilderStore((state) => state.saveJobFitCvText);
   const t = useTranslate();

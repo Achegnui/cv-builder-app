@@ -5,7 +5,7 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { getJobFitMatches, type JobFitMatch } from '@/features/jobfit/matching';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useJobs, useProfile, useVault } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const matchGroups: {
@@ -19,9 +19,10 @@ const matchGroups: {
 ];
 
 export default function GapReportScreen() {
-  const posting = useCvBuilderStore((state) => state.jobFitPosting);
-  const profile = useCvBuilderStore((state) => state.profile);
-  const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
+  const { activeJob } = useJobs();
+  const posting = activeJob?.text ?? '';
+  const { profile } = useProfile();
+  const { vaultFacts } = useVault();
   const t = useTranslate();
   const matches = useMemo(
     () => getJobFitMatches(posting, profile, vaultFacts),

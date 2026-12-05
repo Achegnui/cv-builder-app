@@ -4,11 +4,12 @@ import { StyleSheet } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useVault } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function AddFactScreen() {
-  const addVaultFact = useCvBuilderStore((state) => state.addVaultFact);
+  const { addFact } = useVault();
+
   const [name, setName] = useState('');
   const [value, setValue] = useState('');
   const [unit, setUnit] = useState('');
@@ -20,7 +21,7 @@ export default function AddFactScreen() {
       return;
     }
 
-    addVaultFact({
+    addFact({
       label: `${name.trim()}: ${value.trim()}${unit.trim() ? ` ${unit.trim()}` : ''}`,
       category: source.trim(),
     });
