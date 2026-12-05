@@ -14,6 +14,8 @@ const getAuthStorage = () =>
 
 export type AuthUser = {
   id: string;
+  createdAt?: string;
+  updatedAt?: string;
   name: string;
   email: string;
   photoUri: string | null;
@@ -46,17 +48,21 @@ export const useAuthStore = create<AuthState>()(
       hasHydrated: false,
       hydrationError: false,
       // TODO: Replace this device-local mock with a real auth provider before production.
-      signUp: (name, email) =>
+      signUp: (name, email) => {
+        const now = new Date().toISOString();
         set({
           user: {
             id: `user-${Date.now()}`,
+            createdAt: now,
+            updatedAt: now,
             name: name.trim(),
             email: email.trim().toLowerCase(),
             photoUri: null,
           },
           isLoggedIn: true,
           hasCompletedProfileSetup: false,
-        }),
+        });
+      },
       logIn: (email, password) => {
         const registeredUser = get().user;
         const canLogIn =
@@ -80,13 +86,29 @@ export const useAuthStore = create<AuthState>()(
       setHasCompletedProfileSetup: (hasCompletedProfileSetup) => set({ hasCompletedProfileSetup }),
       updateProfile: (profile) =>
         set((state) => ({
-          user: state.user ? { ...state.user, ...profile } : null,
+          user: state.user ? { ...state.user, ...profile, updatedAt: new Date().toISOString() } : null,
         })),
       requestReset: (_email) => undefined,
     }),
     {
       name: '@cv-builder/auth',
       storage: createJSONStorage(getAuthStorage),
+      version: 1,
+      migrate: (persistedState: any, _version: number) => {
+        if (persistedState && persistedState.user) {
+          const now = new Date().toISOString();
+          if (!persistedState.user.createdAt) {
+            persistedState.user.createdAt = now;
+          }
+          if (!persistedState.user.updatedAt) {
+            persistedState.user.updatedAt = now;
+          }
+          if (!persistedState.user.id) {
+            persistedState.user.id = `user-${Date.now()}`;
+          }
+        }
+        return persistedState;
+      },
       partialize: (state) => ({
         user: state.user,
         isLoggedIn: state.isLoggedIn,

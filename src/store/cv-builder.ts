@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { createProfileEntryId, emptyProfile, type CvProfile, type ProfileDefaults } from '../features/profile/types';
+import { useAuthStore } from './auth';
 
 import type { ExtractedCv } from '../features/import/types';
 
@@ -12,15 +13,20 @@ export type CvStyle = Omit<ExportSettings, 'template' | 'exportsUnlocked'>;
 
 export type Cv = {
   id: string;
+  ownerId?: string;
+  createdAt?: string;
+  updatedAt: string;
   name: string;
   regionId: CvFormat;
   templateId: ExportSettings['template'];
   style: CvStyle;
-  updatedAt: string;
 };
 
 export type VaultFact = {
   id: string;
+  ownerId?: string;
+  createdAt?: string;
+  updatedAt?: string;
   label: string;
   category: string;
   verified: boolean;
@@ -38,9 +44,13 @@ export type JobFitDecision = {
 };
 
 export type SavedJob = {
+  id?: string;
+  ownerId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  savedAt: string;
   title: string;
   text: string;
-  savedAt: string;
 };
 
 export type ExportSettings = {
@@ -82,7 +92,7 @@ type CvBuilderState = {
   startJobFit: (posting: string, initialCvText: string) => void;
   saveSavedJob: (posting: string) => void;
   saveJobFitCvText: (cvText: string, decision: JobFitDecision) => void;
-  addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified'>) => void;
+  addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified' | 'ownerId' | 'createdAt' | 'updatedAt'>) => void;
   setVaultFactVerified: (id: string, verified: boolean) => void;
   addCoachAnswer: (answer: string) => void;
   clearCoachAnswers: () => void;
@@ -113,47 +123,54 @@ const initialCvStyle: CvStyle = {
 };
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+const nowIso = new Date().toISOString();
 
 const initialCvs: Cv[] = [
   {
     id: 'cv-remote-junior-dev',
+    ownerId: 'default-user',
+    createdAt: daysAgo(0),
+    updatedAt: daysAgo(0),
     name: 'Remote junior dev',
     regionId: 'US',
     templateId: 'Classic',
     style: { ...initialCvStyle },
-    updatedAt: daysAgo(0),
   },
   {
     id: 'cv-masters-application',
+    ownerId: 'default-user',
+    createdAt: daysAgo(2),
+    updatedAt: daysAgo(2),
     name: 'Masters application',
     regionId: 'Academic',
     templateId: 'Academic',
     style: { ...initialCvStyle, paperSize: 'A4' },
-    updatedAt: daysAgo(2),
   },
   {
     id: 'cv-internship-uk',
+    ownerId: 'default-user',
+    createdAt: daysAgo(7),
+    updatedAt: daysAgo(7),
     name: 'Internship, UK',
     regionId: 'UK',
     templateId: 'Classic',
     style: { ...initialCvStyle, country: 'UK', paperSize: 'A4' },
-    updatedAt: daysAgo(7),
   },
 ];
 
 const initialVaultFacts: VaultFact[] = [
-  { id: 'fact-1', label: 'BSc Computer Science', category: 'Education', verified: true },
-  { id: 'fact-2', label: 'University of Bristol', category: 'Education', verified: true },
-  { id: 'fact-3', label: 'First-class honours', category: 'Education', verified: true },
-  { id: 'fact-4', label: 'React and TypeScript', category: 'Skills', verified: true },
-  { id: 'fact-5', label: 'Node.js and Express', category: 'Skills', verified: true },
-  { id: 'fact-6', label: 'PostgreSQL', category: 'Skills', verified: true },
-  { id: 'fact-7', label: 'Built an accessible job board', category: 'Projects', verified: true },
-  { id: 'fact-8', label: 'Cut page load time by 35%', category: 'Experience', verified: true },
-  { id: 'fact-9', label: 'Junior developer internship', category: 'Experience', verified: true },
-  { id: 'fact-10', label: 'Team mentoring', category: 'Experience', verified: false },
-  { id: 'fact-11', label: 'AWS Cloud Practitioner', category: 'Certification', verified: true },
-  { id: 'fact-12', label: 'Open-source contributor', category: 'Projects', verified: false },
+  { id: 'fact-1', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'BSc Computer Science', category: 'Education', verified: true },
+  { id: 'fact-2', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'University of Bristol', category: 'Education', verified: true },
+  { id: 'fact-3', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'First-class honours', category: 'Education', verified: true },
+  { id: 'fact-4', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'React and TypeScript', category: 'Skills', verified: true },
+  { id: 'fact-5', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Node.js and Express', category: 'Skills', verified: true },
+  { id: 'fact-6', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'PostgreSQL', category: 'Skills', verified: true },
+  { id: 'fact-7', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Built an accessible job board', category: 'Projects', verified: true },
+  { id: 'fact-8', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Cut page load time by 35%', category: 'Experience', verified: true },
+  { id: 'fact-9', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Junior developer internship', category: 'Experience', verified: true },
+  { id: 'fact-10', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Team mentoring', category: 'Experience', verified: false },
+  { id: 'fact-11', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'AWS Cloud Practitioner', category: 'Certification', verified: true },
+  { id: 'fact-12', ownerId: 'default-user', createdAt: nowIso, updatedAt: nowIso, label: 'Open-source contributor', category: 'Projects', verified: false },
 ];
 
 const initialHealthIssues: CvHealthIssue[] = [
@@ -308,6 +325,8 @@ function normalizeCv(value: unknown, settings: ExportSettings): Cv | null {
     return null;
   }
 
+  const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
+  const ownerId = typeof value.ownerId === 'string' && value.ownerId.trim() ? value.ownerId : currentUserId;
   const regionId = isCvFormat(value.regionId)
     ? value.regionId
     : isCvFormat(value.format)
@@ -328,9 +347,16 @@ function normalizeCv(value: unknown, settings: ExportSettings): Cv | null {
     typeof value.updatedAt === 'string' && !Number.isNaN(Date.parse(value.updatedAt))
       ? value.updatedAt
       : new Date().toISOString();
+  const createdAt =
+    typeof value.createdAt === 'string' && !Number.isNaN(Date.parse(value.createdAt))
+      ? value.createdAt
+      : updatedAt;
 
   return {
     id: value.id,
+    ownerId,
+    createdAt,
+    updatedAt,
     name,
     regionId,
     templateId: isTemplate(value.templateId) ? value.templateId : settings.template,
@@ -343,7 +369,6 @@ function normalizeCv(value: unknown, settings: ExportSettings): Cv | null {
       fontId: style.fontId || settings.fontId || 'inter',
       atsSafeExport: style.atsSafeExport ?? settings.atsSafeExport ?? false,
     },
-    updatedAt,
   };
 }
 
@@ -513,24 +538,94 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 2,
+      version: 3,
       migrate: (persistedState: any, version: number) => {
-        if (version < 2 && persistedState && persistedState.profile && persistedState.profile.education) {
-          const edu = persistedState.profile.education;
-          if (!Array.isArray(edu)) {
-            persistedState.profile.education = [
-              {
-                id: createProfileEntryId(),
-                degree: edu.degree || '',
-                school: edu.school || '',
-                field: '',
-                classification: edu.classification || '',
-                gpa: edu.gpa || '',
-                startYear: '',
-                endYear: '',
-                notes: '',
-              },
-            ];
+        const now = new Date().toISOString();
+        const currentUserId = useAuthStore.getState().user?.id ?? 'default-user';
+
+        if (persistedState) {
+          if (version < 2 && persistedState.profile && persistedState.profile.education) {
+            const edu = persistedState.profile.education;
+            if (!Array.isArray(edu)) {
+              persistedState.profile.education = [
+                {
+                  id: createProfileEntryId(),
+                  createdAt: now,
+                  updatedAt: now,
+                  degree: edu.degree || '',
+                  school: edu.school || '',
+                  field: '',
+                  classification: edu.classification || '',
+                  gpa: edu.gpa || '',
+                  startYear: '',
+                  endYear: '',
+                  notes: '',
+                },
+              ];
+            }
+          }
+
+          if (persistedState.profile) {
+            if (!persistedState.profile.id) persistedState.profile.id = createProfileEntryId();
+            if (!persistedState.profile.ownerId) persistedState.profile.ownerId = currentUserId;
+            if (!persistedState.profile.createdAt) persistedState.profile.createdAt = now;
+            if (!persistedState.profile.updatedAt) persistedState.profile.updatedAt = now;
+
+            if (Array.isArray(persistedState.profile.experience)) {
+              persistedState.profile.experience = persistedState.profile.experience.map((role: any) => ({
+                ...role,
+                id: role.id || createProfileEntryId(),
+                createdAt: role.createdAt || now,
+                updatedAt: role.updatedAt || now,
+              }));
+            }
+            if (Array.isArray(persistedState.profile.education)) {
+              persistedState.profile.education = persistedState.profile.education.map((edu: any) => ({
+                ...edu,
+                id: edu.id || createProfileEntryId(),
+                createdAt: edu.createdAt || now,
+                updatedAt: edu.updatedAt || now,
+              }));
+            }
+            if (Array.isArray(persistedState.profile.projects)) {
+              persistedState.profile.projects = persistedState.profile.projects.map((proj: any) => ({
+                ...proj,
+                id: proj.id || createProfileEntryId(),
+                createdAt: proj.createdAt || now,
+                updatedAt: proj.updatedAt || now,
+              }));
+            }
+          }
+
+          if (Array.isArray(persistedState.cvs)) {
+            persistedState.cvs = persistedState.cvs.map((cv: any) => ({
+              ...cv,
+              id: cv.id || createProfileEntryId(),
+              ownerId: cv.ownerId || currentUserId,
+              createdAt: cv.createdAt || cv.updatedAt || now,
+              updatedAt: cv.updatedAt || now,
+            }));
+          }
+
+          if (Array.isArray(persistedState.vaultFacts)) {
+            persistedState.vaultFacts = persistedState.vaultFacts.map((fact: any) => ({
+              ...fact,
+              id: fact.id || createProfileEntryId(),
+              ownerId: fact.ownerId || currentUserId,
+              createdAt: fact.createdAt || now,
+              updatedAt: fact.updatedAt || now,
+            }));
+          }
+
+          if (persistedState.savedJob && isRecord(persistedState.savedJob)) {
+            persistedState.savedJob = {
+              ...persistedState.savedJob,
+              id: persistedState.savedJob.id || createProfileEntryId(),
+              ownerId: persistedState.savedJob.ownerId || currentUserId,
+              createdAt: persistedState.savedJob.createdAt || persistedState.savedJob.savedAt || now,
+              updatedAt: persistedState.savedJob.updatedAt || now,
+              savedAt: persistedState.savedJob.savedAt || now,
+            };
           }
         }
         return persistedState;

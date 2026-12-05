@@ -53,9 +53,12 @@ export default function ProjectsScreen() {
   };
 
   const saveProject = handleSubmit((values) => {
+    const now = new Date().toISOString();
     const updatedProject: Project = {
       ...values,
       id: editingProjectId ?? createProfileEntryId(),
+      createdAt: editingProject?.createdAt ?? now,
+      updatedAt: now,
     };
     const projects = editingProjectId
       ? profile.projects.map((project) =>
