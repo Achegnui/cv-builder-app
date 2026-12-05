@@ -19,6 +19,17 @@ import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
 import { useCv, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
 
+export function getPdfFileName(cvName?: string): string {
+  const raw = cvName || 'cv';
+  const sanitized = raw
+    .replace(/[\\/:*?"<>|#%&{}\\$\!@\+`\|\=\?\.\(\)\[\]]+/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-zA-Z0-9\-_]/g, '')
+    .trim();
+  const fallback = sanitized || 'cv';
+  return `${fallback}.pdf`;
+}
+
 export default function ExportScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const { cv, updateCv } = useCv(cvId);
@@ -73,6 +84,7 @@ export default function ExportScreen() {
         }
 
         printWindow.opener = null;
+        printWindow.document.title = getPdfFileName(cv?.name).replace(/\.pdf$/i, '');
         printWindow.document.open();
         printWindow.document.write(html);
         printWindow.document.close();
@@ -88,7 +100,15 @@ export default function ExportScreen() {
         return;
       }
 
-      await Sharing.shareAsync(uri, {
+      const fileName = getPdfFileName(cv?.name);
+      const { File, Paths } = await import('expo-file-system');
+      const targetFile = new File(Paths.cache, fileName);
+      if (!targetFile.exists) {
+        targetFile.create();
+      }
+      await new File(uri).copy(targetFile);
+
+      await Sharing.shareAsync(targetFile.uri, {
         dialogTitle: t('Share your CV'),
         mimeType: 'application/pdf',
         UTI: '.pdf',

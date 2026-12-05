@@ -11,9 +11,10 @@ type ScreenHeaderProps = {
   subtitle?: string;
   onBack: () => void;
   rightAccessory?: ReactNode;
+  onPressTitle?: () => void;
 };
 
-export function ScreenHeader({ title, subtitle, onBack, rightAccessory }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, onBack, rightAccessory, onPressTitle }: ScreenHeaderProps) {
   const t = useTranslate();
 
   return (
@@ -26,7 +27,16 @@ export function ScreenHeader({ title, subtitle, onBack, rightAccessory }: Screen
         <Icon icon={ArrowLeft} color={Colors.ink} />
       </Pressable>
       <View style={styles.titleContainer}>
-        <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
+        {onPressTitle ? (
+          <Pressable
+            accessibilityLabel={t(`Rename ${title}`)}
+            accessibilityRole="button"
+            onPress={onPressTitle}>
+            <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
+          </Pressable>
+        ) : (
+          <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
+        )}
         {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       </View>
       {rightAccessory}

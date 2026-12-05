@@ -31,14 +31,14 @@ export const localCvRepo: CvRepo = {
     const name = (typeof input === 'object' && input !== null && input.name) ? input.name : `${format} CV`;
     const templateId = (typeof input === 'object' && input !== null && input.templateId) ? input.templateId : state.exportSettings.template;
 
-    state.addCv(format);
+    state.addCv(format, name);
     const cvs = useCvBuilderStore.getState().cvs;
     const newCv = cvs[0];
     if (newCv) {
       const updated: Cv = {
         ...newCv,
         ownerId: newCv.ownerId || userId,
-        name: name !== `${format} CV` ? name : newCv.name,
+        name,
         templateId: templateId || newCv.templateId,
         style: typeof input === 'object' && input !== null && input.style ? { ...newCv.style, ...input.style } : newCv.style,
       };

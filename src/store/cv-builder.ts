@@ -83,7 +83,7 @@ type CvBuilderState = {
   coachAnswers: string[];
   extractedCv: ExtractedCv | null;
   saveDataEnabled: boolean;
-  addCv: (format: CvFormat) => void;
+  addCv: (format: CvFormat, name?: string) => void;
   updateCvFormat: (id: string, format: CvFormat) => void;
   updateCvTemplate: (id: string, templateId: ExportSettings['template']) => void;
   updateCvStyle: (id: string, style: Partial<CvStyle>) => void;
@@ -227,11 +227,40 @@ function getCvStyleForFormat(format: CvFormat, fallback: CvStyle): CvStyle {
   };
 }
 
+function getDuplicateCvName(sourceName: string, existingCvs: Cv[]): string {
+  const existingNames = new Set(existingCvs.map((c) => c.name));
+  const maxNameLen = 60;
+
+  let candidate = `${sourceName} (copy)`;
+  if (candidate.length > maxNameLen) {
+    const allowed = maxNameLen - ' (copy)'.length;
+    candidate = `${sourceName.slice(0, Math.max(1, allowed))} (copy)`;
+  }
+  if (!existingNames.has(candidate)) {
+    return candidate;
+  }
+
+  let counter = 2;
+  while (true) {
+    const suffix = ` (copy ${counter})`;
+    candidate = `${sourceName} (copy ${counter})`;
+    if (candidate.length > maxNameLen) {
+      const allowed = maxNameLen - suffix.length;
+      candidate = `${sourceName.slice(0, Math.max(1, allowed))}${suffix}`;
+    }
+    if (!existingNames.has(candidate)) {
+      return candidate;
+    }
+    counter++;
+  }
+}
 function getUpdatedAt(previousUpdatedAt?: string): string {
   const now = Date.now();
   const previous = previousUpdatedAt ? Date.parse(previousUpdatedAt) : Number.NaN;
   return new Date(Number.isFinite(previous) ? Math.max(now, previous + 1) : now).toISOString();
 }
+
+
 
 function isExportSettings(value: unknown): value is ExportSettings {
   return (
@@ -385,18 +414,20 @@ export const useCvBuilderStore = create<CvBuilderState>()(
           ),
         })),
       duplicateCv: (id) => {
-        const source = useCvBuilderStore.getState().cvs.find((cv) => cv.id === id);
+        const state = useCvBuilderStore.getState();
+        const source = state.cvs.find((cv) => cv.id === id);
         if (!source) {
           return undefined;
         }
 
+        const newName = getDuplicateCvName(source.name, state.cvs);
         const duplicateId = createProfileEntryId();
         set((state) => ({
           cvs: [
             {
               ...source,
               id: duplicateId,
-              name: `Copy of ${source.name}`,
+              name: newName,
               style: { ...source.style },
               updatedAt: getUpdatedAt(source.updatedAt),
             },
@@ -468,7 +499,8 @@ export const useCvBuilderStore = create<CvBuilderState>()(
         })),
       addCoachAnswer: (answer) =>
         set((state) => ({ coachAnswers: [...state.coachAnswers, answer] })),
-      addCv: (format) => {
+      addCv: (format, explicitName) => {
+        const name = explicitName || `${format} CV`;
         set((state) => ({
           profile: {
             ...state.profile,
@@ -483,7 +515,7 @@ export const useCvBuilderStore = create<CvBuilderState>()(
           cvs: [
             {
               id: createProfileEntryId(),
-              name: `${format} CV`,
+              name,
               regionId: format,
               templateId: state.exportSettings.template,
               style: getCvStyleForFormat(format, {
