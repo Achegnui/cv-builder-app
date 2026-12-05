@@ -18,7 +18,9 @@ export default function DashboardScreen() {
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
   const profile = useCvBuilderStore((state) => state.profile);
   const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
-  const savedJob = useCvBuilderStore((state) => state.savedJob);
+  const jobs = useCvBuilderStore((state) => state.jobs);
+  const activeJobId = useCvBuilderStore((state) => state.activeJobId);
+  const savedJob = useMemo(() => jobs.find((j) => j.id === activeJobId) ?? jobs[0] ?? null, [jobs, activeJobId]);
   const userName = useAuthStore((state) => state.user?.name);
   const findings = getDoctorFindings(profile);
   const t = useTranslate();

@@ -8,7 +8,9 @@ import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function CompareScreen() {
-  const savedJob = useCvBuilderStore((state) => state.savedJob);
+  const jobs = useCvBuilderStore((state) => state.jobs);
+  const activeJobId = useCvBuilderStore((state) => state.activeJobId);
+  const savedJob = useMemo(() => jobs.find((j) => j.id === activeJobId) ?? jobs[0] ?? null, [jobs, activeJobId]);
   const profile = useCvBuilderStore((state) => state.profile);
   const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
   const cvText = useCvBuilderStore((state) => state.jobFitCvText);
