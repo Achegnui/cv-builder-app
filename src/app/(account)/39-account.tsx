@@ -4,8 +4,10 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
+import { sampleCvs, sampleHealthIssues, sampleVaultFacts } from '@/dev/sampleData';
 import { clearAccountData } from '@/features/account/data';
 import { useAuthStore } from '@/store/auth';
+import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function AccountScreen() {
@@ -73,6 +75,27 @@ export default function AccountScreen() {
       </View>
       <AppText style={styles.helperText}>Changing your email needs a confirmation link.</AppText>
       <PressablePasswordRow />
+      {__DEV__ ? (
+        <Pressable
+          accessibilityLabel="Load sample data. Dev build only"
+          accessibilityRole="button"
+          onPress={() => {
+            useCvBuilderStore.setState({
+              cvs: sampleCvs,
+              vaultFacts: sampleVaultFacts,
+              cvHealthScore: 82,
+              cvHealthIssues: sampleHealthIssues,
+            });
+            setSaved(true);
+          }}
+          style={styles.passwordRow}>
+          <View style={styles.passwordCopy}>
+            <AppText style={styles.sectionTitle}>Load sample data</AppText>
+            <AppText style={styles.helperText}>Populate dev sample CVs and vault facts</AppText>
+          </View>
+          <AppText style={styles.chevron}>›</AppText>
+        </Pressable>
+      ) : null}
       <Button label="Save changes" onPress={saveName} />
       {saved ? (
         <AppText accessibilityRole="alert" style={styles.success}>

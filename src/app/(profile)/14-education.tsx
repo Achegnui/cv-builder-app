@@ -64,7 +64,11 @@ export default function EducationListScreen() {
           />
         ))
       ) : (
-        <EmptyState description="Add one to show your background." title="No education yet" />
+        <EmptyState
+          action={<Button label="Add education" onPress={() => openEducation()} />}
+          description="Add one to show your background."
+          title="No education yet"
+        />
       )}
       <AppText style={styles.description}>Use arrows to reorder. Newest first works best.</AppText>
       <Button label="Add education" onPress={() => openEducation()} />

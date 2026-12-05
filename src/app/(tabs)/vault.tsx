@@ -39,6 +39,7 @@ export default function VaultScreen() {
         ))
       ) : (
         <EmptyState
+          action={<Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />}
           description="Add a fact you can stand behind."
           title="Your vault is empty"
         />
