@@ -10,7 +10,7 @@ import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
 import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { useCvs, useProfile } from '@/data/hooks';
+import { useCvs, useProfile, useVault, useJobs } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
@@ -19,10 +19,9 @@ export default function DashboardScreen() {
   const cvsCount = cvs.length;
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
   const { profile } = useProfile();
-  const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
-  const jobs = useCvBuilderStore((state) => state.jobs);
-  const activeJobId = useCvBuilderStore((state) => state.activeJobId);
-  const savedJob = useMemo(() => jobs.find((j) => j.id === activeJobId) ?? jobs[0] ?? null, [jobs, activeJobId]);
+  const { vaultFacts } = useVault();
+  const { jobs, activeJobId, activeJob } = useJobs();
+  const savedJob = activeJob;
   const userName = useAuthStore((state) => state.user?.name);
   const findings = getDoctorFindings(profile);
   const t = useTranslate();

@@ -16,7 +16,7 @@ import { ImportConflictCard } from '@/features/import/import-conflict-card';
 import { useAuthStore } from '@/store/auth';
 import { createProfileEntryId } from '@/features/profile/types';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { useProfile } from '@/data/hooks';
+import { useProfile, useVault } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ReviewImportScreen() {
@@ -24,7 +24,7 @@ export default function ReviewImportScreen() {
   const cv = useCvBuilderStore((s) => s.extractedCv);
   const setCv = useCvBuilderStore((s) => s.setExtractedCv);
   const { profile, updateProfile, saveProfileDefaults } = useProfile();
-  const addFact = useCvBuilderStore((s) => s.addVaultFact);
+  const { addImportedFacts } = useVault();
   const setHasSetup = useAuthStore((s) => s.setHasCompletedProfileSetup);
   const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
 
@@ -41,7 +41,7 @@ export default function ReviewImportScreen() {
   const toggle = (id: string) => setMap((p) => ({ ...p, [id]: !p[id] }));
   const count = Object.values(map).filter(Boolean).length;
 
-  const commit = (res: Record<string, 'keep' | 'replace'>) => {
+  const commit = async (res: Record<string, 'keep' | 'replace'>) => {
     if (!cv) return;
     const personal = buildUpdatedPersonal(cv, profile.personal, map, res);
     const newEducationEntries = cv.education
@@ -60,7 +60,10 @@ export default function ReviewImportScreen() {
     updateProfile({ ...profile, personal, education: updatedEducation });
     saveProfileDefaults({ phone: personal.phone, location: personal.location, role: personal.role, link: personal.link });
     const vaultItemsAdded = vault.filter((i) => map[i.id]).length;
-    vault.forEach((i) => { if (map[i.id]) addFact({ label: i.label, category: 'Imported from CV' }); });
+    const itemsToAdd = vault.filter((i) => map[i.id]).map((i) => ({ label: i.label, category: 'Imported from CV' }));
+    if (itemsToAdd.length > 0) {
+      await addImportedFacts(itemsToAdd);
+    }
     setCv(null);
     setHasSetup(true);
     if (from === 'vault') {

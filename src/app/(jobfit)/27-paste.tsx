@@ -5,26 +5,25 @@ import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { getInitialCvText } from '@/features/jobfit/matching';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useJobs, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PasteScreen() {
-  const savedPosting = useCvBuilderStore((state) => state.jobFitPosting);
-  const profile = useCvBuilderStore((state) => state.profile);
-  const startJobFit = useCvBuilderStore((state) => state.startJobFit);
-  const saveSavedJob = useCvBuilderStore((state) => state.saveSavedJob);
+  const { activeJob, saveJob, startJobFit } = useJobs();
+  const { profile } = useProfile();
+  const savedPosting = activeJob?.text ?? '';
   const [postingDraft, setPostingDraft] = useState<string | null>(null);
   const [error, setError] = useState('');
   const posting = postingDraft ?? savedPosting;
 
-  const analyze = () => {
+  const analyze = async () => {
     if (!posting.trim()) {
       setError('Paste a job description before analyzing the match.');
       return;
     }
 
-    saveSavedJob(posting.trim());
-    startJobFit(posting.trim(), getInitialCvText(profile));
+    await saveJob(posting.trim());
+    await startJobFit(posting.trim(), getInitialCvText(profile));
     router.push('/(jobfit)/28-gap-report');
   };
 

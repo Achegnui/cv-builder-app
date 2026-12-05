@@ -5,13 +5,14 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useJobs, useProfile, useVault } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function FitCheckScreen() {
-  const posting = useCvBuilderStore((state) => state.jobFitPosting);
-  const profile = useCvBuilderStore((state) => state.profile);
-  const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
+  const { activeJob } = useJobs();
+  const posting = activeJob?.text ?? '';
+  const { profile } = useProfile();
+  const { vaultFacts } = useVault();
   const t = useTranslate();
   const matches = useMemo(
     () => getJobFitMatches(posting, profile, vaultFacts),
