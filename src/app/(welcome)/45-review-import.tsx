@@ -14,6 +14,7 @@ import {
 import { ImportCheckRow } from '@/features/import/import-check-row';
 import { ImportConflictCard } from '@/features/import/import-conflict-card';
 import { useAuthStore } from '@/store/auth';
+import { createProfileEntryId } from '@/features/profile/types';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
@@ -45,7 +46,20 @@ export default function ReviewImportScreen() {
   const commit = (res: Record<string, 'keep' | 'replace'>) => {
     if (!cv) return;
     const personal = buildUpdatedPersonal(cv, profile.personal, map, res);
-    updateProfile({ ...profile, personal });
+    const newEducationEntries = cv.education
+      .map((item, i) => ({ id: `edu-${i}`, text: item.text }))
+      .filter((i) => map[i.id])
+      .map((i) => ({
+        id: createProfileEntryId(),
+        degree: i.text,
+        school: '',
+        classification: '',
+        gpa: '',
+        startYear: '',
+        endYear: '',
+      }));
+    const updatedEducation = [...profile.education, ...newEducationEntries];
+    updateProfile({ ...profile, personal, education: updatedEducation });
     saveDefaults({ phone: personal.phone, location: personal.location, role: personal.role, link: defaults.link || personal.link });
     const vaultItemsAdded = vault.filter((i) => map[i.id]).length;
     vault.forEach((i) => { if (map[i.id]) addFact({ label: i.label, category: 'Imported from CV' }); });

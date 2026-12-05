@@ -169,7 +169,9 @@ function getSectionDescription(
     case 'summary':
       return profile.summary ? t('Summary added') : t(fallback);
     case 'education':
-      return profile.education.degree || t(fallback);
+      return profile.education.length
+        ? t(`${profile.education.length} entr${profile.education.length === 1 ? 'y' : 'ies'} added`)
+        : t(fallback);
   }
 }
 

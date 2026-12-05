@@ -6,7 +6,7 @@ import { emptyProfile, type CvProfile, type ExperienceRole } from './types';
 function makeProfile(experience: ExperienceRole[], gpa = ''): CvProfile {
   return {
     ...emptyProfile,
-    education: { ...emptyProfile.education, gpa },
+    education: [{ id: 'edu-1', degree: 'BSc Computer Science', school: 'University of Bristol', classification: '', gpa, startYear: '2019', endYear: '2022' }],
     experience,
   };
 }
@@ -33,8 +33,8 @@ describe('CV Doctor profile checks', () => {
       throw new Error('Expected GPA classification finding');
     }
     const fixed = applyDoctorFix(profile, finding);
-    expect(fixed.education.classification).toBe('Upper second-class honours');
-    expect(fixed.education.gpa).toBe('');
+    expect(fixed.education[0].classification).toBe('Upper second-class honours');
+    expect(fixed.education[0].gpa).toBe('');
   });
 
   it('detects mixed date formats and normalizes recognized month names', () => {

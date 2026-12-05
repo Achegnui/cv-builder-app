@@ -513,6 +513,28 @@ export const useCvBuilderStore = create<CvBuilderState>()(
     {
       name: '@cv-builder/home-data',
       storage: createJSONStorage(() => AsyncStorage),
+      version: 2,
+      migrate: (persistedState: any, version: number) => {
+        if (version < 2 && persistedState && persistedState.profile && persistedState.profile.education) {
+          const edu = persistedState.profile.education;
+          if (!Array.isArray(edu)) {
+            persistedState.profile.education = [
+              {
+                id: createProfileEntryId(),
+                degree: edu.degree || '',
+                school: edu.school || '',
+                field: '',
+                classification: edu.classification || '',
+                gpa: edu.gpa || '',
+                startYear: '',
+                endYear: '',
+                notes: '',
+              },
+            ];
+          }
+        }
+        return persistedState;
+      },
       merge: (persistedState, currentState) => {
         if (!isPersistedData(persistedState)) {
           return currentState;

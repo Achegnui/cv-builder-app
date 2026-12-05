@@ -134,9 +134,14 @@ export default function IssueScreen() {
       <Card>
         <AppText style={styles.sectionTitle}>Where</AppText>
         {finding.kind === 'gpa-classification' ? (
-          <AppText style={styles.bodyText} translate={false}>
-            {`${t('Education')} · ${t('GPA')}: ${profile.education.gpa}`}
-          </AppText>
+          (() => {
+            const edu = finding.roleIds[0] ? profile.education.find((e) => e.id === finding.roleIds[0]) : profile.education[0];
+            return (
+              <AppText style={styles.bodyText} translate={false}>
+                {`${t('Education')} · ${t('GPA')}: ${edu?.gpa ?? ''}`}
+              </AppText>
+            );
+          })()
         ) : finding.kind === 'mixed-date-formats' ? (
           <AppText style={styles.bodyText}>
             Experience dates use different formats. For example, 2023-07 and Jul 2023.

@@ -17,7 +17,9 @@ export function getProfileSectionStatus(profile: CvProfile): ProfileSectionStatu
     experience: profile.experience.some(
       (role) => role.title.trim() && role.company.trim() && role.result.trim(),
     ),
-    education: Boolean(profile.education.degree.trim() && profile.education.school.trim()),
+    education: profile.education.some(
+      (edu) => edu.degree.trim() || edu.school.trim(),
+    ),
     skills: Object.values(profile.skills).some((group) => group.length > 0),
     projects: profile.projects.some(
       (project) =>

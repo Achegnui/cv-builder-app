@@ -7,11 +7,16 @@ export type ExperienceRole = {
   result: string;
 };
 
-export type Education = {
+export type EducationEntry = {
+  id: string;
   degree: string;
   school: string;
+  field?: string;
   classification: string;
   gpa: string;
+  startYear: string;
+  endYear: string;
+  notes?: string;
 };
 
 export type SkillGroup = 'frontend' | 'backend' | 'mobile' | 'other';
@@ -52,7 +57,7 @@ export type CvProfile = {
   };
   summary: string;
   experience: ExperienceRole[];
-  education: Education;
+  education: EducationEntry[];
   skills: SkillGroups;
   projects: Project[];
   more: MoreSections;
@@ -69,12 +74,7 @@ export const emptyProfile: CvProfile = {
   },
   summary: '',
   experience: [],
-  education: {
-    degree: '',
-    school: '',
-    classification: '',
-    gpa: '',
-  },
+  education: [],
   skills: {
     frontend: [],
     backend: [],

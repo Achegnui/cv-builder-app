@@ -38,6 +38,9 @@ export function ExportPreview({
   const roleLine = profile.experience[0]
     ? `${profile.experience[0].title || t('Role')} · ${profile.experience[0].company || t('Company')}`
     : t('Your experience appears here.');
+  const educationLine = profile.education[0]
+    ? `${profile.education[0].degree || t('Degree')} · ${profile.education[0].school || t('School')}`
+    : t('Your education appears here.');
   const summaryLine = profile.summary.trim() || t('Your professional summary appears here.');
   const skillsLine = skills.length ? skills.join(' · ') : t('Your skills appear here.');
 
@@ -100,6 +103,14 @@ export function ExportPreview({
         fontFamily={loadedFont}
         heading="EXPERIENCE"
         text={roleLine}
+        translate={false}
+      />
+      <PreviewSection
+        accent={accent}
+        compact={compact}
+        fontFamily={loadedFont}
+        heading="EDUCATION"
+        text={educationLine}
         translate={false}
       />
       <PreviewSection

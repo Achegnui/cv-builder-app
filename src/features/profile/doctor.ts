@@ -156,17 +156,19 @@ export function getDoctorFindings(profile: CvProfile): DoctorFinding[] {
     }
   }
 
-  if (classificationPattern.test(profile.education.gpa.trim())) {
-    findings.push(
-      makeFinding(
-        'gpa-classification',
-        [],
-        'GPA mislabeled',
-        'Classification found in GPA field',
-        'Move the degree classification into its own field so your GPA and classification are not confused.',
-        'Move to classification',
-      ),
-    );
+  for (const edu of profile.education) {
+    if (classificationPattern.test(edu.gpa.trim())) {
+      findings.push(
+        makeFinding(
+          'gpa-classification',
+          [edu.id],
+          'GPA mislabeled',
+          'Classification found in GPA field',
+          'Move the degree classification into its own field so your GPA and classification are not confused.',
+          'Move to classification',
+        ),
+      );
+    }
   }
 
   const parsedDates = profile.experience.flatMap((role) =>
@@ -241,16 +243,22 @@ export function getDoctorFindings(profile: CvProfile): DoctorFinding[] {
 
 export function applyDoctorFix(profile: CvProfile, finding: DoctorFinding): CvProfile {
   if (finding.kind === 'gpa-classification') {
-    const value = profile.education.gpa.trim();
-    const classification = profile.education.classification.trim();
-    const updatedClassification = [...new Set([classification, value].filter(Boolean))].join(' · ');
+    const [eduId] = finding.roleIds;
     return {
       ...profile,
-      education: {
-        ...profile.education,
-        classification: updatedClassification,
-        gpa: '',
-      },
+      education: profile.education.map((edu) => {
+        if (!eduId || edu.id === eduId) {
+          const value = edu.gpa.trim();
+          const classification = edu.classification.trim();
+          const updatedClassification = [...new Set([classification, value].filter(Boolean))].join(' · ');
+          return {
+            ...edu,
+            classification: updatedClassification,
+            gpa: '',
+          };
+        }
+        return edu;
+      }),
     };
   }
 
