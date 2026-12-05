@@ -2,9 +2,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronRight, FileText } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, Chip, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
+import { Button, Card, Chip, Icon, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
 import { getCvEditedLabel } from '@/lib/cv-date';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { useCv, useProfile } from '@/data/hooks';
@@ -13,13 +16,25 @@ import { Colors, Fonts, Spacing } from '@/theme';
 
 const formats: CvFormat[] = ['US', 'UK', 'German', 'Europass', 'Academic', 'Technical'];
 
+const cvNameSchema = z.object({
+  name: z.string().trim().min(1, 'Enter a CV name.').max(60, 'CV name must be 60 characters or fewer.'),
+});
+type CvNameForm = z.infer<typeof cvNameSchema>;
+
 export default function CvDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [showFormats, setShowFormats] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
   const { cv, updateCv, duplicateCv, deleteCv } = useCv(id);
   const { profile } = useProfile();
   const t = useTranslate();
+
+  const { control, handleSubmit, reset, formState } = useForm<CvNameForm>({
+    resolver: zodResolver(cvNameSchema),
+    defaultValues: { name: cv?.name || '' },
+    mode: 'onChange',
+  });
 
   if (!cv) {
     return (
@@ -47,10 +62,19 @@ export default function CvDetailScreen() {
     router.replace('/(tabs)/cvs');
   };
 
+  const onSaveRename = handleSubmit(async (values) => {
+    await updateCv(cv.id, { name: values.name });
+    setRenameOpen(false);
+  });
+
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader
         onBack={() => router.back()}
+        onPressTitle={() => {
+          reset({ name: cv.name });
+          setRenameOpen(true);
+        }}
         subtitle={`${cv.regionId} format · ${getCvEditedLabel(cv.updatedAt)}`}
         title={cv.name}
       />
@@ -64,6 +88,15 @@ export default function CvDetailScreen() {
           <AppText style={styles.description}>{getCvEditedLabel(cv.updatedAt)}</AppText>
         </View>
       </Card>
+
+      <ActionRow
+        description={cv.name}
+        label="Rename CV"
+        onPress={() => {
+          reset({ name: cv.name });
+          setRenameOpen(true);
+        }}
+      />
 
       <Button label="Edit information" onPress={() => router.navigate('/(profile)/09-hub')} />
 
@@ -136,6 +169,44 @@ export default function CvDetailScreen() {
             </AppText>
             <Button label="Cancel" onPress={() => setDeleteOpen(false)} variant="ghost" />
             <Button label="Delete this CV" onPress={deleteSelectedCv} />
+          </Card>
+        </View>
+      </Modal>
+      <Modal
+        accessibilityViewIsModal
+        animationType="fade"
+        onRequestClose={() => setRenameOpen(false)}
+        transparent
+        visible={renameOpen}>
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.confirmation}>
+            <AppText accessibilityRole="header" style={styles.actionTitle}>
+              Rename CV
+            </AppText>
+            <Controller
+              control={control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <View style={styles.fieldContainer}>
+                  <TextField
+                    label="CV name"
+                    placeholder="e.g. Remote developer, Masters application"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                  {fieldState.error ? (
+                    <AppText accessibilityRole="alert" style={styles.errorText}>
+                      {t(fieldState.error.message ?? '')}
+                    </AppText>
+                  ) : null}
+                </View>
+              )}
+            />
+            <View style={styles.modalActions}>
+              <Button label="Cancel" onPress={() => setRenameOpen(false)} variant="ghost" />
+              <Button disabled={!formState.isValid} label="Save" onPress={() => void onSaveRename()} />
+            </View>
           </Card>
         </View>
       </Modal>
@@ -251,5 +322,19 @@ const styles = StyleSheet.create({
   confirmation: {
     width: '100%',
     maxWidth: 420,
+    gap: Spacing.medium,
+  },
+  fieldContainer: {
+    gap: Spacing.extraSmall,
+  },
+  errorText: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: Spacing.small,
+    justifyContent: 'flex-end',
   },
 });

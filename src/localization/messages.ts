@@ -611,6 +611,11 @@ const frenchMessages: Record<string, string> = {
     'Vous pouvez ignorer cette étape pour commencer à créer et personnaliser vos CV instantanément.',
   'Skip to Home': 'Aller à l’accueil',
   'Back to profile setup': 'Retour à la configuration du profil',
+  'CV name': 'Nom du CV',
+  'Rename CV': 'Renommer le CV',
+  'Rename': 'Renommer',
+  'Enter a CV name.': 'Saisissez un nom de CV.',
+  'CV name must be 60 characters or fewer.': 'Le nom du CV ne doit pas dépasser 60 caractères.',
 };
 
 export function translateText(text: string, language: Language): string {
