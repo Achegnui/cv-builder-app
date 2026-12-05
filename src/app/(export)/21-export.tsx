@@ -16,16 +16,16 @@ import {
 import { createCvPdfHtml } from '@/features/export/pdf';
 import { useLanguageStore } from '@/store/language';
 import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
+import { useCv, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
 
 export default function ExportScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
-  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === cvId));
-  const profile = useCvBuilderStore((state) => state.profile);
+  const { cv, updateCv } = useCv(cvId);
+  const { profile } = useProfile();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
   const settings = cv ? getCvExportSettings(cv, globalSettings) : globalSettings;
   const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
-  const updateCvStyle = useCvBuilderStore((state) => state.updateCvStyle);
   const language = useLanguageStore((state) => state.language);
   const hasPhone = Boolean(profile.personal.phone.trim());
   const [isExporting, setIsExporting] = useState(false);
@@ -40,7 +40,7 @@ export default function ExportScreen() {
 
   const switchFontToInter = () => {
     if (cv) {
-      updateCvStyle(cv.id, { fontId: 'inter' });
+      updateCv(cv.id, { style: { fontId: 'inter' } });
     } else {
       updateExportSettings({ fontId: 'inter' });
     }

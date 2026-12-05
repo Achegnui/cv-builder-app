@@ -5,7 +5,8 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen, useTranslate } from '@/components';
 import { getProfileCompletion, getProfileSectionStatus } from '@/features/profile/completion';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { CvProfile } from '@/features/profile/types';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const sections = [
@@ -54,7 +55,7 @@ const sections = [
 ] as const;
 
 export default function ProfileHubScreen() {
-  const profile = useCvBuilderStore((state) => state.profile);
+  const { profile } = useProfile();
   const sectionStatus = getProfileSectionStatus(profile);
   const completion = getProfileCompletion(profile);
   const completedCount = Object.values(sectionStatus).filter(Boolean).length;
@@ -143,7 +144,7 @@ export default function ProfileHubScreen() {
 
 function getSectionDescription(
   key: (typeof sections)[number]['key'],
-  profile: ReturnType<typeof useCvBuilderStore.getState>['profile'],
+  profile: CvProfile,
   fallback: string,
   t: (text: string) => string,
 ) {

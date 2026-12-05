@@ -11,7 +11,7 @@ import {
   type ExperienceForm,
 } from '@/features/profile/schemas';
 import { createProfileEntryId, type ExperienceRole } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const emptyRole: ExperienceForm = {
@@ -24,8 +24,7 @@ const emptyRole: ExperienceForm = {
 
 export default function EditRoleScreen() {
   const { roleId } = useLocalSearchParams<{ roleId?: string }>();
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, addItem, updateItem } = useProfile();
   const role = roleId ? profile.experience.find((item) => item.id === roleId) : undefined;
   const { control, handleSubmit, reset } = useForm<ExperienceForm>({
     defaultValues: role ? toFormValues(role) : emptyRole,
@@ -47,18 +46,11 @@ export default function EditRoleScreen() {
   }
 
   const save = handleSubmit((values) => {
-    const now = new Date().toISOString();
-    const updatedRole = {
-      ...values,
-      id: roleId ?? createProfileEntryId(),
-      createdAt: role?.createdAt ?? now,
-      updatedAt: now,
-    };
-    const experience = roleId
-      ? profile.experience.map((item) => (item.id === roleId ? updatedRole : item))
-      : [...profile.experience, updatedRole];
-
-    updateProfile({ ...profile, experience });
+    if (roleId) {
+      updateItem('experience', roleId, values);
+    } else {
+      addItem('experience', values);
+    }
     router.replace('/(profile)/09-hub');
   });
 

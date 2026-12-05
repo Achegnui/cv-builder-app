@@ -7,7 +7,7 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { educationSchema, type EducationForm } from '@/features/profile/schemas';
 import { createProfileEntryId, type EducationEntry } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const emptyEducation: EducationForm = {
@@ -23,8 +23,7 @@ const emptyEducation: EducationForm = {
 
 export default function EditEducationScreen() {
   const { educationId } = useLocalSearchParams<{ educationId?: string }>();
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, addItem, updateItem } = useProfile();
   const education = educationId ? profile.education.find((item) => item.id === educationId) : undefined;
 
   const { control, handleSubmit, reset } = useForm<EducationForm>({
@@ -47,18 +46,11 @@ export default function EditEducationScreen() {
   }
 
   const save = handleSubmit((values) => {
-    const now = new Date().toISOString();
-    const updatedEntry: EducationEntry = {
-      ...values,
-      id: educationId ?? createProfileEntryId(),
-      createdAt: education?.createdAt ?? now,
-      updatedAt: now,
-    };
-    const educationList = educationId
-      ? profile.education.map((item) => (item.id === educationId ? updatedEntry : item))
-      : [updatedEntry, ...profile.education];
-
-    updateProfile({ ...profile, education: educationList });
+    if (educationId) {
+      updateItem('education', educationId, values);
+    } else {
+      addItem('education', values);
+    }
     router.replace('/(profile)/14-education');
   });
 

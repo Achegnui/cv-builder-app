@@ -5,7 +5,8 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, EmptyState, Icon, OnboardingScreen, StatusTag, useTranslate } from '@/components';
 import { getCvEditedLabel } from '@/lib/cv-date';
-import { useCvBuilderStore, type Cv } from '@/store/cv-builder';
+import { useCvs } from '@/data/hooks';
+import type { Cv } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const sampleStatuses: Record<string, { label: string; status: 'success' | 'warning' }> = {
@@ -14,7 +15,7 @@ const sampleStatuses: Record<string, { label: string; status: 'success' | 'warni
 };
 
 export default function CvsScreen() {
-  const cvs = useCvBuilderStore((state) => state.cvs);
+  const { cvs } = useCvs();
   const t = useTranslate();
 
   return (

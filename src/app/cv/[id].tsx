@@ -7,7 +7,8 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, Chip, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
 import { getCvEditedLabel } from '@/lib/cv-date';
 import { getDoctorFindings } from '@/features/profile/doctor';
-import { useCvBuilderStore, type CvFormat } from '@/store/cv-builder';
+import { useCv, useProfile } from '@/data/hooks';
+import type { CvFormat } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const formats: CvFormat[] = ['US', 'UK', 'German', 'Europass', 'Academic', 'Technical'];
@@ -16,11 +17,8 @@ export default function CvDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [showFormats, setShowFormats] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const cv = useCvBuilderStore((state) => state.cvs.find((item) => item.id === id));
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateCvFormat = useCvBuilderStore((state) => state.updateCvFormat);
-  const duplicateCv = useCvBuilderStore((state) => state.duplicateCv);
-  const deleteCv = useCvBuilderStore((state) => state.deleteCv);
+  const { cv, updateCv, duplicateCv, deleteCv } = useCv(id);
+  const { profile } = useProfile();
   const t = useTranslate();
 
   if (!cv) {
@@ -36,15 +34,15 @@ export default function CvDetailScreen() {
   const issueCount = getDoctorFindings(profile).length;
   const styleSummary = `${cv.templateId}, ${cv.style.accentColor}`;
 
-  const duplicate = () => {
-    const duplicateId = duplicateCv(cv.id);
+  const duplicate = async () => {
+    const duplicateId = await duplicateCv(cv.id);
     if (duplicateId) {
       router.replace({ pathname: '/cv/[id]', params: { id: duplicateId } });
     }
   };
 
-  const deleteSelectedCv = () => {
-    deleteCv(cv.id);
+  const deleteSelectedCv = async () => {
+    await deleteCv(cv.id);
     setDeleteOpen(false);
     router.replace('/(tabs)/cvs');
   };
@@ -81,7 +79,7 @@ export default function CvDetailScreen() {
               key={format}
               label={format}
               onPress={() => {
-                updateCvFormat(cv.id, format);
+                updateCv(cv.id, { regionId: format });
                 setShowFormats(false);
               }}
               selected={cv.regionId === format}

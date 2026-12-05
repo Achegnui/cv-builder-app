@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, Chip, OnboardingScreen } from '@/components';
-import { useCvBuilderStore, type CvFormat } from '@/store/cv-builder';
+import { useCvs } from '@/data/hooks';
+import type { CvFormat } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const formatNotes: Record<CvFormat, string> = {
@@ -20,7 +21,7 @@ const formats: CvFormat[] = ['US', 'UK', 'German', 'Europass', 'Academic', 'Tech
 
 export default function NewCvScreen() {
   const [selectedFormat, setSelectedFormat] = useState<CvFormat>('US');
-  const addCv = useCvBuilderStore((state) => state.addCv);
+  const { createCv: addCv } = useCvs();
 
   const createCv = () => {
     addCv(selectedFormat);

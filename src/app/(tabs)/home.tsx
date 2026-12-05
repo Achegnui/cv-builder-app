@@ -10,13 +10,15 @@ import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
 import { useAuthStore } from '@/store/auth';
 import { useCvBuilderStore } from '@/store/cv-builder';
+import { useCvs, useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
   const healthRef = useAppTourTarget(0);
-  const cvsCount = useCvBuilderStore((state) => state.cvs.length);
+  const { cvs } = useCvs();
+  const cvsCount = cvs.length;
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
-  const profile = useCvBuilderStore((state) => state.profile);
+  const { profile } = useProfile();
   const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
   const jobs = useCvBuilderStore((state) => state.jobs);
   const activeJobId = useCvBuilderStore((state) => state.activeJobId);

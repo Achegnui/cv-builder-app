@@ -5,12 +5,11 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, EmptyState, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
 import type { ExperienceRole } from '@/features/profile/types';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { useProfile } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ExperienceScreen() {
-  const profile = useCvBuilderStore((state) => state.profile);
-  const updateProfile = useCvBuilderStore((state) => state.updateProfile);
+  const { profile, removeItem, reorderItems } = useProfile();
 
   const openRole = (roleId?: string) => {
     router.navigate({
@@ -27,14 +26,11 @@ export default function ExperienceScreen() {
 
     const roles = [...profile.experience];
     [roles[index], roles[targetIndex]] = [roles[targetIndex], roles[index]];
-    updateProfile({ ...profile, experience: roles });
+    reorderItems('experience', roles.map((r) => r.id));
   };
 
   const removeRole = (roleId: string) => {
-    updateProfile({
-      ...profile,
-      experience: profile.experience.filter((role) => role.id !== roleId),
-    });
+    removeItem('experience', roleId);
   };
 
   return (
