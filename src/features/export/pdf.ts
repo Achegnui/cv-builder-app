@@ -77,14 +77,28 @@ export function createCvPdfHtml(
         </article>`;
     })
     .join('');
-  const education = [profile.education.degree, profile.education.school].some((value) => value.trim())
+  const education = profile.education.length
     ? `
       <section>
         <h2>${t('Education')}</h2>
-        <h3>${text(profile.education.degree)}</h3>
-        <p class="secondary">${text(profile.education.school)}</p>
-        ${profile.education.classification ? `<p>${text(profile.education.classification)}</p>` : ''}
-        ${profile.education.gpa ? `<p>${t('GPA')}: ${text(profile.education.gpa)}</p>` : ''}
+        ${profile.education
+          .map((edu) => {
+            const dateRange = [text(edu.startYear), edu.endYear === 'Present' ? t('Present') : text(edu.endYear)]
+              .filter(Boolean)
+              .join(' – ');
+            return `
+              <article>
+                <div class="entry-heading">
+                  <h3>${text(edu.degree)}</h3>
+                  ${dateRange ? `<span>${dateRange}</span>` : ''}
+                </div>
+                <p class="secondary">${text(edu.school)}${edu.field ? ` · ${text(edu.field)}` : ''}</p>
+                ${edu.classification ? `<p>${text(edu.classification)}</p>` : ''}
+                ${edu.gpa ? `<p>${t('GPA')}: ${text(edu.gpa)}</p>` : ''}
+                ${edu.notes ? `<p>${text(edu.notes)}</p>` : ''}
+              </article>`;
+          })
+          .join('')}
       </section>`
     : '';
   const projectContent = profile.projects

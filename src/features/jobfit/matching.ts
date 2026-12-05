@@ -59,7 +59,7 @@ const ignoredWords = new Set([
   'you',
 ]);
 
-type EvidenceSource = 'Skills' | 'Experience' | 'Verified vault';
+type EvidenceSource = 'Skills' | 'Experience' | 'Education' | 'Verified vault';
 
 type Evidence = {
   source: EvidenceSource;
@@ -103,11 +103,17 @@ function getEvidence(profile: CvProfile, vaultFacts: VaultFact[]): Evidence[] {
       .filter((text) => text.trim())
       .map((text) => ({ source: 'Experience' as const, text: text.trim() }));
   });
+  const education = profile.education.flatMap((edu) => {
+    const heading = [edu.degree, edu.school].filter(Boolean).join(' at ');
+    return [heading, edu.field, edu.classification, edu.gpa]
+      .filter((text): text is string => typeof text === 'string' && text.trim().length > 0)
+      .map((text) => ({ source: 'Education' as const, text: text.trim() }));
+  });
   const verifiedFacts = vaultFacts
     .filter((fact) => fact.verified)
     .map((fact) => ({ source: 'Verified vault' as const, text: fact.label.trim() }));
 
-  return [...skills, ...experience, ...verifiedFacts];
+  return [...skills, ...experience, ...education, ...verifiedFacts];
 }
 
 export function getJobFitMatches(
@@ -158,9 +164,12 @@ export function getInitialCvText(profile: CvProfile) {
   const experience = profile.experience.map((role) =>
     [role.title, role.company, role.result].filter(Boolean).join(' · '),
   );
+  const education = profile.education.map((edu) =>
+    [edu.degree, edu.school, edu.field].filter(Boolean).join(' · '),
+  );
   const skills = Object.values(profile.skills).flat();
 
-  return [profile.summary, ...experience, ...skills].filter(Boolean).join('\n');
+  return [profile.summary, ...experience, ...education, ...skills].filter(Boolean).join('\n');
 }
 
 export function addVerifiedFactToCvText(cvText: string, factLabel: string) {

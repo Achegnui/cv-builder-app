@@ -22,10 +22,17 @@ export const experienceSchema = z.object({
 });
 
 export const educationSchema = z.object({
-  degree: z.string().trim().min(1, 'Enter your degree or qualification.'),
-  school: z.string().trim().min(1, 'Enter your school.'),
-  classification: z.string(),
-  gpa: z.string(),
+  degree: z.string().trim(),
+  school: z.string().trim(),
+  field: z.string().trim(),
+  classification: z.string().trim(),
+  gpa: z.string().trim(),
+  startYear: z.string().trim(),
+  endYear: z.string().trim(),
+  notes: z.string().trim(),
+}).refine((data) => data.degree.trim() || data.school.trim(), {
+  message: 'Enter your degree or school.',
+  path: ['degree'],
 });
 
 export const skillSchema = z.object({
