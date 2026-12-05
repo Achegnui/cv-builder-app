@@ -13,7 +13,7 @@ import {
   ScreenHeader,
   useTranslate,
 } from '@/components';
-import { createCvPdfHtml } from '@/features/export/pdf';
+import { createCvPdfHtml, hasFontLoadFailed } from '@/features/export/pdf';
 import { useLanguageStore } from '@/store/language';
 import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
 import { useCv, useProfile } from '@/data/hooks';
@@ -38,11 +38,14 @@ export default function ExportScreen() {
     fontLibrary[0];
   const showAtsWarning = settings.atsSafeExport && !currentFont.isAtssafe;
 
-  const switchFontToInter = () => {
+  const fontFailed = hasFontLoadFailed(settings.fontId || 'inter');
+
+  const switchFontToSafe = () => {
+    const safeFont = fontLibrary.find((f: (typeof fontLibrary)[number]) => f.isAtssafe) || fontLibrary[0];
     if (cv) {
-      updateCv(cv.id, { style: { fontId: 'inter' } });
+      updateCv(cv.id, { style: { fontId: safeFont.id } });
     } else {
-      updateExportSettings({ fontId: 'inter' });
+      updateExportSettings({ fontId: safeFont.id });
     }
   };
 
@@ -99,19 +102,7 @@ export default function ExportScreen() {
     }
   };
 
-  const downloadWord = () => {
-    if (!hasPhone) {
-      return;
-    }
 
-    if (!settings.exportsUnlocked) {
-      router.push('/(account)/33-pricing');
-      return;
-    }
-
-    setExportMessage('CV downloads are coming soon.');
-    setExportError('');
-  };
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -124,7 +115,7 @@ export default function ExportScreen() {
           </AppText>
           <Button
             label="Switch font"
-            onPress={switchFontToInter}
+            onPress={switchFontToSafe}
             variant="ghost"
           />
         </Card>
@@ -154,16 +145,26 @@ export default function ExportScreen() {
         showWatermark={!settings.exportsUnlocked}
       />
       <Button
-        disabled={!hasPhone || isExporting}
+        disabled={!hasPhone || isExporting || showAtsWarning}
         label={isExporting ? 'Creating PDF…' : 'Download PDF'}
         onPress={downloadPdf}
       />
       <Button
-        disabled={!hasPhone || isExporting}
-        label="Download Word"
-        onPress={downloadWord}
+        disabled={true}
+        label="Word (coming soon)"
+        onPress={() => {}}
         variant="ghost"
       />
+      {settings.atsSafeExport ? (
+        <AppText style={styles.freeNote}>
+          ATS-safe mode uses a simple layout. No tool can guarantee a particular employer's system will read it.
+        </AppText>
+      ) : null}
+      {fontFailed ? (
+        <AppText style={styles.freeNote}>
+          Font file could not be loaded. Fell back to Inter.
+        </AppText>
+      ) : null}
       {exportMessage ? (
         <AppText accessibilityRole="status" style={styles.freeNote}>
           {exportMessage}

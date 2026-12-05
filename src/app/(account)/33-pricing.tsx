@@ -18,7 +18,7 @@ export default function PricingScreen() {
         <AppText style={styles.price}>US$4.99</AppText>
         <AppText style={styles.description}>Demo price — no real payment</AppText>
         <AppText style={styles.description}>Unlimited exports for 30 days</AppText>
-        <AppText style={styles.description}>No watermark, PDF and Word</AppText>
+        <AppText style={styles.description}>No watermark, PDF</AppText>
       </Card>
       <Card>
         <AppText style={styles.freeTitle}>Free</AppText>
