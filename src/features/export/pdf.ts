@@ -4,6 +4,49 @@ import { translateText, type Language } from '../../localization/messages';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Fonts } from '../../theme/typography';
+import { Asset } from 'expo-asset';
+import * as FileSystem from 'expo-file-system';
+import { fontLibrary } from '../../theme/fonts';
+
+const fontBase64Cache = new Map<string, string>();
+const failedFonts = new Set<string>();
+
+export async function preloadFontBase64(fontId: string): Promise<string | null> {
+  if (fontBase64Cache.has(fontId)) {
+    return fontBase64Cache.get(fontId)!;
+  }
+  if (failedFonts.has(fontId)) {
+    return null;
+  }
+  const fontDef = fontLibrary.find((f) => f.id === fontId);
+  if (!fontDef) {
+    failedFonts.add(fontId);
+    return null;
+  }
+  try {
+    const asset = Asset.fromModule(fontDef.asset);
+    if (!asset.localUri) {
+      await asset.downloadAsync();
+    }
+    const uri = asset.localUri || asset.uri;
+    if (!uri) {
+      throw new Error('No URI');
+    }
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    fontBase64Cache.set(fontId, base64);
+    return base64;
+  } catch (err) {
+    console.error(`Failed to load font base64 for ${fontId}:`, err);
+    failedFonts.add(fontId);
+    return null;
+  }
+}
+
+export function hasFontLoadFailed(fontId: string): boolean {
+  return failedFonts.has(fontId);
+}
 
 const accentColors: Record<ExportSettings['accentColor'], string> = {
   teal: Colors.primary,
@@ -132,21 +175,34 @@ export function createCvPdfHtml(
   const pagePadding = Spacing.large;
   const templateClass = settings.template.toLowerCase();
   const spacingClass = settings.spacing.toLowerCase();
-  const pdfFontMap: Record<string, string> = {
-    inter: "'Inter', Arial, sans-serif",
-    arimo: "'Arimo', Arial, sans-serif",
-    gelasio: "'Gelasio', Georgia, serif",
-    lora: "'Lora', Georgia, serif",
-    merriweather: "'Merriweather', Georgia, serif",
-    'source-sans-3': "'Source Sans 3', Arial, sans-serif",
-    'playfair-display': "'Playfair Display', Georgia, serif",
-  };
-  // TODO: Embed the chosen font file (${settings.fontId}) in the PDF later.
-  const pdfFontFamily = pdfFontMap[settings.fontId || 'inter'] || `'${Fonts.family.body}', Arial, sans-serif`;
-  const countryNote =
-    settings.country === 'German'
-      ? `<p class="secondary">${t('Photo and date of birth are shown in this preview. Include personal details only when appropriate for the role.')}</p>`
-      : '';
+  const fontId = settings.fontId || 'inter';
+  let activeFontId = fontId;
+  let base64 = fontBase64Cache.get(fontId);
+  if (!base64 && !failedFonts.has(fontId)) {
+    void preloadFontBase64(fontId);
+  }
+  if (!base64 && failedFonts.has(fontId)) {
+    activeFontId = 'inter';
+    base64 = fontBase64Cache.get('inter');
+    if (!base64 && !failedFonts.has('inter')) {
+      void preloadFontBase64('inter');
+    }
+  }
+  const fontDef = fontLibrary.find((f) => f.id === activeFontId) || fontLibrary[0];
+  const pdfFontFamily = `'${fontDef.name}', Arial, sans-serif`;
+  let fontFaceCss = '';
+  if (base64) {
+    fontFaceCss = `
+      @font-face {
+        font-family: '${fontDef.name}';
+        src: url(data:font/ttf;base64,${base64}) format('truetype');
+      }
+    `;
+  }
+  const showGermanDetails = settings.country === 'German';
+  const countryNote = showGermanDetails
+    ? `<p class="secondary">${t('Photo and date of birth are shown in this preview. Include personal details only when appropriate for the role.')}</p>`
+    : '';
 
   return `<!doctype html>
 <html lang="${languageCode}">
@@ -155,6 +211,7 @@ export function createCvPdfHtml(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${fullName}</title>
     <style>
+      ${fontFaceCss}
       @page { size: ${paperSize}; margin: ${pagePadding}px; }
       * { box-sizing: border-box; }
       body {
@@ -166,15 +223,14 @@ export function createCvPdfHtml(
       }
       header { border-bottom: 2px solid ${accent}; margin-bottom: ${sectionGap}px; padding-bottom: ${sectionGap / 2}px; }
       h1 { color: ${accent}; font-family: '${Fonts.family.heading}', Arial, sans-serif; font-size: ${nameFontSize}px; margin: 0 0 4px; }
-      h2 { border-bottom: 1px solid ${accent}; color: ${accent}; font-size: ${sectionFontSize}px; margin: ${contentGap}px 0 8px; padding-bottom: 3px; text-transform: uppercase; }
+      h2 { border-bottom: 1px solid ${accent}; color: ${accent}; font-size: ${sectionFontSize}px; margin: ${contentGap}px 0 8px; padding-bottom: 3px; text-transform: uppercase; break-after: avoid; page-break-after: avoid; }
       h3 { font-size: ${bodyFontSize}px; margin: 8px 0 2px; }
       p { margin: 3px 0 6px; overflow-wrap: anywhere; }
       ul { margin: 4px 0; padding-left: ${sectionGap}px; }
       li { margin: 2px 0; }
       .contact, .secondary, .entry-heading span { color: ${Colors.mutedText}; }
       .entry-heading { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px ${sectionGap / 2}px; justify-content: space-between; }
-      article { margin: 0 0 8px; page-break-inside: avoid; }
-      section { page-break-inside: avoid; }
+      article, section { margin: 0 0 8px; page-break-inside: avoid; break-inside: avoid; }
       .template-modern header { border-bottom: 0; border-left: 3px solid ${accent}; padding-left: ${Spacing.medium}px; }
       .template-compact h2 { margin-top: ${Spacing.small}px; }
       .template-academic header { text-align: center; }

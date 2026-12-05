@@ -372,7 +372,12 @@ const frenchMessages: Record<string, string> = {
     'Payez une seule fois. Aucun essai qui se renouvelle automatiquement.',
   'Demo price — no real payment': 'Prix de démonstration — aucun paiement réel',
   'Unlimited exports for 30 days': 'Exports illimités pendant 30 jours',
-  'No watermark, PDF and Word': 'Sans filigrane, en PDF et Word',
+  'No watermark, PDF': 'Sans filigrane, en PDF',
+  'Word (coming soon)': 'Word (bientôt disponible)',
+  'ATS-safe mode uses a simple layout. No tool can guarantee a particular employer\'s system will read it.':
+    'Le mode compatible ATS utilise une mise en page simple. Aucun outil ne peut garantir qu’un employeur le lira.',
+  'Font file could not be loaded. Fell back to Inter.':
+    'Impossible de charger le fichier de police. Utilisation de la police Inter par défaut.',
   Free: 'Gratuit',
   'Build and preview. Exports have a watermark.':
     'Créez et prévisualisez. Les exports comportent un filigrane.',
