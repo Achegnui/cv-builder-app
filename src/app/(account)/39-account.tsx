@@ -7,6 +7,7 @@ import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/compo
 import { sampleCvs, sampleHealthIssues, sampleVaultFacts } from '@/dev/sampleData';
 import { useSession, useAuthActions } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
+import { supabase } from '@/lib/supabase';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function AccountScreen() {
@@ -18,6 +19,7 @@ export default function AccountScreen() {
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [testStatus, setTestStatus] = useState<string | null>(null);
 
   const saveName = () => {
     const normalizedName = name.trim();
@@ -76,6 +78,48 @@ export default function AccountScreen() {
       <PressablePasswordRow />
       {__DEV__ ? (
         <>
+          <Pressable
+            accessibilityLabel="Test connection. Dev build only"
+            accessibilityRole="button"
+            onPress={async () => {
+              setTestStatus('Testing…');
+              try {
+                const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+                if (sessionError) {
+                  setTestStatus((sessionError as any).message);
+                  return;
+                }
+                const session = sessionData?.session;
+
+                const { data, error } = await supabase.from('profiles').select('id').limit(1);
+                const pgError = error as any;
+
+                if (!session) {
+                  if ((!data || data.length === 0) || pgError?.code === '42501' || pgError?.code === 42501) {
+                    setTestStatus('Connected (not signed in)');
+                  } else if (pgError) {
+                    setTestStatus(pgError.message);
+                  } else {
+                    setTestStatus('Connected (not signed in)');
+                  }
+                } else {
+                  if (data && data.length > 0) {
+                    setTestStatus('Connected as signed-in user');
+                  } else {
+                    setTestStatus(pgError?.message ?? 'Empty result');
+                  }
+                }
+              } catch (err: any) {
+                setTestStatus(err?.message ?? String(err));
+              }
+            }}
+            style={styles.passwordRow}>
+            <View style={styles.passwordCopy}>
+              <AppText style={styles.sectionTitle}>Test connection</AppText>
+              <AppText style={styles.helperText}>{testStatus ?? 'Test Supabase connection'}</AppText>
+            </View>
+            <AppText style={styles.chevron}>›</AppText>
+          </Pressable>
           <Pressable
             accessibilityLabel="Load sample data. Dev build only"
             accessibilityRole="button"
