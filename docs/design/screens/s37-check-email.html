@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Check your email</title>
+<html lang="en"><head><meta charset="utf-8"><title>Enter reset code</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Space+Grotesk:wght@700&family=Lora:wght@500&family=Merriweather:wght@400&family=Roboto:wght@500&family=Source+Sans+3:wght@500&family=Playfair+Display:wght@500&display=swap">
 <style>
 body{margin:0}
@@ -49,7 +49,43 @@ a.lk{color:#0E6B5C;font-weight:700;text-decoration:none}
 .tour button{width:auto;height:44px;padding:0 20px}
 .skip{color:#4F605B;font:600 14px Inter,sans-serif}
 .ring{position:absolute;border-radius:24px;border:2px solid #F7C873;opacity:.5}
+.seg{display:flex;background:#E8F1EE;border-radius:24px;padding:4px}
+.seg span{flex:1;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font:600 13px Inter,sans-serif;color:#0A4F43}
+.seg span.on{background:#0E6B5C;color:#fff}
+.chip{height:40px;border-radius:20px;padding:0 16px;background:#E8F1EE;color:#0A4F43;display:inline-flex;align-items:center;font:600 14px Inter,sans-serif}
+.chip.on{background:#0E6B5C;color:#fff}
+.dot{width:36px;height:36px;border-radius:18px;border:2px solid #fff;box-shadow:0 0 0 2px #BFD0CA}
+.dot.on{box-shadow:0 0 0 2px #0E6B5C}
+.tg{width:52px;height:30px;border-radius:15px;background:#0E6B5C;position:relative;flex:none}
+.tg i{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff}
+.tg.off{background:#BFD0CA}.tg.off i{right:auto;left:3px}
+.cb{width:24px;height:24px;border-radius:7px;border:2px solid #BFD0CA;background:#fff;flex:none;display:flex;align-items:center;justify-content:center}
+.cb.on{background:#0E6B5C;border-color:#0E6B5C}
+.it{display:flex;gap:12px;align-items:flex-start}
+.upl{border:2px dashed #BFD0CA;border-radius:20px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:#fff}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cl{border-radius:12px;padding:10px;font-size:13px;line-height:1.35;font-weight:600}
+.rq{background:#fff;border:1px solid #D3DED9}
+.sok{background:#D5EFE6;color:#0A4F43}.spt{background:#FBEBC8;color:#5A3E00}.sgp{background:#FCE3D6;color:#8A2C0A}
+.lb{font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4F605B}
+.fc{background:#fff;border:1px solid #D3DED9;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;min-height:56px;box-sizing:border-box}
+.fc.on{border:2px solid #0E6B5C;background:#E8F1EE}
+.fc b{font-size:20px;font-weight:500}
+.tag{font:600 11px Inter,sans-serif;border-radius:99px;padding:4px 9px;background:#D5EFE6;color:#0A4F43}
+.tag.am{background:#FBEBC8;color:#5A3E00}
+.pill{background:#E8F1EE;color:#0A4F43;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;align-self:flex-start}
+.price{font:700 34px 'Space Grotesk',sans-serif}
+.opt{border:2px solid #BFD0CA;border-radius:18px;background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.opt.on{border-color:#0E6B5C;background:#E8F1EE}
+.opt.off{opacity:.55}
+.num{width:28px;height:28px;border-radius:14px;background:#0E6B5C;color:#fff;font:700 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+button.dis{opacity:.55}
+.otp{display:flex;gap:8px}
+.otp span{flex:1;height:60px;border:1.5px solid #BFD0CA;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font:700 26px 'Space Grotesk',sans-serif;color:#12201D}
+.otp span.on{border:2px solid #0E6B5C}
+.otp.err span{border:2px solid #C2410C;background:#FCE3D6}
+.errt{color:#8A2C0A;font-weight:600;font-size:14px}
 </style></head>
 <body>
-<div class="s"><div class="circle"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0A4F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h1 class="ctr">Check your email</h1><p class="ctr">We sent a reset link to alex@example.com. Open it on this phone to choose a new password.</p><div class="sp"><button>Open email app</button><button class="g">Resend link</button><p class="ctr"><a class="lk" href="#">Back to log in</a></p></div></div>
+<div class="s"><a class="bk" href="#" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Enter your reset code</h1><p>If an account exists for alex@example.com, we sent a 6-digit code. It works for 10 minutes.</p><p class="lb">Reset code</p><div class="otp " role="group" aria-label="6-digit code"><span>4</span><span class="on"></span><span></span><span></span><span></span><span></span></div><button>Verify code</button><div class="sp"><p class="ctr">Did not get it? Resend in 45 seconds</p><p class="ctr"><a class="lk" href="#">Back to log in</a></p></div></div>
 </body></html>

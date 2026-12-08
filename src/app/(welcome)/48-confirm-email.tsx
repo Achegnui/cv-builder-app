@@ -34,10 +34,14 @@ export default function ConfirmEmailScreen() {
     }
   };
 
-  const handleResend = () => {
-    void resendConfirmation();
-    setCooldown(30);
-    setMessage(t('Verification email resent.'));
+  const handleResend = async () => {
+    try {
+      await resendConfirmation();
+      setCooldown(30);
+      setMessage(t('Verification email resent.'));
+    } catch (error: any) {
+      setMessage(error?.message || t('Could not resend confirmation email. Please try again.'));
+    }
   };
 
   const handleUseDifferentEmail = () => {
@@ -45,15 +49,6 @@ export default function ConfirmEmailScreen() {
       pathname: '/(welcome)/04-sign-up',
       params: { email },
     } as any);
-  };
-
-  const simulateConfirm = () => {
-    void confirmEmail();
-    router.replace('/(welcome)/49-email-confirmed' as any);
-  };
-
-  const simulateExpired = () => {
-    router.replace('/(welcome)/51-link-expired' as any);
   };
 
   return (
@@ -82,7 +77,7 @@ export default function ConfirmEmailScreen() {
             disabled={cooldown > 0}
             label={cooldown > 0 ? t(`You can resend in ${cooldown} seconds`) : t('Resend email')}
             variant="ghost"
-            onPress={handleResend}
+            onPress={() => { void handleResend(); }}
           />
           {message ? (
             <AppText accessibilityRole="alert" style={styles.message}>
@@ -95,24 +90,6 @@ export default function ConfirmEmailScreen() {
             onPress={handleUseDifferentEmail}
           />
         </View>
-
-        {__DEV__ ? (
-          <View style={styles.devSection}>
-            <AppText style={styles.devTitle}>DEV ONLY</AppText>
-            <View style={styles.devButtons}>
-              <Button
-                label={t('Simulate: open confirmation link')}
-                variant="ghost"
-                onPress={simulateConfirm}
-              />
-              <Button
-                label={t('Simulate: expired link')}
-                variant="ghost"
-                onPress={simulateExpired}
-              />
-            </View>
-          </View>
-        ) : null}
       </View>
     </OnboardingScreen>
   );

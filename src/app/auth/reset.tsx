@@ -1,23 +1,27 @@
 import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LoadingState } from '@/components';
-import { useAuthActions } from '@/data/hooks';
+import { supabase } from '@/lib/supabase';
 
 export default function AuthResetRoute() {
-  const { token } = useLocalSearchParams<{ token?: string }>();
-  const { verifyToken } = useAuthActions();
+  const { code, error: routeError } = useLocalSearchParams<{ code?: string; error?: string }>();
 
   useEffect(() => {
-    async function check() {
-      const isValid = await verifyToken(token || '');
-      if (isValid) {
-        router.replace('/(welcome)/50-set-new-password' as any);
-      } else {
+    async function verify() {
+      if (routeError || !code) {
         router.replace('/(welcome)/51-link-expired' as any);
+        return;
+      }
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        router.replace('/(welcome)/51-link-expired' as any);
+      } else {
+        router.replace('/(welcome)/50-set-new-password' as any);
       }
     }
-    void check();
-  }, [token, verifyToken]);
+    void verify();
+  }, [code, routeError]);
 
   return <LoadingState label="Verifying link…" />;
 }
+

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Confirm your email</title>
+<html lang="en"><head><meta charset="utf-8"><title>Enter your code</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Space+Grotesk:wght@700&family=Lora:wght@500&family=Merriweather:wght@400&family=Roboto:wght@500&family=Source+Sans+3:wght@500&family=Playfair+Display:wght@500&display=swap">
 <style>
 body{margin:0}
@@ -80,7 +80,12 @@ a.lk{color:#0E6B5C;font-weight:700;text-decoration:none}
 .opt.off{opacity:.55}
 .num{width:28px;height:28px;border-radius:14px;background:#0E6B5C;color:#fff;font:700 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
 button.dis{opacity:.55}
+.otp{display:flex;gap:8px}
+.otp span{flex:1;height:60px;border:1.5px solid #BFD0CA;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font:700 26px 'Space Grotesk',sans-serif;color:#12201D}
+.otp span.on{border:2px solid #0E6B5C}
+.otp.err span{border:2px solid #C2410C;background:#FCE3D6}
+.errt{color:#8A2C0A;font-weight:600;font-size:14px}
 </style></head>
 <body>
-<div class="s"><div class="circle" style="background:#D5EFE6"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0A4F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h1 class="ctr">Confirm your email</h1><p class="ctr">We sent a link to alex@example.com. Open it on this phone to finish creating your account.</p><div class="hint"><p>Check your spam folder if you do not see it.</p></div><div class="sp"><button>Open email app</button><button class="g">Resend email</button><p class="ctr">You can resend in 30 seconds</p><p class="ctr"><a class="lk" href="#">Use a different email</a></p></div></div>
+<div class="s"><h1 style="margin-top:20px">Enter your code</h1><p>We sent a 6-digit code to alex@example.com. It works for 10 minutes.</p><p class="lb">Verification code</p><div class="otp " role="group" aria-label="6-digit code"><span>4</span><span>8</span><span>2</span><span class="on"></span><span></span><span></span></div><button>Confirm</button><div class="hint"><p>Check your spam folder if you do not see it.</p></div><div class="sp"><p class="ctr">Did not get it? Resend in 45 seconds</p><p class="ctr"><a class="lk" href="#">Use a different email</a></p></div></div>
 </body></html>

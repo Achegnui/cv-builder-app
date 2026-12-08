@@ -1,4 +1,4 @@
-# Design text for all 53 screens (390 x 844)
+# Design text for all 54 screens (390 x 844)
 Colors: teal #0E6B5C, mint #E8F1EE, amber #F7C873, ink #12201D, alert #C2410C. Fonts: Space Grotesk (headings), Inter (body).
 
 ## s01-splash
@@ -36,9 +36,9 @@ Already have an account? Log in
 
 ## s05-reset
 Reset your password
-Enter your email and we will send a secure link.
+Enter your email and we will send you a 6-digit code.
 Email
-Send reset link
+Send code
 Back to log in
 
 ## s06-dashboard
@@ -396,10 +396,12 @@ Log in
 New here? Create an account
 
 ## s37-check-email
-Check your email
-We sent a reset link to alex@example.com. Open it on this phone to choose a new password.
-Open email app
-Resend link
+Enter your reset code
+If an account exists for alex@example.com, we sent a 6-digit code. It works for 10 minutes.
+RESET CODE
+4
+Verify code
+Did not get it? Resend in 45 seconds
 Back to log in
 
 ## s38-cv-detail
@@ -566,12 +568,15 @@ Tailor my CV
 Change job
 
 ## s48-confirm-email
-Confirm your email
-We sent a link to alex@example.com. Open it on this phone to finish creating your account.
+Enter your code
+We sent a 6-digit code to alex@example.com. It works for 10 minutes.
+VERIFICATION CODE
+4
+8
+2
+Confirm
 Check your spam folder if you do not see it.
-Open email app
-Resend email
-You can resend in 30 seconds
+Did not get it? Resend in 45 seconds
 Use a different email
 
 ## s49-email-confirmed
@@ -588,9 +593,9 @@ Use at least 8 characters, with letters and numbers.
 Save new password
 
 ## s51-link-expired
-This link has expired
-Links work once and only for a short time. Ask for a new one.
-Send a new link
+This code has expired
+Codes work once and only for a short time. Ask for a new one.
+Send a new code
 Back to log in
 
 ## s52-waiting-payment
@@ -613,3 +618,18 @@ The request expired or was declined. If money left your account, contact support
 Reference: [REFERENCE]
 Try again
 Change number
+
+## s54-code-wrong
+Enter your code
+We sent a 6-digit code to alex@example.com. It works for 10 minutes.
+VERIFICATION CODE
+4
+8
+2
+9
+1
+3
+That code is wrong or has expired. Check it and try again.
+Confirm
+Send a new code
+Use a different email
