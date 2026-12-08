@@ -48,4 +48,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Added self-naming for CVs on New CV screen (08) with React Hook Form and Zod validation (1-60 characters, required), decoupled name from format choice, added rename dialog/row on CV detail screen (38) via `cvRepo.updateCv`, sequential duplicate naming (`<name> (copy)`, `(copy 2)`), and sanitized PDF file exports based on CV name.
 - Connected Supabase (`src/lib/supabase.ts`) with PKCE flow, encrypted session storage (AsyncStorage + SecureStore with AES-CTR via `aes-js`), AppState-driven auto-refresh control, `.env.example`, and a dev-only "Test connection" row on the Account screen.
 
+- Replaced mock authentication with Supabase Auth (`src/lib/supabase.ts`), supporting sign-up with email confirmation, sign-in with password, password reset, deep linking for confirmation and reset (`auth/confirm`, `auth/reset`), session subscription via root layout, profile caching from database trigger, logout and account deletion clearing local stores and server rows.
+
 

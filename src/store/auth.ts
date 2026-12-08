@@ -29,18 +29,20 @@ type AuthState = {
   hasCompletedProfileSetup: boolean;
   hasHydrated: boolean;
   hydrationError: boolean;
-  signUp: (name: string, email: string) => void;
-  logIn: (email: string, password: string) => boolean;
-  logOut: () => void;
+  setUser: (user: AuthUser | null) => void;
+  setIsLoggedIn: (isLoggedIn: boolean) => void;
   deleteAccount: () => void;
   setHasSeenTour: (hasSeenTour: boolean) => void;
   setHasCompletedProfileSetup: (hasCompletedProfileSetup: boolean) => void;
   updateProfile: (profile: Partial<Pick<AuthUser, 'name' | 'email' | 'photoUri'>>) => void;
-  requestReset: (email: string) => void;
+  signUp: (name: string, email: string) => void;
+  logIn: (email: string, password: string) => boolean;
+  logOut: () => void;
   confirmEmail: () => void;
   verifyToken: (token: string) => boolean;
   resendConfirmation: () => void;
   resetPassword: (password: string) => void;
+  requestReset: (email: string) => void;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -52,35 +54,8 @@ export const useAuthStore = create<AuthState>()(
       hasCompletedProfileSetup: false,
       hasHydrated: false,
       hydrationError: false,
-      // TODO: Replace this device-local mock with a real auth provider before production.
-      signUp: (name, email) => {
-        const now = new Date().toISOString();
-        set({
-          user: {
-            id: `user-${Date.now()}`,
-            createdAt: now,
-            updatedAt: now,
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            photoUri: null,
-            emailConfirmed: false,
-          },
-          isLoggedIn: true,
-          hasCompletedProfileSetup: false,
-        });
-      },
-      logIn: (email, password) => {
-        const registeredUser = get().user;
-        const canLogIn =
-          registeredUser?.email === email.trim().toLowerCase() && password.length >= 8;
-
-        if (canLogIn) {
-          set({ isLoggedIn: true });
-        }
-
-        return canLogIn;
-      },
-      logOut: () => set({ isLoggedIn: false }),
+      setUser: (user) => set({ user, isLoggedIn: !!user }),
+      setIsLoggedIn: (isLoggedIn) => set({ isLoggedIn }),
       deleteAccount: () =>
         set({
           user: null,
@@ -94,14 +69,25 @@ export const useAuthStore = create<AuthState>()(
         set((state) => ({
           user: state.user ? { ...state.user, ...profile, updatedAt: new Date().toISOString() } : null,
         })),
-      requestReset: (_email) => undefined,
-      confirmEmail: () =>
-        set((state) => ({
-          user: state.user ? { ...state.user, emailConfirmed: true, updatedAt: new Date().toISOString() } : null,
-        })),
+      signUp: (name, email) => {
+        const now = new Date().toISOString();
+        set({
+          user: { id: `user-${Date.now()}`, createdAt: now, updatedAt: now, name: name.trim(), email: email.trim().toLowerCase(), photoUri: null, emailConfirmed: false },
+          isLoggedIn: true, hasCompletedProfileSetup: false,
+        });
+      },
+      logIn: (email, password) => {
+        const registeredUser = get().user;
+        const canLogIn = registeredUser?.email === email.trim().toLowerCase() && password.length >= 8;
+        if (canLogIn) set({ isLoggedIn: true });
+        return canLogIn;
+      },
+      logOut: () => set({ isLoggedIn: false }),
+      requestReset: () => {},
+      confirmEmail: () => set((state) => ({ user: state.user ? { ...state.user, emailConfirmed: true } : null })),
       verifyToken: (token) => token === 'valid',
-      resendConfirmation: () => undefined,
-      resetPassword: (_password) => undefined,
+      resendConfirmation: () => {},
+      resetPassword: () => {},
     }),
     {
       name: '@cv-builder/auth',
@@ -140,3 +126,4 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+

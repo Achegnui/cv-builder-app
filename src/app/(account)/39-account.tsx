@@ -21,7 +21,7 @@ export default function AccountScreen() {
   const [saved, setSaved] = useState(false);
   const [testStatus, setTestStatus] = useState<string | null>(null);
 
-  const saveName = () => {
+  const saveName = async () => {
     const normalizedName = name.trim();
     if (normalizedName.length < 2) {
       setNameError('Enter a name with at least 2 characters.');
@@ -29,9 +29,14 @@ export default function AccountScreen() {
       return;
     }
 
-    updateProfile({ name: normalizedName });
-    setNameError('');
-    setSaved(true);
+    try {
+      await updateProfile({ name: normalizedName });
+      setNameError('');
+      setSaved(true);
+    } catch (error) {
+      console.error('Could not update name:', error);
+      setNameError('Could not save name. Please try again.');
+    }
   };
 
   const deleteData = async () => {

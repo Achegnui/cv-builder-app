@@ -24,15 +24,15 @@ export default function SignUpScreen() {
     defaultValues: { name: '', email: prefillEmail, password: '', confirmPassword: '' },
   });
 
-  const onSubmit = handleSubmit(async ({ name, email }) => {
+  const onSubmit = handleSubmit(async ({ name, email, password }) => {
     try {
-      await signUp({ name, email });
+      await signUp({ name, email, password });
       router.replace('/(welcome)/48-confirm-email' as any);
-    } catch (error) {
-      console.error('Could not create the local account:', error);
+    } catch (error: any) {
+      console.error('Could not create the account:', error);
       setError('root', {
         type: 'server',
-        message: 'We could not create your account. Please try again.',
+        message: error?.message || 'We could not create your account. Please try again.',
       });
     }
   });

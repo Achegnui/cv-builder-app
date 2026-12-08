@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { ErrorState, LoadingState } from '@/components';
 import { useLanguage, useSession } from '@/data/hooks';
 import { fontAssets } from '@/theme';
+import { supabase } from '@/lib/supabase';
+import { useAuthStore } from '@/store/auth';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -55,6 +57,32 @@ export default function RootLayout() {
   const [languageReady, setLanguageReady] = useState(false);
   const [languageError, setLanguageError] = useState(false);
   const [languageAttempt, setLanguageAttempt] = useState(0);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        const su = session.user;
+        const isConfirmed = !!su.email_confirmed_at;
+        const { data: profile } = await supabase.from('profiles').select('*').eq('id', su.id).single();
+        useAuthStore.setState({
+          user: {
+            id: su.id,
+            email: su.email || '',
+            name: (profile as any)?.display_name || su.user_metadata?.full_name || '',
+            photoUri: (profile as any)?.photo_url || null,
+            emailConfirmed: isConfirmed,
+            createdAt: su.created_at,
+          },
+          isLoggedIn: true,
+        });
+      } else {
+        useAuthStore.setState({ user: null, isLoggedIn: false });
+      }
+    });
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -128,6 +156,7 @@ export default function RootLayout() {
     </>
   );
 }
+
 
 
 

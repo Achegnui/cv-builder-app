@@ -39,16 +39,15 @@ export default function LogInScreen() {
         router.replace(hasCompletedProfileSetup ? '/(tabs)/home' : ('/(welcome)/43-profile-setup' as any));
         return;
       }
-
+    } catch (error: any) {
+      const message = error?.message || 'We could not log you in. Please try again.';
+      if (message.includes('Please confirm your email first')) {
+        router.replace('/(welcome)/48-confirm-email' as any);
+        return;
+      }
       setError('password', {
         type: 'validate',
-        message: 'No account was found for this email on this device.',
-      });
-    } catch (error) {
-      console.error('Could not log in to the local account:', error);
-      setError('root', {
-        type: 'server',
-        message: 'We could not log you in. Please try again.',
+        message,
       });
     }
   });

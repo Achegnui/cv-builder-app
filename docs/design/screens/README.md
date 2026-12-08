@@ -1,4 +1,4 @@
-# Per-screen designs (53)
+# Per-screen designs (54)
 One small HTML file per screen, 390 x 844. Attach only the files for the screens you are building.
 
 - s01-splash (Splash)
@@ -37,7 +37,7 @@ One small HTML file per screen, 390 x 844. Attach only the files for the screens
 - s34-checkout (Checkout)
 - s35-settings (Me)
 - s36-login (Log in)
-- s37-check-email (Check your email)
+- s37-check-email (Enter reset code)
 - s38-cv-detail (CV detail)
 - s39-account (Account)
 - s40-privacy (Privacy)
@@ -48,9 +48,10 @@ One small HTML file per screen, 390 x 844. Attach only the files for the screens
 - s45-review-import (Review import)
 - s46-fonts (Font library)
 - s47-compare (Compare with a job)
-- s48-confirm-email (Confirm your email)
+- s48-confirm-email (Enter your code)
 - s49-email-confirmed (Email confirmed)
 - s50-new-password (Set new password)
-- s51-link-expired (Link expired)
+- s51-link-expired (Code expired)
 - s52-waiting-payment (Waiting for payment)
 - s53-payment-failed (Payment not completed)
+- s54-code-wrong (Wrong code)
