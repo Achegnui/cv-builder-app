@@ -11,6 +11,8 @@ export { ExportPreview } from './export-preview';
 export { Icon } from './icon';
 export { LoadingState } from './loading-state';
 export { OnboardingScreen } from './onboarding-screen';
+export { OtpInput } from './otp-input';
+
 export { ProfileFormField } from './profile-form-field';
 export { ScreenHeader } from './screen-header';
 export { StatusTag } from './status-tag';

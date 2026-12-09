@@ -21,17 +21,21 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 function RouteGuard() {
   const { isLoggedIn, user } = useSession();
+  const recoveryInProgress = useAuthStore((state) => state.recoveryInProgress);
   const pathname = usePathname();
 
   useEffect(() => {
+    if (recoveryInProgress) {
+      if (!pathname.includes('50-set-new-password')) {
+        router.replace('/(welcome)/50-set-new-password' as any);
+      }
+      return;
+    }
+
     if (isLoggedIn && user && user.emailConfirmed === false) {
       const allowed =
         pathname.includes('48-confirm-email') ||
         pathname.includes('49-email-confirmed') ||
-        pathname.includes('50-set-new-password') ||
-        pathname.includes('51-link-expired') ||
-        pathname.includes('auth/confirm') ||
-        pathname.includes('auth/reset') ||
         pathname.includes('01-splash') ||
         pathname === '/' ||
         pathname === '';
@@ -39,7 +43,7 @@ function RouteGuard() {
         router.replace('/(welcome)/48-confirm-email' as any);
       }
     }
-  }, [isLoggedIn, user, pathname]);
+  }, [isLoggedIn, user, pathname, recoveryInProgress]);
 
   return null;
 }

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
@@ -8,6 +8,15 @@ import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function LinkExpiredScreen() {
   const t = useTranslate();
+  const { email: routeEmail } = useLocalSearchParams<{ email?: string }>();
+  const email = typeof routeEmail === 'string' ? routeEmail : '';
+
+  const handleSendNewCode = () => {
+    router.replace({
+      pathname: '/(welcome)/05-reset',
+      params: email ? { email } : undefined,
+    } as any);
+  };
 
   return (
     <OnboardingScreen>
@@ -16,15 +25,15 @@ export default function LinkExpiredScreen() {
           <Icon icon={AlertTriangle} color={Colors.alertText} size={Spacing.iconSize * 2} />
         </View>
         <AppText accessibilityRole="header" style={styles.title}>
-          {t('This link has expired')}
+          {t('This code has expired')}
         </AppText>
         <AppText style={styles.description}>
-          {t('Links work once and only for a short time. Ask for a new one.')}
+          {t('Codes work once and only for a short time. Ask for a new one.')}
         </AppText>
         <View style={styles.actions}>
           <Button
-            label={t('Send a new link')}
-            onPress={() => router.replace('/(welcome)/05-reset')}
+            label={t('Send a new code')}
+            onPress={handleSendNewCode}
           />
           <Button
             label={t('Back to log in')}

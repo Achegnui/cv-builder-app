@@ -27,7 +27,10 @@ export default function SignUpScreen() {
   const onSubmit = handleSubmit(async ({ name, email, password }) => {
     try {
       await signUp({ name, email, password });
-      router.replace('/(welcome)/48-confirm-email' as any);
+      router.replace({
+        pathname: '/(welcome)/48-confirm-email',
+        params: { email: email.trim() },
+      } as any);
     } catch (error: any) {
       console.error('Could not create the account:', error);
       setError('root', {

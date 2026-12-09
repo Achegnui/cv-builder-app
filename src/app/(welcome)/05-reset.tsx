@@ -1,49 +1,50 @@
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { AuthTextField, Button, OnboardingScreen } from '@/components';
+import { AuthTextField, Button, OnboardingScreen, ScreenHeader } from '@/components';
 import { resetPasswordSchema, type ResetPasswordForm } from '@/features/auth/schemas';
 import { useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ResetScreen() {
   const { requestPasswordReset } = useAuthActions();
+  const { email: routeEmail } = useLocalSearchParams<{ email?: string }>();
+  const prefillEmail = typeof routeEmail === 'string' ? routeEmail : '';
+
   const {
     control,
     handleSubmit,
-    setError,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordForm>({
     resolver: zodResolver(resetPasswordSchema),
-    defaultValues: { email: '' },
+    defaultValues: { email: prefillEmail },
   });
 
   const onSubmit = handleSubmit(async ({ email }) => {
     try {
       await requestPasswordReset(email);
-      router.push({
-        pathname: '/(welcome)/37-check-email',
-        params: { email: email.trim() },
-      });
-    } catch (error) {
-      console.error('Could not start the mock password reset:', error);
-      setError('root', {
-        type: 'server',
-        message: 'We could not prepare the reset email. Please try again.',
-      });
+    } catch {
+      // Never reveal whether an account exists
     }
+    router.push({
+      pathname: '/(welcome)/37-check-email',
+      params: { email: email.trim() },
+    });
   });
 
   return (
     <OnboardingScreen>
+      <ScreenHeader onBack={() => router.back()} title="" />
       <View style={styles.intro}>
         <AppText accessibilityRole="header" style={styles.title}>
           Reset your password
         </AppText>
-        <AppText style={styles.subtitle}>Enter your email and we will send a secure link.</AppText>
+        <AppText style={styles.subtitle}>
+          Enter your email and we will send you a 6-digit code.
+        </AppText>
       </View>
 
       <Controller
@@ -72,7 +73,7 @@ export default function ResetScreen() {
       ) : null}
       <Button
         disabled={isSubmitting}
-        label={isSubmitting ? 'Sending…' : 'Send reset link'}
+        label={isSubmitting ? 'Sending…' : 'Send code'}
         onPress={() => {
           void onSubmit();
         }}
@@ -92,7 +93,7 @@ export default function ResetScreen() {
 const styles = StyleSheet.create({
   intro: {
     gap: Spacing.small,
-    marginTop: Spacing.sectionGap,
+    marginTop: Spacing.small,
     marginBottom: Spacing.small,
   },
   title: {
@@ -117,4 +118,5 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.bodySmall,
   },
 });
+
 

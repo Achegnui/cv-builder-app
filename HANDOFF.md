@@ -50,4 +50,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Replaced mock authentication with Supabase Auth (`src/lib/supabase.ts`), supporting sign-up with email confirmation, sign-in with password, password reset, deep linking for confirmation and reset (`auth/confirm`, `auth/reset`), session subscription via root layout, profile caching from database trigger, logout and account deletion clearing local stores and server rows.
 
+- Switched email confirmation and password reset from deep links to 6-digit OTP codes via Supabase verifyOtp. Changed flowType to implicit, created OtpInput component, updated screens 04, 05, 36, 37, 48, 50, and 51, added recoveryInProgress route guard, and removed link routes and simulation buttons.
+
 

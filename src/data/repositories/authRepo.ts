@@ -5,7 +5,6 @@ import { localVaultRepo } from './vaultRepo';
 import { localJobRepo } from './jobRepo';
 import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
-import * as Linking from 'expo-linking';
 
 export interface AuthRepo {
   getSession(): Promise<{ user: AuthUser | null; isLoggedIn: boolean; hasSeenTour: boolean; hasCompletedProfileSetup: boolean }>;
@@ -18,7 +17,8 @@ export interface AuthRepo {
   deleteAllUserData(): Promise<void>;
   confirmEmail(): Promise<void>;
   verifyToken(token: string): Promise<boolean>;
-  resendConfirmation(): Promise<void>;
+  verifyOtp(email: string, token: string, type: 'signup' | 'recovery'): Promise<any>;
+  resendConfirmation(emailArg?: string): Promise<void>;
   resetPassword(password: string): Promise<void>;
 }
 
@@ -40,14 +40,8 @@ export const localAuthRepo: AuthRepo = {
     const name = typeof input === 'object' && input !== null ? input.name : (input ?? '');
     const email = typeof input === 'object' && input !== null ? input.email : (emailArg ?? '');
     const password = typeof input === 'object' && input !== null ? (input as any).password : (passwordArg ?? '');
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: Linking.createURL('auth/confirm') } });
+    const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
     if (error) throw error;
-    if (data.user) {
-      useAuthStore.setState({
-        user: { id: data.user.id, email: data.user.email || email, name, photoUri: null, emailConfirmed: !!data.user.email_confirmed_at, createdAt: data.user.created_at },
-        isLoggedIn: true, hasCompletedProfileSetup: false,
-      });
-    }
   },
   async logIn(input, passwordArg) {
     const email = typeof input === 'object' && input !== null ? input.email : input;
@@ -55,12 +49,12 @@ export const localAuthRepo: AuthRepo = {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       if (error.message.includes('Invalid login credentials')) throw new Error('Invalid email or password.');
-      if (error.message.toLowerCase().includes('confirm')) throw new Error('Please confirm your email first');
+      if (error.message.toLowerCase().includes('confirm') || error.message.toLowerCase().includes('email not confirmed')) throw new Error('Email not confirmed');
       throw new Error(error.message);
     }
     const su = data.user;
     if (!su) return false;
-    if (!su.email_confirmed_at) throw new Error('Please confirm your email first');
+    if (!su.email_confirmed_at) throw new Error('Email not confirmed');
     const { data: profile } = await supabase.from('profiles').select('*').eq('id', su.id).single();
     useAuthStore.setState({
       user: { id: su.id, email: su.email || '', name: (profile as any)?.display_name || su.user_metadata?.full_name || '', photoUri: (profile as any)?.photo_url || null, emailConfirmed: !!su.email_confirmed_at, createdAt: su.created_at },
@@ -82,7 +76,16 @@ export const localAuthRepo: AuthRepo = {
     useAuthStore.getState().updateProfile(patch);
   },
   async requestPasswordReset(email) {
-    try { await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: Linking.createURL('auth/reset') }); } catch {}
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+      if (error) {
+        if (error.message.toLowerCase().includes('rate limit') || error.status === 429) {
+          throw new Error('Please wait a moment before asking again.');
+        }
+      }
+    } catch (e: any) {
+      if (e?.message?.includes('Please wait')) throw e;
+    }
   },
   async markTourSeen() { useAuthStore.getState().setHasSeenTour(true); },
   async confirmEmail() {
@@ -90,12 +93,22 @@ export const localAuthRepo: AuthRepo = {
     if (u) useAuthStore.setState({ user: { ...u, emailConfirmed: true, updatedAt: new Date().toISOString() } });
   },
   async verifyToken(_token) { return true; },
-  async resendConfirmation() {
-    const email = useAuthStore.getState().user?.email;
-    if (!email) return;
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: Linking.createURL('auth/confirm') } });
+  async verifyOtp(email, token, type) {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type });
     if (error) {
-      if (error.message.toLowerCase().includes('rate limit') || error.status === 429) throw new Error('Too many requests. Please wait before requesting another confirmation email.');
+      if (error.message.toLowerCase().includes('rate limit') || error.status === 429) {
+        throw new Error('Please wait a moment before asking again.');
+      }
+      throw error;
+    }
+    return data;
+  },
+  async resendConfirmation(emailArg) {
+    const email = emailArg || useAuthStore.getState().user?.email;
+    if (!email) return;
+    const { error } = await supabase.auth.resend({ type: 'signup', email });
+    if (error) {
+      if (error.message.toLowerCase().includes('rate limit') || error.status === 429) throw new Error('Please wait a moment before asking again.');
       throw error;
     }
   },
