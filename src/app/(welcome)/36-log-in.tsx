@@ -33,7 +33,10 @@ export default function LogInScreen() {
       if (success) {
         const currentUser = useAuthStore.getState().user;
         if (currentUser && currentUser.emailConfirmed === false) {
-          router.replace('/(welcome)/48-confirm-email' as any);
+          router.replace({
+            pathname: '/(welcome)/48-confirm-email',
+            params: { email: email.trim(), message: 'Enter the code we sent, or ask for a new one.' },
+          } as any);
           return;
         }
         router.replace(hasCompletedProfileSetup ? '/(tabs)/home' : ('/(welcome)/43-profile-setup' as any));
@@ -41,8 +44,11 @@ export default function LogInScreen() {
       }
     } catch (error: any) {
       const message = error?.message || 'We could not log you in. Please try again.';
-      if (message.includes('Please confirm your email first')) {
-        router.replace('/(welcome)/48-confirm-email' as any);
+      if (message.toLowerCase().includes('confirm') || message.toLowerCase().includes('email not confirmed')) {
+        router.replace({
+          pathname: '/(welcome)/48-confirm-email',
+          params: { email: email.trim(), message: 'Enter the code we sent, or ask for a new one.' },
+        } as any);
         return;
       }
       setError('password', {

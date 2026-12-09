@@ -39,6 +39,7 @@ export function useAuthActions() {
     requestReset: localAuthRepo.requestPasswordReset,
     confirmEmail: localAuthRepo.confirmEmail,
     verifyToken: localAuthRepo.verifyToken,
+    verifyOtp: localAuthRepo.verifyOtp,
     resendConfirmation: localAuthRepo.resendConfirmation,
     resetPassword: localAuthRepo.resetPassword,
     markTourSeen: localAuthRepo.markTourSeen,

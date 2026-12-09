@@ -45,12 +45,31 @@ const frenchMessages: Record<string, string> = {
   'We could not prepare the reset email. Please try again.':
     'Impossible de préparer l’e-mail de réinitialisation. Réessayez.',
   'Confirm your email': 'Confirmez votre adresse e-mail',
-  'We sent a link to ': 'Un lien a été envoyé à ',
+  'Enter your code': 'Saisissez votre code',
+  'We sent a 6-digit code to ': 'Un code à 6 chiffres a été envoyé à ',
+  '. It works for 10 minutes.': '. Il est valide pendant 10 minutes.',
+  ', we sent a 6-digit code. It works for 10 minutes.':
+    ', nous avons envoyé un code à 6 chiffres. Il est valide pendant 10 minutes.',
+  'VERIFICATION CODE': 'CODE DE VÉRIFICATION',
+  'RESET CODE': 'CODE DE RÉINITIALISATION',
+  'Verification code, 6 digits': 'Code de vérification, 6 chiffres',
+  'That code is wrong or has expired. Check it and try again.':
+    'Ce code est incorrect ou a expiré. Vérifiez-le et réessayez.',
+  'Please wait a moment before asking again.':
+    'Veuillez patienter un instant avant de réespérer.',
+  'Enter the code we sent, or ask for a new one.':
+    'Saisissez le code que nous avons envoyé ou demandez-en un nouveau.',
+  'No code? Check spam, resend, or ': 'Pas de code ? Vérifiez le spam, renvoyez ou ',
+  'log in instead.': 'connectez-vous.',
+  'Send a new code': 'Envoyer un nouveau code',
+  'Send code': 'Envoyer le code',
+  'Verify code': 'Vérifier le code',
+  'Resend code': 'Renvoyer le code',
+  'Enter your reset code': 'Saisissez votre code de réinitialisation',
+  'If an account exists for ': 'Si un compte existe pour ',
   'Check your spam folder if you do not see it.': 'Vérifiez votre dossier de spam si vous ne le voyez pas.',
   'Resend email': 'Renvoyer l’e-mail',
   'Use a different email': 'Utiliser une autre adresse e-mail',
-  'Simulate: open confirmation link': 'Simuler : ouvrir le lien de confirmation',
-  'Simulate: expired link': 'Simuler : lien expiré',
   'Email confirmed': 'E-mail confirmé',
   'Your account is ready. Next, tell us a little about you so every CV starts filled in.':
     'Votre compte est prêt. Ensuite, parlez-nous un peu de vous pour que chaque CV commence pré-rempli.',
@@ -62,6 +81,9 @@ const frenchMessages: Record<string, string> = {
   'Save new password': 'Enregistrer le nouveau mot de passe',
   'Password updated. Log in with your new password.': 'Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.',
   'This link has expired': 'Ce lien a expiré',
+  'This code has expired': 'Ce code a expiré',
+  'Codes work once and only for a short time. Ask for a new one.':
+    'Les codes ne fonctionnent qu’une seule fois et pour une courte durée. Demandez-en un nouveau.',
   'Links work once and only for a short time. Ask for a new one.':
     'Les liens ne fonctionnent qu’une seule fois et pour une courte durée. Demandez-en un nouveau.',
   'Send a new link': 'Envoyer un nouveau lien',

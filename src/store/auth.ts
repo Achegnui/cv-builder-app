@@ -27,10 +27,12 @@ type AuthState = {
   isLoggedIn: boolean;
   hasSeenTour: boolean;
   hasCompletedProfileSetup: boolean;
+  recoveryInProgress: boolean;
   hasHydrated: boolean;
   hydrationError: boolean;
   setUser: (user: AuthUser | null) => void;
   setIsLoggedIn: (isLoggedIn: boolean) => void;
+  setRecoveryInProgress: (recoveryInProgress: boolean) => void;
   deleteAccount: () => void;
   setHasSeenTour: (hasSeenTour: boolean) => void;
   setHasCompletedProfileSetup: (hasCompletedProfileSetup: boolean) => void;
@@ -52,16 +54,19 @@ export const useAuthStore = create<AuthState>()(
       isLoggedIn: false,
       hasSeenTour: false,
       hasCompletedProfileSetup: false,
+      recoveryInProgress: false,
       hasHydrated: false,
       hydrationError: false,
       setUser: (user) => set({ user, isLoggedIn: !!user }),
       setIsLoggedIn: (isLoggedIn) => set({ isLoggedIn }),
+      setRecoveryInProgress: (recoveryInProgress) => set({ recoveryInProgress }),
       deleteAccount: () =>
         set({
           user: null,
           isLoggedIn: false,
           hasSeenTour: false,
           hasCompletedProfileSetup: false,
+          recoveryInProgress: false,
         }),
       setHasSeenTour: (hasSeenTour) => set({ hasSeenTour }),
       setHasCompletedProfileSetup: (hasCompletedProfileSetup) => set({ hasCompletedProfileSetup }),

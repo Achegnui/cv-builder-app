@@ -1,46 +1,101 @@
 import { useEffect, useState } from 'react';
-import { router } from 'expo-router';
-import * as Linking from 'expo-linking';
-import { Mail } from 'lucide-react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 
-import { Button, Card, Icon, OnboardingScreen } from '@/components';
-import { useAuthActions, useSession } from '@/data/hooks';
+import { AuthLink, Button, Card, OnboardingScreen, OtpInput } from '@/components';
+import { useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function ConfirmEmailScreen() {
   const t = useTranslate();
-  const { user } = useSession();
-  const { confirmEmail, resendConfirmation } = useAuthActions();
-  const email = user?.email || 'alex@example.com';
-  const [message, setMessage] = useState('');
-  const [cooldown, setCooldown] = useState(0);
+  const { verifyOtp, resendConfirmation } = useAuthActions();
+  const { email: routeEmail, message: initialMessage } = useLocalSearchParams<{
+    email?: string;
+    message?: string;
+  }>();
+  const email = typeof routeEmail === 'string' ? routeEmail : '';
+
+  const [code, setCode] = useState('');
+  const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(
+    typeof initialMessage === 'string' ? initialMessage : '',
+  );
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(60);
+  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
 
   useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => {
-      setCooldown((c) => (c > 1 ? c - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
+    if (!email) {
+      router.back();
+    }
+  }, [email]);
 
-  const openEmailApp = async () => {
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const interval = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [resendCooldown]);
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const interval = setInterval(() => {
+      setLockoutSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lockoutSeconds]);
+
+  const handleVerify = async (codeToVerify?: string) => {
+    const finalCode = (codeToVerify ?? code).trim();
+    if (finalCode.length !== 6 || isVerifying || lockoutSeconds > 0) return;
+
+    setIsVerifying(true);
+    setHasError(false);
+    setErrorMessage('');
+
     try {
-      await Linking.openURL(`mailto:${encodeURIComponent(email)}`);
-    } catch (error) {
-      console.error('Could not open an email app:', error);
-      setMessage(t('No email app is available on this device.'));
+      await verifyOtp(email, finalCode, 'signup');
+      router.replace('/(welcome)/49-email-confirmed');
+    } catch (err: any) {
+      const nextAttempts = wrongAttempts + 1;
+      setWrongAttempts(nextAttempts);
+      setCode('');
+      setHasError(true);
+      setErrorMessage(t('That code is wrong or has expired. Check it and try again.'));
+
+      if (nextAttempts >= 5) {
+        setLockoutSeconds(60);
+        setWrongAttempts(0);
+      }
+    } finally {
+      setIsVerifying(false);
     }
   };
 
   const handleResend = async () => {
+    if (resendCooldown > 0 || isVerifying) return;
     try {
-      await resendConfirmation();
-      setCooldown(30);
-      setMessage(t('Verification email resent.'));
-    } catch (error: any) {
-      setMessage(error?.message || t('Could not resend confirmation email. Please try again.'));
+      await resendConfirmation(email);
+      setResendCooldown(60);
+      setHasError(false);
+      setErrorMessage('');
+    } catch (err: any) {
+      if (err?.message?.includes('Please wait')) {
+        setErrorMessage(t('Please wait a moment before asking again.'));
+      } else {
+        setErrorMessage(err?.message || t('Please wait a moment before asking again.'));
+      }
+    }
+  };
+
+  const handleCodeChange = (text: string) => {
+    setCode(text);
+    if (hasError) {
+      setHasError(false);
+      setErrorMessage('');
     }
   };
 
@@ -51,85 +106,128 @@ export default function ConfirmEmailScreen() {
     } as any);
   };
 
+  if (!email) {
+    return null;
+  }
+
+  const isLocked = lockoutSeconds > 0;
+
   return (
     <OnboardingScreen>
-      <View style={styles.content}>
-        <View style={styles.iconBadge}>
-          <Icon icon={Mail} color={Colors.darkTealText} size={Spacing.iconSize * 2} />
-        </View>
+      <View style={styles.intro}>
         <AppText accessibilityRole="header" style={styles.title}>
-          {t('Confirm your email')}
+          {t('Enter your code')}
         </AppText>
-        <AppText style={styles.description}>
-          {t('We sent a link to ')}
-          {email}. {t('Open it on this phone to finish creating your account.')}
+        <AppText style={styles.subtitle}>
+          {t('We sent a 6-digit code to ')}
+          {email}
+          {t('. It works for 10 minutes.')}
         </AppText>
+      </View>
 
+      <OtpInput
+        value={code}
+        onChangeText={handleCodeChange}
+        onComplete={(entered) => {
+          void handleVerify(entered);
+        }}
+        error={hasError}
+        disabled={isVerifying || isLocked}
+        label={t('VERIFICATION CODE')}
+        accessibilityLabel={t('Verification code, 6 digits')}
+      />
+
+      {isLocked ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {t(`Too many attempts. Please wait ${lockoutSeconds} seconds.`)}
+        </AppText>
+      ) : errorMessage ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {errorMessage}
+        </AppText>
+      ) : null}
+
+      <Button
+        disabled={code.length !== 6 || isVerifying || isLocked}
+        label={isVerifying ? t('Verifying…') : t('Confirm')}
+        onPress={() => {
+          void handleVerify();
+        }}
+      />
+
+      {!hasError ? (
         <Card style={styles.spamCard}>
           <AppText style={styles.spamText}>
             {t('Check your spam folder if you do not see it.')}
           </AppText>
         </Card>
+      ) : null}
 
-        <View style={styles.actions}>
-          <Button label={t('Open email app')} onPress={openEmailApp} />
+      {hasError ? (
+        <Button
+          label={t('Send a new code')}
+          variant="ghost"
+          onPress={() => {
+            void handleResend();
+          }}
+        />
+      ) : null}
+
+      <View style={styles.helpCard}>
+        <AppText style={styles.helpText}>
+          {t('No code? Check spam, resend, or ')}
+        </AppText>
+        <AuthLink href="/(welcome)/36-log-in" label={t('log in instead.')} />
+      </View>
+
+      <View style={styles.actions}>
+        {resendCooldown > 0 ? (
+          <AppText style={styles.resendText}>
+            {t(`Did not get it? Resend in ${resendCooldown} seconds`)}
+          </AppText>
+        ) : (
           <Button
-            disabled={cooldown > 0}
-            label={cooldown > 0 ? t(`You can resend in ${cooldown} seconds`) : t('Resend email')}
+            label={t('Resend code')}
             variant="ghost"
-            onPress={() => { void handleResend(); }}
+            onPress={() => {
+              void handleResend();
+            }}
           />
-          {message ? (
-            <AppText accessibilityRole="alert" style={styles.message}>
-              {message}
-            </AppText>
-          ) : null}
-          <Button
-            label={t('Use a different email')}
-            variant="ghost"
-            onPress={handleUseDifferentEmail}
-          />
-        </View>
+        )}
+        <Button
+          label={t('Use a different email')}
+          variant="ghost"
+          onPress={handleUseDifferentEmail}
+        />
       </View>
     </OnboardingScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.medium,
-    paddingVertical: Spacing.large,
-  },
-  iconBadge: {
-    width: Spacing.touchTarget * 2,
-    height: Spacing.touchTarget * 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.mint,
+  intro: {
+    gap: Spacing.small,
+    marginTop: Spacing.sectionGap,
+    marginBottom: Spacing.medium,
   },
   title: {
     color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
-    textAlign: 'center',
   },
-  description: {
+  subtitle: {
     color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
-    textAlign: 'center',
   },
   spamCard: {
     backgroundColor: Colors.cardSurface,
     width: '100%',
     paddingVertical: Spacing.medium,
     alignItems: 'center',
+    marginTop: Spacing.small,
   },
   spamText: {
     color: Colors.mutedText,
@@ -137,33 +235,37 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.label,
     textAlign: 'center',
   },
-  actions: {
-    width: '100%',
-    gap: Spacing.small,
-    marginTop: Spacing.medium,
+  helpCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    marginTop: Spacing.small,
+    minHeight: Spacing.touchTarget,
   },
-  message: {
-    color: Colors.primary,
+  helpText: {
+    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
-    textAlign: 'center',
   },
-  devSection: {
-    marginTop: Spacing.large,
-    width: '100%',
-    borderTopWidth: 1,
-    borderTopColor: Colors.cardBorder,
-    paddingTop: Spacing.medium,
-    alignItems: 'center',
+  error: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  actions: {
+    marginTop: 'auto',
+    paddingTop: Spacing.large,
     gap: Spacing.small,
-  },
-  devTitle: {
-    color: Colors.mutedText,
-    fontFamily: Fonts.family.bodySemibold,
-    fontSize: Fonts.size.small,
-  },
-  devButtons: {
+    alignItems: 'center',
     width: '100%',
-    gap: Spacing.extraSmall,
+  },
+  resendText: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.label,
+    textAlign: 'center',
+    minHeight: Spacing.touchTarget,
+    lineHeight: Spacing.touchTarget,
   },
 });

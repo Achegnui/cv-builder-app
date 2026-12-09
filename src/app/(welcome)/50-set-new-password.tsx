@@ -8,9 +8,11 @@ import { AuthTextField, Button, Card, OnboardingScreen, ScreenHeader } from '@/c
 import { newPasswordSchema, type NewPasswordForm } from '@/features/auth/schemas';
 import { useAuthActions } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
+import { useAuthStore } from '@/store/auth';
 
 export default function SetNewPasswordScreen() {
   const { resetPassword } = useAuthActions();
+  const setRecoveryInProgress = useAuthStore((state) => state.setRecoveryInProgress);
   const {
     control,
     handleSubmit,
@@ -21,9 +23,15 @@ export default function SetNewPasswordScreen() {
     defaultValues: { password: '', confirmPassword: '' },
   });
 
+  const handleBack = () => {
+    setRecoveryInProgress(false);
+    router.replace('/(welcome)/36-log-in');
+  };
+
   const onSubmit = handleSubmit(async ({ password }) => {
     try {
       await resetPassword(password);
+      setRecoveryInProgress(false);
       router.replace({
         pathname: '/(welcome)/36-log-in',
         params: { message: 'Password updated. Log in with your new password.' },
@@ -39,7 +47,7 @@ export default function SetNewPasswordScreen() {
 
   return (
     <OnboardingScreen>
-      <ScreenHeader onBack={() => router.replace('/(welcome)/36-log-in')} title="" />
+      <ScreenHeader onBack={handleBack} title="" />
       <View style={styles.intro}>
         <AppText accessibilityRole="header" style={styles.title}>
           Set a new password
