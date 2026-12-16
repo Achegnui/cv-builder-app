@@ -1,5 +1,7 @@
-import { useAuthStore } from '@/store/auth';
+import * as Crypto from 'expo-crypto';
+import { supabase } from '@/lib/supabase';
 import { useCvBuilderStore, type Cv, type CvFormat, type CvStyle, type ExportSettings } from '@/store/cv-builder';
+import { mapCvToDb, mapDbToCv } from '../mappers';
 
 export interface CvRepo {
   listCvs(): Promise<Cv[]>;
@@ -10,13 +12,66 @@ export interface CvRepo {
   duplicateCv(id: string): Promise<string | undefined>;
 }
 
-const getUserId = () => useAuthStore.getState().user?.id ?? 'default-user';
+async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) {
+    if (isWrite) {
+      throw new Error('No session. Please log in.');
+    }
+    return null;
+  }
+  return userId;
+}
+
+function getDuplicateCvName(sourceName: string, existingCvs: Cv[]): string {
+  const existingNames = new Set(existingCvs.map((c) => c.name));
+  const maxNameLen = 60;
+
+  let candidate = `${sourceName} (copy)`;
+  if (candidate.length > maxNameLen) {
+    const allowed = maxNameLen - ' (copy)'.length;
+    candidate = `${sourceName.slice(0, Math.max(1, allowed))} (copy)`;
+  }
+  if (!existingNames.has(candidate)) {
+    return candidate;
+  }
+
+  let counter = 2;
+  while (true) {
+    const suffix = ` (copy ${counter})`;
+    candidate = `${sourceName} (copy ${counter})`;
+    if (candidate.length > maxNameLen) {
+      const allowed = maxNameLen - suffix.length;
+      candidate = `${sourceName.slice(0, Math.max(1, allowed))}${suffix}`;
+    }
+    if (!existingNames.has(candidate)) {
+      return candidate;
+    }
+    counter++;
+  }
+}
 
 export const localCvRepo: CvRepo = {
   async listCvs() {
-    const userId = getUserId();
-    const cvs = useCvBuilderStore.getState().cvs;
-    return cvs.filter((c) => !c.ownerId || c.ownerId === 'default-user' || c.ownerId === userId);
+    const userId = await getUserIdOrThrow(false);
+    if (!userId) {
+      return useCvBuilderStore.getState().cvs;
+    }
+    try {
+      const { data, error } = await supabase
+        .from('cvs')
+        .select('*')
+        .eq('user_id', userId)
+        .order('updated_at', { ascending: false });
+
+      if (error) throw error;
+      const cvs = (data || []).map(mapDbToCv);
+      useCvBuilderStore.setState({ cvs });
+      return cvs;
+    } catch {
+      return useCvBuilderStore.getState().cvs;
+    }
   },
 
   async getCv(id) {
@@ -25,75 +80,127 @@ export const localCvRepo: CvRepo = {
   },
 
   async createCv(input) {
-    const userId = getUserId();
-    const state = useCvBuilderStore.getState();
+    const userId = await getUserIdOrThrow(true);
     const format: CvFormat = typeof input === 'string' ? input : (input.format || input.regionId || 'US');
-    const name = (typeof input === 'object' && input !== null && input.name) ? input.name : `${format} CV`;
-    const templateId = (typeof input === 'object' && input !== null && input.templateId) ? input.templateId : state.exportSettings.template;
+    const rawName = (typeof input === 'object' && input !== null && input.name) ? input.name : `${format} CV`;
+    const name = rawName.slice(0, 60).trim() || `${format} CV`;
+    const templateId = (typeof input === 'object' && input !== null && input.templateId) ? input.templateId : 'Classic';
+    const style: CvStyle = {
+      paperSize: format === 'US' ? 'Letter' : 'A4',
+      accentColor: 'teal',
+      spacing: 'Comfortable',
+      blackOnly: false,
+      country: format === 'US' || format === 'UK' || format === 'German' ? format : 'US',
+      fontId: 'inter',
+      ...(typeof input === 'object' && input !== null && input.style ? input.style : {}),
+    };
 
-    state.addCv(format, name);
-    const cvs = useCvBuilderStore.getState().cvs;
-    const newCv = cvs[0];
-    if (newCv) {
-      const updated: Cv = {
-        ...newCv,
-        ownerId: newCv.ownerId || userId,
-        name,
-        templateId: templateId || newCv.templateId,
-        style: typeof input === 'object' && input !== null && input.style ? { ...newCv.style, ...input.style } : newCv.style,
-      };
-      useCvBuilderStore.setState({ cvs: cvs.map((c) => (c.id === newCv.id ? updated : c)) });
-      return updated;
+    const id = Crypto.randomUUID();
+    const { error } = await supabase.from('cvs').insert({
+      id,
+      user_id: userId!,
+      name,
+      region_id: format,
+      template_id: templateId,
+      font_id: style.fontId,
+      style,
+    });
+
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    throw new Error('Failed to create CV');
+
+    const created: Cv = {
+      id,
+      name,
+      regionId: format,
+      templateId,
+      style,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await this.listCvs();
+    return created;
   },
 
   async updateCv(id, patch) {
-    const userId = getUserId();
-    const state = useCvBuilderStore.getState();
-    const cvs = state.cvs;
+    const userId = await getUserIdOrThrow(true);
+    const cvs = await this.listCvs();
     const cv = cvs.find((c) => c.id === id);
     if (!cv) throw new Error(`CV not found: ${id}`);
 
-    const now = new Date().toISOString();
     const regionId = patch.regionId || cv.regionId;
     const incomingStyle = patch.style || {};
-    const country = incomingStyle.country || cv.style.country;
-    const paperSize = incomingStyle.paperSize || (regionId === 'US' ? 'Letter' : cv.style.paperSize);
-
     const style: CvStyle = {
       ...cv.style,
       ...incomingStyle,
-      country: country === 'US' || country === 'UK' || country === 'German' ? country : cv.style.country,
-      paperSize: paperSize === 'A4' || paperSize === 'Letter' ? paperSize : cv.style.paperSize,
     };
+    const name = patch.name ? patch.name.slice(0, 60).trim() : cv.name;
 
-    const updated: Cv = {
-      ...cv,
-      ...patch,
-      regionId,
-      ownerId: cv.ownerId || userId,
+    const dbPayload = {
+      name,
+      region_id: regionId,
+      template_id: patch.templateId || cv.templateId,
+      font_id: style.fontId,
       style,
-      updatedAt: now,
     };
 
-    useCvBuilderStore.setState({ cvs: cvs.map((c) => (c.id === id ? updated : c)) });
+    const { error } = await supabase
+      .from('cvs')
+      .update(dbPayload)
+      .eq('id', id)
+      .eq('user_id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    await this.listCvs();
+    const updated = await this.getCv(id);
+    if (!updated) throw new Error(`CV not found after update: ${id}`);
     return updated;
   },
 
   async deleteCv(id) {
-    useCvBuilderStore.getState().deleteCv(id);
+    const userId = await getUserIdOrThrow(true);
+    const { error } = await supabase
+      .from('cvs')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    await this.listCvs();
   },
 
   async duplicateCv(id) {
-    const userId = getUserId();
-    const duplicateId = useCvBuilderStore.getState().duplicateCv(id);
-    if (duplicateId) {
-      const cvs = useCvBuilderStore.getState().cvs;
-      useCvBuilderStore.setState({
-        cvs: cvs.map((c) => (c.id === duplicateId ? { ...c, ownerId: userId } : c)),
-      });
+    const userId = await getUserIdOrThrow(true);
+    const cvs = await this.listCvs();
+    const source = cvs.find((c) => c.id === id);
+    if (!source) return undefined;
+
+    const newName = getDuplicateCvName(source.name, cvs);
+    const newId = Crypto.randomUUID();
+    const dbPayload = {
+      id: newId,
+      user_id: userId!,
+      name: newName,
+      region_id: source.regionId,
+      template_id: source.templateId,
+      font_id: source.style.fontId,
+      style: source.style,
+    };
+
+    const { error } = await supabase.from('cvs').insert(dbPayload);
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    return duplicateId;
+
+    await this.listCvs();
+    return newId;
   },
 };
+

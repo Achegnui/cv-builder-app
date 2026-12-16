@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { useAuthStore } from '@/store/auth';
 import { useLanguageStore } from '@/store/language';
@@ -96,8 +97,30 @@ export function useImport() {
 export function useProfile() {
   const profile = useCvBuilderStore((state) => state.profile);
   const saveProfileDefaults = useCvBuilderStore((state) => state.saveProfileDefaults);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchProfile = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await localProfileRepo.getProfile();
+    } catch (err: any) {
+      setError(err?.message || 'No connection. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchProfile();
+  }, []);
+
   return {
     profile,
+    loading,
+    error,
+    refetch: fetchProfile,
     saveProfileDefaults,
     getProfile: localProfileRepo.getProfile,
     saveProfile: localProfileRepo.saveProfile,
@@ -111,9 +134,30 @@ export function useProfile() {
 
 export function useCvs() {
   const cvs = useCvBuilderStore((state) => state.cvs);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchCvs = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await localCvRepo.listCvs();
+    } catch (err: any) {
+      setError(err?.message || 'No connection. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchCvs();
+  }, []);
+
   return {
     cvs,
-    loading: false,
+    loading,
+    error,
+    refetch: fetchCvs,
     listCvs: localCvRepo.listCvs,
     getCv: localCvRepo.getCv,
     createCv: localCvRepo.createCv,
@@ -126,8 +170,31 @@ export function useCvs() {
 
 export function useCv(id?: string) {
   const cv = useCvBuilderStore((state) => state.cvs.find((c) => c.id === id) ?? null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchCv = async () => {
+    if (!id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      await localCvRepo.getCv(id);
+    } catch (err: any) {
+      setError(err?.message || 'No connection. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchCv();
+  }, [id]);
+
   return {
     cv,
+    loading,
+    error,
+    refetch: fetchCv,
     updateCv: localCvRepo.updateCv,
     duplicateCv: localCvRepo.duplicateCv,
     deleteCv: localCvRepo.deleteCv,

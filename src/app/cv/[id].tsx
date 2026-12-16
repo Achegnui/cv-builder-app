@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, Chip, Icon, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
+import { Button, Card, Chip, DataState, Icon, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
 import { getCvEditedLabel } from '@/lib/cv-date';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { useCv, useProfile } from '@/data/hooks';
@@ -26,8 +26,8 @@ export default function CvDetailScreen() {
   const [showFormats, setShowFormats] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
-  const { cv, updateCv, duplicateCv, deleteCv } = useCv(id);
-  const { profile } = useProfile();
+  const { cv, loading, error, refetch, updateCv, duplicateCv, deleteCv } = useCv(id);
+  const { profile, loading: profileLoading, error: profileError, refetch: profileRefetch } = useProfile();
   const t = useTranslate();
 
   const { control, handleSubmit, reset, formState } = useForm<CvNameForm>({
@@ -36,20 +36,11 @@ export default function CvDetailScreen() {
     mode: 'onChange',
   });
 
-  if (!cv) {
-    return (
-      <OnboardingScreen contentStyle={styles.content}>
-        <ScreenHeader onBack={() => router.replace('/(tabs)/cvs')} title="CV not found" />
-        <AppText style={styles.description}>This CV may have been deleted.</AppText>
-        <Button label="Back to My CVs" onPress={() => router.replace('/(tabs)/cvs')} />
-      </OnboardingScreen>
-    );
-  }
-
   const issueCount = getDoctorFindings(profile).length;
-  const styleSummary = `${cv.templateId}, ${cv.style.accentColor}`;
+  const styleSummary = cv ? `${cv.templateId}, ${cv.style.accentColor}` : '';
 
   const duplicate = async () => {
+    if (!cv) return;
     const duplicateId = await duplicateCv(cv.id);
     if (duplicateId) {
       router.replace({ pathname: '/cv/[id]', params: { id: duplicateId } });
@@ -57,27 +48,38 @@ export default function CvDetailScreen() {
   };
 
   const deleteSelectedCv = async () => {
+    if (!cv) return;
     await deleteCv(cv.id);
     setDeleteOpen(false);
     router.replace('/(tabs)/cvs');
   };
 
   const onSaveRename = handleSubmit(async (values) => {
+    if (!cv) return;
     await updateCv(cv.id, { name: values.name });
     setRenameOpen(false);
   });
 
   return (
-    <OnboardingScreen contentStyle={styles.content}>
-      <ScreenHeader
-        onBack={() => router.back()}
-        onPressTitle={() => {
-          reset({ name: cv.name });
-          setRenameOpen(true);
-        }}
-        subtitle={`${cv.regionId} format · ${getCvEditedLabel(cv.updatedAt)}`}
-        title={cv.name}
-      />
+    <DataState loading={loading || profileLoading} error={error || profileError} onRetry={() => { void refetch(); void profileRefetch(); }}>
+      <OnboardingScreen contentStyle={styles.content}>
+      {!cv ? (
+        <>
+          <ScreenHeader onBack={() => router.replace('/(tabs)/cvs')} title="CV not found" />
+          <AppText style={styles.description}>This CV may have been deleted.</AppText>
+          <Button label="Back to My CVs" onPress={() => router.replace('/(tabs)/cvs')} />
+        </>
+      ) : (
+        <>
+          <ScreenHeader
+            onBack={() => router.back()}
+            onPressTitle={() => {
+              reset({ name: cv.name });
+              setRenameOpen(true);
+            }}
+            subtitle={`${cv.regionId} format · ${getCvEditedLabel(cv.updatedAt)}`}
+            title={cv.name}
+          />
 
       <Card style={styles.summaryCard}>
         <View style={styles.documentIcon}>
@@ -205,12 +207,15 @@ export default function CvDetailScreen() {
             />
             <View style={styles.modalActions}>
               <Button label="Cancel" onPress={() => setRenameOpen(false)} variant="ghost" />
-              <Button disabled={!formState.isValid} label="Save" onPress={() => void onSaveRename()} />
+              <Button disabled={!formState.isValid || formState.isSubmitting} label="Save" onPress={() => void onSaveRename()} />
             </View>
           </Card>
         </View>
       </Modal>
+        </>
+      )}
     </OnboardingScreen>
+    </DataState>
   );
 }
 

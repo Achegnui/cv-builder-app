@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, EmptyState, Icon, OnboardingScreen, useAppTourTarget, useTranslate } from '@/components';
+import { Button, Card, DataState, EmptyState, Icon, OnboardingScreen, useAppTourTarget, useTranslate } from '@/components';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
@@ -14,10 +14,10 @@ import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
   const healthRef = useAppTourTarget(0);
-  const { cvs } = useCvs();
+  const { cvs, loading, error, refetch } = useCvs();
   const cvsCount = cvs.length;
   const healthScore = useCvBuilderStore((state) => state.cvHealthScore);
-  const { profile } = useProfile();
+  const { profile, loading: profileLoading, error: profileError, refetch: profileRefetch } = useProfile();
   const { vaultFacts } = useVault();
   const { jobs, activeJobId, activeJob } = useJobs();
   const savedJob = activeJob;
@@ -33,7 +33,8 @@ export default function DashboardScreen() {
   const score = getJobFitScore(matches);
 
   return (
-    <OnboardingScreen>
+    <DataState loading={loading || profileLoading} error={error || profileError} onRetry={() => { void refetch(); void profileRefetch(); }}>
+      <OnboardingScreen>
       <View style={styles.heading}>
         <AppText style={styles.greeting}>{getGreeting(userName, new Date())}</AppText>
         <AppText style={styles.title}>Your CV health</AppText>
@@ -127,6 +128,7 @@ export default function DashboardScreen() {
         </Card>
       </Pressable>
     </OnboardingScreen>
+    </DataState>
   );
 }
 

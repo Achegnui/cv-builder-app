@@ -1,6 +1,8 @@
-import { useAuthStore } from '@/store/auth';
+import * as Crypto from 'expo-crypto';
+import { supabase } from '@/lib/supabase';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import type { CvProfile } from '@/features/profile/types';
+import { mapProfileToDb, mapDbToProfile } from '../mappers';
 
 export interface ProfileRepo {
   getProfile(): Promise<CvProfile>;
@@ -11,104 +13,153 @@ export interface ProfileRepo {
   reorderItems(section: string, ids: string[]): Promise<CvProfile>;
 }
 
-const getUserId = () => useAuthStore.getState().user?.id ?? 'default-user';
+async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) {
+    if (isWrite) {
+      throw new Error('No session. Please log in.');
+    }
+    return null;
+  }
+  return userId;
+}
 
 export const localProfileRepo: ProfileRepo = {
   async getProfile() {
-    const userId = getUserId();
-    const p = useCvBuilderStore.getState().profile;
-    if (!p.ownerId || p.ownerId === 'default-user') {
-      const updated = { ...p, ownerId: userId };
-      useCvBuilderStore.getState().updateProfile(updated);
-      return updated;
+    const userId = await getUserIdOrThrow(false);
+    if (!userId) {
+      return useCvBuilderStore.getState().profile;
     }
-    return p;
+    try {
+      const [{ data: profileRow, error: profileErr }, { data: itemsRows, error: itemsErr }, { data: { user } }] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', userId).single(),
+        supabase.from('profile_items').select('*').eq('user_id', userId).order('section').order('sort_order', { ascending: true }),
+        supabase.auth.getUser(),
+      ]);
+
+      if (profileErr) throw profileErr;
+      if (itemsErr) throw itemsErr;
+
+      const profile = mapDbToProfile(profileRow, itemsRows || [], user?.email || '');
+      useCvBuilderStore.setState({ profile });
+      return profile;
+    } catch {
+      return useCvBuilderStore.getState().profile;
+    }
   },
 
   async saveProfile(patch) {
-    const userId = getUserId();
-    const p = useCvBuilderStore.getState().profile;
-    const now = new Date().toISOString();
-    const updated = { ...p, ...patch, ownerId: p.ownerId || userId, updatedAt: now };
-    useCvBuilderStore.getState().updateProfile(updated);
-    return updated;
+    const userId = await getUserIdOrThrow(true);
+    const dbPatch = mapProfileToDb(patch);
+    const { error } = await supabase
+      .from('profiles')
+      .update(dbPatch as any)
+      .eq('id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    return await this.getProfile();
   },
 
   async addItem(section, item) {
-    const p = await this.getProfile();
-    const now = new Date().toISOString();
-    const newItem = typeof item === 'object' && item !== null ? { ...item, id: item.id || `${Date.now()}-${Math.random().toString(36).slice(2)}`, createdAt: item.createdAt || now, updatedAt: now } : item;
-    const updated = { ...p, updatedAt: now };
+    const userId = await getUserIdOrThrow(true);
+    const id = Crypto.randomUUID();
+    const { id: _, user_id: __, created_at: ___, updated_at: ____, createdAt, updatedAt, ...cleanData } = item || {};
 
-    if (section === 'experience') updated.experience = [...p.experience, newItem];
-    else if (section === 'education') updated.education = [newItem, ...p.education];
-    else if (section === 'projects') updated.projects = [...p.projects, newItem];
-    else if (['frontend', 'backend', 'mobile', 'other'].includes(section)) {
-      updated.skills = { ...p.skills, [section]: [...(p.skills[section as keyof typeof p.skills] || []), newItem] };
-    } else if (['certifications', 'awards', 'languages', 'publications', 'grants'].includes(section)) {
-      updated.more = { ...p.more, [section]: [...(p.more[section as keyof typeof p.more] || []), newItem] };
+    const { data: existing } = await supabase
+      .from('profile_items')
+      .select('sort_order')
+      .eq('user_id', userId!)
+      .eq('section', section)
+      .order('sort_order', { ascending: false })
+      .limit(1);
+
+    const nextSort = (existing?.[0]?.sort_order ?? -1) + 1;
+
+    const { error } = await supabase.from('profile_items').insert({
+      id,
+      user_id: userId!,
+      section,
+      sort_order: nextSort,
+      data: cleanData,
+    });
+
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    useCvBuilderStore.getState().updateProfile(updated);
-    return updated;
+
+    return await this.getProfile();
   },
 
   async updateItem(section, id, patch) {
-    const p = await this.getProfile();
-    const now = new Date().toISOString();
-    const updated = { ...p, updatedAt: now };
-    const updateArr = (arr: any[]) => arr.map((i) => (i.id === id || i === id ? (typeof i === 'object' && i !== null ? { ...i, ...patch, updatedAt: now } : patch) : i));
+    const userId = await getUserIdOrThrow(true);
+    const { id: _, user_id: __, created_at: ___, updated_at: ____, createdAt, updatedAt, ...cleanPatch } = patch || {};
 
-    if (section === 'experience') updated.experience = updateArr(p.experience);
-    else if (section === 'education') updated.education = updateArr(p.education);
-    else if (section === 'projects') updated.projects = updateArr(p.projects);
-    else if (['frontend', 'backend', 'mobile', 'other'].includes(section)) {
-      updated.skills = { ...p.skills, [section]: updateArr(p.skills[section as keyof typeof p.skills] || []) };
-    } else if (['certifications', 'awards', 'languages', 'publications', 'grants'].includes(section)) {
-      updated.more = { ...p.more, [section]: updateArr(p.more[section as keyof typeof p.more] || []) };
+    const { data: current } = await supabase
+      .from('profile_items')
+      .select('data')
+      .eq('id', id)
+      .single();
+
+    const mergedData = { ...((current?.data as Record<string, any>) || {}), ...cleanPatch };
+
+    const { error } = await supabase
+      .from('profile_items')
+      .update({ data: mergedData })
+      .eq('id', id)
+      .eq('user_id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    useCvBuilderStore.getState().updateProfile(updated);
-    return updated;
+
+    return await this.getProfile();
   },
 
   async removeItem(section, id) {
-    const p = await this.getProfile();
-    const now = new Date().toISOString();
-    const updated = { ...p, updatedAt: now };
-    const filterArr = (arr: any[]) => arr.filter((i) => (typeof i === 'object' && i !== null ? i.id !== id : i !== id));
+    const userId = await getUserIdOrThrow(true);
+    const { error } = await supabase
+      .from('profile_items')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId!);
 
-    if (section === 'experience') updated.experience = filterArr(p.experience);
-    else if (section === 'education') updated.education = filterArr(p.education);
-    else if (section === 'projects') updated.projects = filterArr(p.projects);
-    else if (['frontend', 'backend', 'mobile', 'other'].includes(section)) {
-      updated.skills = { ...p.skills, [section]: filterArr(p.skills[section as keyof typeof p.skills] || []) };
-    } else if (['certifications', 'awards', 'languages', 'publications', 'grants'].includes(section)) {
-      updated.more = { ...p.more, [section]: filterArr(p.more[section as keyof typeof p.more] || []) };
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    useCvBuilderStore.getState().updateProfile(updated);
-    return updated;
+
+    return await this.getProfile();
   },
 
   async reorderItems(section, ids) {
-    const p = await this.getProfile();
-    const now = new Date().toISOString();
-    const updated = { ...p, updatedAt: now };
-    const reorderArr = (arr: any[]) => {
-      const map = new Map(arr.map((i) => [typeof i === 'object' && i !== null ? i.id : i, i]));
-      const res: any[] = [];
-      for (const id of ids) { if (map.has(id)) { res.push(map.get(id)); map.delete(id); } }
-      for (const [, i] of map) res.push(i);
-      return res;
-    };
+    const userId = await getUserIdOrThrow(true);
+    const { data: existingRows } = await supabase
+      .from('profile_items')
+      .select('id, data')
+      .in('id', ids);
 
-    if (section === 'experience') updated.experience = reorderArr(p.experience);
-    else if (section === 'education') updated.education = reorderArr(p.education);
-    else if (section === 'projects') updated.projects = reorderArr(p.projects);
-    else if (['frontend', 'backend', 'mobile', 'other'].includes(section)) {
-      updated.skills = { ...p.skills, [section]: reorderArr(p.skills[section as keyof typeof p.skills] || []) };
-    } else if (['certifications', 'awards', 'languages', 'publications', 'grants'].includes(section)) {
-      updated.more = { ...p.more, [section]: reorderArr(p.more[section as keyof typeof p.more] || []) };
+    const dataMap = new Map((existingRows || []).map((r) => [r.id, r.data]));
+
+    const fullUpsertRows = ids.map((id, index) => ({
+      id,
+      user_id: userId!,
+      section,
+      sort_order: index,
+      data: dataMap.get(id) || {},
+    }));
+
+    const { error } = await supabase
+      .from('profile_items')
+      .upsert(fullUpsertRows);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    useCvBuilderStore.getState().updateProfile(updated);
-    return updated;
+
+    return await this.getProfile();
   },
 };
+

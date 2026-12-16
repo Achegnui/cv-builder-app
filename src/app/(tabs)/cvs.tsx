@@ -3,7 +3,7 @@ import { ChevronRight, FileText, Plus } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, EmptyState, Icon, OnboardingScreen, StatusTag, useTranslate } from '@/components';
+import { Button, Card, DataState, EmptyState, Icon, OnboardingScreen, StatusTag, useTranslate } from '@/components';
 import { getCvEditedLabel } from '@/lib/cv-date';
 import { useCvs } from '@/data/hooks';
 import type { Cv } from '@/store/cv-builder';
@@ -15,31 +15,33 @@ const sampleStatuses: Record<string, { label: string; status: 'success' | 'warni
 };
 
 export default function CvsScreen() {
-  const { cvs } = useCvs();
+  const { cvs, loading, error, refetch } = useCvs();
   const t = useTranslate();
 
   return (
-    <OnboardingScreen contentStyle={styles.content}>
-      <AppText accessibilityRole="header" style={styles.title}>My CVs</AppText>
-      {cvs.length === 0 ? (
-        <EmptyState
-          action={<Button label="Create a new CV" onPress={() => router.navigate('/(home)/08-new-cv')} />}
-          description="Create your first CV to see it here."
-          title="No CVs yet"
-        />
-      ) : null}
-      {cvs.map((cv) => (
-        <CvCard key={cv.id} cv={cv} />
-      ))}
-      <Pressable
-        accessibilityHint={t('Start a CV using your saved profile information.')}
-        accessibilityLabel={t('Create a new CV')}
-        accessibilityRole="button"
-        onPress={() => router.navigate('/(home)/08-new-cv')}
-        style={styles.newCvButton}>
-        <Icon icon={Plus} color={Colors.cardSurface} />
-      </Pressable>
-    </OnboardingScreen>
+    <DataState loading={loading} error={error} onRetry={refetch}>
+      <OnboardingScreen contentStyle={styles.content}>
+        <AppText accessibilityRole="header" style={styles.title}>My CVs</AppText>
+        {cvs.length === 0 ? (
+          <EmptyState
+            action={<Button label="Create a new CV" onPress={() => router.navigate('/(home)/08-new-cv')} />}
+            description="Create your first CV to see it here."
+            title="No CVs yet"
+          />
+        ) : null}
+        {cvs.map((cv) => (
+          <CvCard key={cv.id} cv={cv} />
+        ))}
+        <Pressable
+          accessibilityHint={t('Start a CV using your saved profile information.')}
+          accessibilityLabel={t('Create a new CV')}
+          accessibilityRole="button"
+          onPress={() => router.navigate('/(home)/08-new-cv')}
+          style={styles.newCvButton}>
+          <Icon icon={Plus} color={Colors.cardSurface} />
+        </Pressable>
+      </OnboardingScreen>
+    </DataState>
   );
 }
 
