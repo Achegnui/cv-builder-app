@@ -1,6 +1,7 @@
-import { useAuthStore } from '@/store/auth';
+import * as Crypto from 'expo-crypto';
+import { supabase } from '@/lib/supabase';
 import { useCvBuilderStore, type VaultFact } from '@/store/cv-builder';
-import { createProfileEntryId } from '@/features/profile/types';
+import { mapFactToDb, mapDbToFact } from '../mappers';
 
 export interface VaultRepo {
   listFacts(): Promise<VaultFact[]>;
@@ -11,61 +12,86 @@ export interface VaultRepo {
   addImportedFacts(facts: Array<Omit<VaultFact, 'id' | 'verified' | 'ownerId' | 'createdAt' | 'updatedAt'> | Partial<VaultFact>>): Promise<VaultFact[]>;
 }
 
-const getUserId = () => useAuthStore.getState().user?.id ?? 'default-user';
+async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) {
+    if (isWrite) {
+      throw new Error('No session. Please log in.');
+    }
+    return null;
+  }
+  return userId;
+}
 
 export const localVaultRepo: VaultRepo = {
   async listFacts() {
-    const userId = getUserId();
-    const state = useCvBuilderStore.getState();
-    const facts = state.vaultFacts;
-    const filtered = facts.map((f) => (!f.ownerId || f.ownerId === 'default-user' ? { ...f, ownerId: userId } : f));
-    if (filtered.some((f, idx) => f.ownerId !== facts[idx].ownerId)) {
-      useCvBuilderStore.setState({ vaultFacts: filtered });
+    const userId = await getUserIdOrThrow(false);
+    if (!userId) {
+      return useCvBuilderStore.getState().vaultFacts;
     }
-    return filtered.filter((f) => !f.ownerId || f.ownerId === 'default-user' || f.ownerId === userId);
+    try {
+      const { data, error } = await supabase
+        .from('vault_facts')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      const vaultFacts = (data || []).map(mapDbToFact);
+      useCvBuilderStore.setState({ vaultFacts });
+      return vaultFacts;
+    } catch {
+      return useCvBuilderStore.getState().vaultFacts;
+    }
   },
 
   async addFact(input) {
-    const userId = getUserId();
-    const state = useCvBuilderStore.getState();
-    const now = new Date().toISOString();
-    const id = createProfileEntryId();
-    const newFact: VaultFact = {
+    const userId = await getUserIdOrThrow(true);
+    const id = Crypto.randomUUID();
+    const dbPayload = {
       id,
-      ownerId: userId,
-      createdAt: now,
-      updatedAt: now,
-      label: input.label || '',
-      category: input.category || 'General',
-      verified: false,
-      ...input,
+      user_id: userId!,
+      ...mapFactToDb(input),
     };
-    useCvBuilderStore.setState({ vaultFacts: [...state.vaultFacts, newFact] });
-    return newFact;
+
+    const { error } = await supabase.from('vault_facts').insert(dbPayload);
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    await this.listFacts();
+    const facts = useCvBuilderStore.getState().vaultFacts;
+    const added = facts.find((f) => f.id === id);
+    if (!added) {
+      return {
+        id,
+        label: input.label || '',
+        category: input.category || 'General',
+        verified: false,
+      };
+    }
+    return added;
   },
 
   async updateFact(id, patch) {
-    const userId = getUserId();
-    const state = useCvBuilderStore.getState();
-    const now = new Date().toISOString();
-    let updatedFact: VaultFact | null = null;
-    const facts = state.vaultFacts.map((f) => {
-      if (f.id === id) {
-        updatedFact = {
-          ...f,
-          ...patch,
-          ownerId: f.ownerId || userId,
-          updatedAt: now,
-        };
-        return updatedFact;
-      }
-      return f;
-    });
-    if (!updatedFact) {
-      throw new Error(`Vault fact not found: ${id}`);
+    const userId = await getUserIdOrThrow(true);
+    const dbPatch = mapFactToDb(patch);
+    const { error } = await supabase
+      .from('vault_facts')
+      .update(dbPatch)
+      .eq('id', id)
+      .eq('user_id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
     }
-    useCvBuilderStore.setState({ vaultFacts: facts });
-    return updatedFact;
+
+    await this.listFacts();
+    const facts = useCvBuilderStore.getState().vaultFacts;
+    const updated = facts.find((f) => f.id === id);
+    if (!updated) throw new Error(`Vault fact not found: ${id}`);
+    return updated;
   },
 
   async setVerified(id, verified) {
@@ -73,29 +99,37 @@ export const localVaultRepo: VaultRepo = {
   },
 
   async removeFact(id) {
-    const state = useCvBuilderStore.getState();
-    useCvBuilderStore.setState({
-      vaultFacts: state.vaultFacts.filter((f) => f.id !== id),
-    });
+    const userId = await getUserIdOrThrow(true);
+    const { error } = await supabase
+      .from('vault_facts')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    await this.listFacts();
   },
 
   async addImportedFacts(facts) {
-    const userId = getUserId();
-    const state = useCvBuilderStore.getState();
-    const now = new Date().toISOString();
-    const newFacts: VaultFact[] = facts.map((fact) => ({
-      id: createProfileEntryId(),
-      ownerId: userId,
-      createdAt: now,
-      updatedAt: now,
-      label: fact.label || '',
-      category: fact.category || 'Imported from CV',
-      verified: false,
-      ...fact,
+    const userId = await getUserIdOrThrow(true);
+    const rows = facts.map((fact) => ({
+      id: Crypto.randomUUID(),
+      user_id: userId!,
+      ...mapFactToDb({ ...fact, verified: false, imported: true }),
     }));
-    useCvBuilderStore.setState({
-      vaultFacts: [...state.vaultFacts, ...newFacts],
-    });
-    return newFacts;
+
+    const { error } = await supabase.from('vault_facts').insert(rows);
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    await this.listFacts();
+    const allFacts = useCvBuilderStore.getState().vaultFacts;
+    const addedIds = new Set(rows.map((r) => r.id));
+    return allFacts.filter((f) => addedIds.has(f.id));
   },
 };
+
