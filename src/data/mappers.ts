@@ -1,0 +1,150 @@
+import type { CvProfile, ExperienceRole, EducationEntry, Project, SkillGroups, MoreSections } from '@/features/profile/types';
+import type { Cv, CvFormat, CvStyle, ExportSettings } from '@/store/cv-builder';
+
+export function mapProfileToDb(profile: any) {
+  const profileRow: Record<string, any> = {};
+  if (profile.summary !== undefined) profileRow.summary = profile.summary;
+  if (profile.language !== undefined) profileRow.language = profile.language;
+  if (profile.tourSeen !== undefined) profileRow.tour_seen = profile.tourSeen;
+  if (profile.setupDone !== undefined) profileRow.setup_done = profile.setup_done;
+  if (profile.personal) {
+    if (profile.personal.fullName !== undefined) profileRow.display_name = profile.personal.fullName;
+    profileRow.defaults = {
+      phone: profile.personal.phone || '',
+      location: profile.personal.location || '',
+      role: profile.personal.role || '',
+      link: profile.personal.link || '',
+    };
+  }
+  return profileRow;
+}
+
+export function mapDbToProfile(profileRow: any, itemsRows: any[], userEmail = ''): CvProfile {
+  const defaults = profileRow?.defaults || {};
+  const personal = {
+    fullName: profileRow?.display_name || '',
+    email: userEmail,
+    phone: defaults.phone || '',
+    location: defaults.location || '',
+    role: defaults.role || '',
+    link: defaults.link || '',
+  };
+
+  const experience: ExperienceRole[] = [];
+  const education: EducationEntry[] = [];
+  const projects: Project[] = [];
+  const skills: SkillGroups = { frontend: [], backend: [], mobile: [], other: [] };
+  const more: MoreSections = { certifications: [], awards: [], languages: [], publications: [], grants: [] };
+
+  for (const row of itemsRows || []) {
+    const sec = row.section;
+    const data = row.data || {};
+    const id = row.id;
+    const createdAt = row.created_at;
+    const updatedAt = row.updated_at;
+
+    if (sec === 'experience') {
+      experience.push({
+        id,
+        createdAt,
+        updatedAt,
+        title: data.title || '',
+        company: data.company || '',
+        start: data.start || '',
+        end: data.end || '',
+        result: data.result || '',
+      });
+    } else if (sec === 'education') {
+      education.push({
+        id,
+        createdAt,
+        updatedAt,
+        degree: data.degree || '',
+        school: data.school || '',
+        field: data.field || '',
+        classification: data.classification || '',
+        gpa: data.gpa || '',
+        startYear: data.startYear || '',
+        endYear: data.endYear || '',
+        notes: data.notes || '',
+      });
+    } else if (sec === 'projects') {
+      projects.push({
+        id,
+        createdAt,
+        updatedAt,
+        title: data.title || '',
+        stack: data.stack || '',
+        link: data.link || '',
+        result: data.result || '',
+      });
+    } else if (sec === 'skills') {
+      const group = data.group as keyof SkillGroups;
+      const skill = data.skill || data.name || '';
+      if (group && skills[group] && skill) {
+        skills[group].push(skill);
+      }
+    } else if (sec === 'certifications') {
+      const val = data.value || data.text || '';
+      if (val) more.certifications.push(val);
+    } else if (sec === 'awards') {
+      const val = data.value || data.text || '';
+      if (val) more.awards.push(val);
+    } else if (sec === 'languages') {
+      const val = data.value || data.text || '';
+      if (val) more.languages.push(val);
+    } else if (sec === 'publications') {
+      const val = data.value || data.text || '';
+      const kind = data.kind;
+      if (val) {
+        if (kind === 'grant') {
+          more.grants.push(val);
+        } else {
+          more.publications.push(val);
+        }
+      }
+    }
+  }
+
+  return {
+    id: profileRow?.id,
+    createdAt: profileRow?.created_at,
+    updatedAt: profileRow?.updated_at,
+    personal,
+    summary: profileRow?.summary || '',
+    experience,
+    education,
+    skills,
+    projects,
+    more,
+  };
+}
+
+export function mapCvToDb(cv: Cv) {
+  return {
+    name: cv.name,
+    region_id: cv.regionId,
+    template_id: cv.templateId,
+    font_id: cv.style.fontId,
+    style: cv.style,
+  };
+}
+
+export function mapDbToCv(row: any): Cv {
+  return {
+    id: row.id,
+    name: row.name || 'CV',
+    regionId: (row.region_id || 'US') as CvFormat,
+    templateId: (row.template_id || 'Classic') as ExportSettings['template'],
+    style: row.style || {
+      paperSize: 'Letter',
+      accentColor: 'teal',
+      spacing: 'Comfortable',
+      blackOnly: false,
+      country: 'US',
+      fontId: row.font_id || 'inter',
+    },
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}

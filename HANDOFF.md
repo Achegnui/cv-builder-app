@@ -52,4 +52,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Switched email confirmation and password reset from deep links to 6-digit OTP codes via Supabase verifyOtp. Changed flowType to implicit, created OtpInput component, updated screens 04, 05, 36, 37, 48, 50, and 51, added recoveryInProgress route guard, and removed link routes and simulation buttons.
 
+- Switched profile and CV repositories from local storage to Supabase via src/data/mappers.ts, updating profileRepo and cvRepo with client UUIDs, online-first caching, RLS scoping, and loading/error states.
+
 
