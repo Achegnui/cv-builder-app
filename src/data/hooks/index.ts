@@ -203,10 +203,31 @@ export function useCv(id?: string) {
 
 export function useVault() {
   const vaultFacts = useCvBuilderStore((state) => state.vaultFacts);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchFacts = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await localVaultRepo.listFacts();
+    } catch (err: any) {
+      setError(err?.message || 'No connection. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchFacts();
+  }, []);
+
   return {
     facts: vaultFacts,
     vaultFacts,
-    loading: false,
+    loading,
+    error,
+    refetch: fetchFacts,
     listFacts: localVaultRepo.listFacts,
     addFact: localVaultRepo.addFact,
     updateFact: localVaultRepo.updateFact,
@@ -222,12 +243,33 @@ export function useJobs() {
   const jobs = useCvBuilderStore((state) => state.jobs);
   const activeJobId = useCvBuilderStore((state) => state.activeJobId);
   const activeJob = jobs.find((j) => j.id === activeJobId) ?? jobs[0] ?? null;
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchJobs = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await localJobRepo.listJobs();
+    } catch (err: any) {
+      setError(err?.message || 'No connection. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchJobs();
+  }, []);
+
   return {
     jobs,
     activeJobId,
     activeJob,
     savedJob: activeJob,
-    loading: false,
+    loading,
+    error,
+    refetch: fetchJobs,
     listJobs: localJobRepo.listJobs,
     getActiveJob: localJobRepo.getActiveJob,
     saveJob: localJobRepo.saveJob,

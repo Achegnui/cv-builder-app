@@ -1,5 +1,6 @@
 import type { CvProfile, ExperienceRole, EducationEntry, Project, SkillGroups, MoreSections } from '@/features/profile/types';
-import type { Cv, CvFormat, CvStyle, ExportSettings } from '@/store/cv-builder';
+import type { Cv, CvFormat, CvStyle, ExportSettings, VaultFact, Job } from '@/store/cv-builder';
+
 
 export function mapProfileToDb(profile: any) {
   const profileRow: Record<string, any> = {};
@@ -146,5 +147,47 @@ export function mapDbToCv(row: any): Cv {
     },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+export function mapFactToDb(fact: Partial<VaultFact> & { value?: string; unit?: string; context?: string; imported?: boolean }) {
+  return {
+    label: fact.label || '',
+    value: fact.value || null,
+    unit: fact.unit || null,
+    context: fact.category || fact.context || null,
+    verified: fact.verified ?? false,
+    imported: fact.imported ?? false,
+  };
+}
+
+export function mapDbToFact(row: any): VaultFact {
+  return {
+    id: row.id,
+    ownerId: row.user_id,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    label: row.label || '',
+    category: row.context || row.unit || 'General',
+    verified: Boolean(row.verified),
+  };
+}
+
+export function mapJobToDb(job: Partial<Job> & { body?: string }) {
+  return {
+    title: job.title || 'Job posting',
+    body: job.text || job.body || '',
+  };
+}
+
+export function mapDbToJob(row: any): Job {
+  return {
+    id: row.id,
+    ownerId: row.user_id,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    savedAt: row.created_at,
+    title: row.title || 'Job posting',
+    text: row.body || '',
   };
 }

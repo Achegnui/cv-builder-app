@@ -54,4 +54,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Switched profile and CV repositories from local storage to Supabase via src/data/mappers.ts, updating profileRepo and cvRepo with client UUIDs, online-first caching, RLS scoping, and loading/error states.
 
+- Switched vault and job repositories from local storage to Supabase via src/data/mappers.ts, updating vaultRepo and jobRepo with activate_job RPC, client UUIDs, online-first caching, RLS scoping, and loading/error states.
+
 

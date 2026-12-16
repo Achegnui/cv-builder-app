@@ -2,19 +2,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, EmptyState, OnboardingScreen, useTranslate } from '@/components';
+import { Button, Card, DataState, EmptyState, OnboardingScreen, useTranslate } from '@/components';
 import { useVault } from '@/data/hooks';
 import type { VaultFact } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function VaultScreen() {
-  const { vaultFacts: facts, setVaultFactVerified } = useVault();
+  const { vaultFacts: facts, setVaultFactVerified, loading, error, refetch } = useVault();
   const { addedCount } = useLocalSearchParams<{ addedCount?: string }>();
   const addedNum = addedCount ? Number(addedCount) : 0;
 
 
   return (
-    <OnboardingScreen contentStyle={styles.content}>
+    <DataState loading={loading} error={error} onRetry={refetch}>
+      <OnboardingScreen contentStyle={styles.content}>
       <View style={styles.heading}>
         <AppText style={styles.title}>Evidence vault</AppText>
         <AppText style={styles.description}>
@@ -53,6 +54,7 @@ export default function VaultScreen() {
       />
       <Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />
     </OnboardingScreen>
+    </DataState>
   );
 }
 
