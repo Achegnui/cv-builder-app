@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
+import { Button, Card, OnboardingScreen, ProfileAvatar, ScreenHeader, TextField } from '@/components';
 import { sampleCvs, sampleHealthIssues, sampleVaultFacts } from '@/dev/sampleData';
 import { useSession, useAuthActions } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
@@ -43,6 +43,13 @@ export default function AccountScreen() {
     setDeleting(true);
     setDeleteError('');
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const userId = session?.user?.id;
+      if (userId) {
+        try {
+          await supabase.storage.from('avatars').remove([`${userId}/avatar.jpg`]);
+        } catch {}
+      }
       await clearAccountData();
       setDeleteOpen(false);
       router.replace('/(welcome)/02-welcome');
@@ -57,6 +64,7 @@ export default function AccountScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Account" />
+      <ProfileAvatar name={name} />
       <TextField
         autoCapitalize="words"
         label="Full name"

@@ -1,6 +1,12 @@
 export type Language = 'English' | 'Français';
 
 const frenchMessages: Record<string, string> = {
+  'Upload failed. Try again.': 'Échec du téléversement. Réessayez.',
+  'Retry': 'Réessayer',
+  'Remove photo': 'Supprimer la photo',
+  'Remove photo?': 'Supprimer la photo ?',
+  'Are you sure you want to remove your profile photo?': 'Voulez-vous vraiment supprimer votre photo de profil ?',
+  'Open settings': 'Ouvrir les paramètres',
   'Honest CVs for any country': 'Des CV honnêtes pour chaque pays',
   'One profile. Every CV format.': 'Un profil. Tous les formats de CV.',
   'Enter your details once. We adapt the format and check for mistakes.':

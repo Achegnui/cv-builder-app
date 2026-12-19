@@ -11,6 +11,7 @@ export interface ProfileRepo {
   updateItem(section: string, id: string, patch: any): Promise<CvProfile>;
   removeItem(section: string, id: string): Promise<CvProfile>;
   reorderItems(section: string, ids: string[]): Promise<CvProfile>;
+  saveAvatar(photoPath: string | null): Promise<CvProfile>;
 }
 
 async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
@@ -42,11 +43,26 @@ export const localProfileRepo: ProfileRepo = {
       if (itemsErr) throw itemsErr;
 
       const profile = mapDbToProfile(profileRow, itemsRows || [], user?.email || '');
+      (profile as any).photoPath = profileRow?.photo_path || null;
       useCvBuilderStore.setState({ profile });
       return profile;
     } catch {
       return useCvBuilderStore.getState().profile;
     }
+  },
+
+  async saveAvatar(photoPath: string | null) {
+    const userId = await getUserIdOrThrow(true);
+    const { error } = await supabase
+      .from('profiles')
+      .update({ photo_path: photoPath, updated_at: new Date().toISOString() })
+      .eq('id', userId!);
+
+    if (error) {
+      throw new Error('Upload failed. Try again.');
+    }
+
+    return await this.getProfile();
   },
 
   async saveProfile(patch) {

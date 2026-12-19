@@ -16,6 +16,7 @@ export { OnboardingScreen } from './onboarding-screen';
 export { OtpInput } from './otp-input';
 
 export { ProfileFormField } from './profile-form-field';
+export { ProfileAvatar } from './profile-avatar';
 export { ScreenHeader } from './screen-header';
 export { StatusTag } from './status-tag';
 export { TextField } from './text-field';

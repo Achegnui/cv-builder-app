@@ -1,37 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { Camera, ChevronRight, LogOut } from 'lucide-react-native';
-import { Modal, Pressable, StyleSheet, View, Platform } from 'react-native';
+import { ChevronRight, LogOut } from 'lucide-react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, Icon, OnboardingScreen, useTranslate } from '@/components';
+import { Button, Card, Icon, OnboardingScreen, ProfileAvatar, useTranslate } from '@/components';
 import { useSession, useAuthActions, useLanguage, useEntitlement } from '@/data/hooks';
 import type { Language } from '@/localization/messages';
 import { Colors, Fonts, Spacing } from '@/theme';
 
-function getInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
-
 export default function MeScreen() {
   const { user } = useSession();
-  const { updateUser: updateProfile, setHasSeenTour, logOut } = useAuthActions();
+  const { setHasSeenTour, logOut } = useAuthActions();
   const { language: savedLanguage, getLanguage, setLanguage: saveLanguage } = useLanguage();
   const t = useTranslate();
   const [language, setLanguage] = useState<Language>(savedLanguage);
   const [languageError, setLanguageError] = useState('');
   const [languageOpen, setLanguageOpen] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
-  const [photoError, setPhotoError] = useState('');
-  const [photoBusy, setPhotoBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -53,46 +39,6 @@ export default function MeScreen() {
     };
   }, []);
 
-  const choosePhoto = async () => {
-    setPhotoError('');
-    setPhotoBusy(true);
-    try {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) {
-        setPhotoError('Allow photo library access to choose a profile photo.');
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.85,
-        base64: Platform.OS === 'web',
-      });
-
-      if (result.canceled) {
-        return;
-      }
-
-      const asset = result.assets[0];
-      if (Platform.OS === 'web') {
-        updateProfile({ photoUri: asset.uri });
-      } else {
-        const { File, Paths } = await import('expo-file-system');
-        const extension = asset.mimeType?.split('/')[1] ?? 'jpg';
-        const destination = new File(Paths.document, `profile-photo-${Date.now()}.${extension}`);
-        await new File(asset.uri).copy(destination);
-        updateProfile({ photoUri: destination.uri });
-      }
-    } catch (error) {
-      console.error('Could not update the profile photo:', error);
-      setPhotoError('Could not save your photo. Please try again.');
-    } finally {
-      setPhotoBusy(false);
-    }
-  };
-
   const changeLanguage = async (nextLanguage: Language) => {
     try {
       await saveLanguage(nextLanguage);
@@ -107,33 +53,12 @@ export default function MeScreen() {
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
-      <Pressable
-        accessibilityLabel={t('Change profile photo')}
-        accessibilityRole="button"
-        disabled={photoBusy}
-        onPress={choosePhoto}
-        style={styles.avatarButton}>
-        {user?.photoUri ? (
-          <Image contentFit="cover" source={{ uri: user.photoUri }} style={styles.avatar} />
-        ) : (
-          <View style={styles.avatar}>
-            <AppText style={styles.initials}>{getInitials(user?.name ?? '') || '—'}</AppText>
-          </View>
-        )}
-        <View style={styles.cameraBadge}>
-          <Icon icon={Camera} color={Colors.cardSurface} size={Spacing.iconSize - Spacing.extraSmall} />
-        </View>
-      </Pressable>
+      <ProfileAvatar name={user?.name ?? ''} />
       <View style={styles.userDetails}>
         <AppText accessibilityRole="header" style={styles.title}>
           {user?.name ?? 'Your profile'}
         </AppText>
         <AppText style={styles.description}>{user?.email ?? ''}</AppText>
-        {photoError ? (
-          <AppText accessibilityRole="alert" style={styles.error}>
-            {photoError}
-          </AppText>
-        ) : null}
       </View>
       {(() => {
         const { isActive, expiresAt } = useEntitlement();

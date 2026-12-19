@@ -56,4 +56,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Switched vault and job repositories from local storage to Supabase via src/data/mappers.ts, updating vaultRepo and jobRepo with activate_job RPC, client UUIDs, online-first caching, RLS scoping, and loading/error states.
 
+- Added profile photo upload to Supabase Storage in "avatars" bucket (path `${userId}/avatar.jpg`), with expo-image-picker, expo-image-manipulator resize/compression (max 512x512, JPEG 0.8), signed URL caching and auto-refresh, permission handling with settings link, removal with confirmation, error retry flow, and avatar cleanup on account deletion on Me (35) and Account (39) screens.
+
 

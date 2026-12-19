@@ -122,6 +122,7 @@ export function useProfile() {
     error,
     refetch: fetchProfile,
     saveProfileDefaults,
+    saveAvatar: localProfileRepo.saveAvatar,
     getProfile: localProfileRepo.getProfile,
     saveProfile: localProfileRepo.saveProfile,
     updateProfile: localProfileRepo.saveProfile,
