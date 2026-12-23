@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import * as Sharing from 'expo-sharing';
 import { router } from 'expo-router';
-import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/app-text';
-import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
+import { AppText, useTranslate } from '@/components/app-text';
+import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { privacySections } from '@/content/privacy';
 import { useSession, useAuthActions, useCvs, useProfile } from '@/data/hooks';
+import { useLanguageStore } from '@/store/language';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function PrivacyScreen() {
+  const t = useTranslate();
+  const language = useLanguageStore((state) => state.language);
+  const requiredWord = language === 'Français' ? 'SUPPRIMER' : 'DELETE';
   const { user } = useSession();
   const { deleteAccount: clearAccountData } = useAuthActions();
   const { profile } = useProfile();
@@ -19,6 +23,7 @@ export default function PrivacyScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
 
   const downloadData = async () => {
     setExportBusy(true);
@@ -67,15 +72,14 @@ export default function PrivacyScreen() {
   };
 
   const deleteData = async () => {
+    if (confirmText.trim() !== requiredWord) return;
     setDeleting(true);
     setDeleteError('');
     try {
       await clearAccountData();
-      setDeleteOpen(false);
-      router.replace('/(welcome)/02-welcome');
     } catch (error) {
-      console.error('Could not delete account data:', error);
-      setDeleteError('Could not clear your data. Please try again.');
+      console.error('Could not delete account:', error);
+      setDeleteError('Could not delete your account. Try again.');
     } finally {
       setDeleting(false);
     }
@@ -86,21 +90,21 @@ export default function PrivacyScreen() {
       <ScreenHeader
         onBack={() => router.back()}
         rightAccessory={<AppText style={styles.draftTag}>Draft</AppText>}
-        title="Privacy"
+        title={t('Privacy')}
       />
-      <AppText style={styles.intro}>Plain-language summary. Have it reviewed before launch.</AppText>
+      <AppText style={styles.intro}>{t('Plain-language summary. Have it reviewed before launch.')}</AppText>
       {privacySections.map((section) => (
         <Card key={section.title}>
           <AppText accessibilityRole="header" style={styles.sectionTitle}>
-            {section.title}
+            {t(section.title)}
           </AppText>
-          <AppText style={styles.body}>{section.body}</AppText>
+          <AppText style={styles.body}>{t(section.body)}</AppText>
         </Card>
       ))}
       <View style={styles.actions}>
         <Button
           disabled={exportBusy}
-          label={exportBusy ? 'Preparing…' : 'Download my data'}
+          label={exportBusy ? t('Preparing…') : t('Download my data')}
           onPress={downloadData}
           variant="ghost"
         />
@@ -110,47 +114,69 @@ export default function PrivacyScreen() {
           </AppText>
         ) : null}
         <Card style={styles.dangerCard}>
-          <AppText style={styles.dangerTitle}>Delete all my data</AppText>
+          <AppText style={styles.dangerTitle}>{t('Delete my account')}</AppText>
           <Pressable
-            accessibilityLabel="Delete all my data"
+            accessibilityLabel="Delete my account"
             accessibilityRole="button"
             onPress={() => {
               setDeleteError('');
+              setConfirmText('');
               setDeleteOpen(true);
             }}
             style={styles.deleteButton}>
-            <AppText style={styles.deleteLabel}>Delete all my data</AppText>
+            <AppText style={styles.deleteLabel}>{t('Delete my account')}</AppText>
           </Pressable>
         </Card>
       </View>
       <Modal
         accessibilityViewIsModal
         animationType="fade"
-        onRequestClose={() => setDeleteOpen(false)}
+        onRequestClose={() => {
+          if (!deleting) setDeleteOpen(false);
+        }}
         transparent
         visible={deleteOpen}>
         <View style={styles.modalBackdrop}>
           <Card style={styles.confirmation}>
             <AppText accessibilityRole="header" style={styles.sectionTitle}>
-              Delete all your data?
+              {t('Delete my account')}
             </AppText>
             <AppText style={styles.body}>
-              Your profile, CVs, vault facts and account details will be removed.
+              {t('This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.')}
             </AppText>
+            <TextField
+              autoCapitalize="characters"
+              label={language === 'Français' ? 'Saisissez SUPPRIMER pour confirmer' : 'Type DELETE to confirm'}
+              onChangeText={setConfirmText}
+              placeholder={requiredWord}
+              value={confirmText}
+            />
             {deleteError ? (
-              <AppText accessibilityRole="alert" style={styles.error}>
-                {deleteError}
-              </AppText>
+              <>
+                <AppText accessibilityRole="alert" style={styles.error}>
+                  {t(deleteError)}
+                </AppText>
+                <Button
+                  disabled={deleting}
+                  label={t('Retry')}
+                  onPress={deleteData}
+                />
+              </>
+            ) : null}
+            {deleting ? (
+              <View style={styles.spinnerContainer}>
+                <ActivityIndicator color={Colors.primary} size="small" />
+              </View>
             ) : null}
             <Button
               disabled={deleting}
-              label="Cancel"
+              label={t('Cancel')}
               onPress={() => setDeleteOpen(false)}
               variant="ghost"
             />
             <Button
-              disabled={deleting}
-              label={deleting ? 'Deleting…' : 'Delete all my data'}
+              disabled={deleting || confirmText.trim() !== requiredWord}
+              label={deleting ? t('Deleting…') : t('Delete my account')}
               onPress={deleteData}
             />
           </Card>
@@ -228,5 +254,9 @@ const styles = StyleSheet.create({
   },
   confirmation: {
     width: '100%',
+  },
+  spinnerContainer: {
+    alignItems: 'center',
+    paddingVertical: Spacing.small,
   },
 });
