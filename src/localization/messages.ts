@@ -497,6 +497,12 @@ const frenchMessages: Record<string, string> = {
     'Saisissez un nom d’au moins 2 caractères.',
   'Your name has been saved.': 'Votre nom a été enregistré.',
   'Delete my data': 'Supprimer mes données',
+  'Delete my account': 'Supprimer mon compte',
+  'Could not delete your account. Try again.': 'Impossible de supprimer votre compte. Réessayez.',
+  'Type DELETE to confirm': 'Saisissez DELETE pour confirmer',
+  'Type SUPPRIMER to confirm': 'Saisissez SUPPRIMER pour confirmer',
+  'This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.':
+    'Cela supprime définitivement la connexion, le profil, les CV, les faits du coffre, les emplois enregistrés et la photo, et ne peut pas être annulé.',
   'Your profile, CVs, vault facts and account details will be removed.':
     'Votre profil, vos CV, les faits du coffre et les détails du compte seront supprimés.',
   'Could not delete account data:': 'Impossible de supprimer les données du compte :',

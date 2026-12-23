@@ -4,6 +4,7 @@ import { localCvRepo } from './cvRepo';
 import { localVaultRepo } from './vaultRepo';
 import { localJobRepo } from './jobRepo';
 import { Platform } from 'react-native';
+import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 
 export interface AuthRepo {
@@ -14,6 +15,7 @@ export interface AuthRepo {
   updateUser(patch: Partial<Pick<AuthUser, 'name' | 'email' | 'photoUri'>>): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
   markTourSeen(): Promise<void>;
+  deleteAccount(): Promise<void>;
   deleteAllUserData(): Promise<void>;
   confirmEmail(): Promise<void>;
   verifyToken(token: string): Promise<boolean>;
@@ -117,16 +119,12 @@ export const localAuthRepo: AuthRepo = {
     if (error) throw error;
     await supabase.auth.signOut();
   },
-  async deleteAllUserData() {
-    const userId = useAuthStore.getState().user?.id;
-    if (userId) {
-      // TODO: Real account deletion is built later by a server function.
-      try {
-        await supabase.from('cvs').delete().eq('user_id', userId);
-        await supabase.from('profile_items').delete().eq('user_id', userId);
-        await supabase.from('vault_facts').delete().eq('user_id', userId);
-        await supabase.from('saved_jobs').delete().eq('user_id', userId);
-      } catch {}
+  async deleteAccount() {
+    const { data, error } = await supabase.functions.invoke('delete-account', {
+      body: { confirm: true },
+    });
+    if (error || data?.ok === false) {
+      throw new Error('Could not delete your account. Try again.');
     }
     const photoUri = useAuthStore.getState().user?.photoUri;
     if (photoUri && Platform.OS !== 'web') {
@@ -136,7 +134,11 @@ export const localAuthRepo: AuthRepo = {
     for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id);
     for (const j of await localJobRepo.listJobs()) await localJobRepo.removeJob(j.id);
     await localProfileRepo.saveProfile({ personal: { fullName: '', email: '', phone: '', location: '', role: '', link: '' }, experience: [], education: [], projects: [], skills: { frontend: [], backend: [], mobile: [], other: [] }, more: { certifications: [], awards: [], languages: [], publications: [], grants: [] } });
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     useAuthStore.getState().deleteAccount();
+    router.replace('/(welcome)/02-welcome');
+  },
+  async deleteAllUserData() {
+    await this.deleteAccount();
   },
 };

@@ -58,4 +58,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Added profile photo upload to Supabase Storage in "avatars" bucket (path `${userId}/avatar.jpg`), with expo-image-picker, expo-image-manipulator resize/compression (max 512x512, JPEG 0.8), signed URL caching and auto-refresh, permission handling with settings link, removal with confirmation, error retry flow, and avatar cleanup on account deletion on Me (35) and Account (39) screens.
 
+- Added Supabase Edge Function delete-account with storage cleanup and admin hard delete, configuration in supabase/config.toml, authRepo.deleteAccount, Account (39) and Privacy (40) confirmation modal with exact typing of DELETE/SUPPRIMER, error handling with Retry, and full local store cleanup on success.
+
 

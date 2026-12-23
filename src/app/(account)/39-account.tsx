@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/app-text';
+import { AppText, useTranslate } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ProfileAvatar, ScreenHeader, TextField } from '@/components';
 import { sampleCvs, sampleHealthIssues, sampleVaultFacts } from '@/dev/sampleData';
 import { useSession, useAuthActions } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
+import { useLanguageStore } from '@/store/language';
 import { supabase } from '@/lib/supabase';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function AccountScreen() {
+  const t = useTranslate();
+  const language = useLanguageStore((state) => state.language);
+  const requiredWord = language === 'Français' ? 'SUPPRIMER' : 'DELETE';
   const { user } = useSession();
   const { updateUser: updateProfile, deleteAccount: clearAccountData } = useAuthActions();
   const [name, setName] = useState(user?.name ?? '');
@@ -18,6 +22,7 @@ export default function AccountScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
   const [saved, setSaved] = useState(false);
   const [testStatus, setTestStatus] = useState<string | null>(null);
 
@@ -40,22 +45,14 @@ export default function AccountScreen() {
   };
 
   const deleteData = async () => {
+    if (confirmText.trim() !== requiredWord) return;
     setDeleting(true);
     setDeleteError('');
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const userId = session?.user?.id;
-      if (userId) {
-        try {
-          await supabase.storage.from('avatars').remove([`${userId}/avatar.jpg`]);
-        } catch {}
-      }
       await clearAccountData();
-      setDeleteOpen(false);
-      router.replace('/(welcome)/02-welcome');
     } catch (error) {
-      console.error('Could not delete account data:', error);
-      setDeleteError('Could not clear your data. Please try again.');
+      console.error('Could not delete account:', error);
+      setDeleteError('Could not delete your account. Try again.');
     } finally {
       setDeleting(false);
     }
@@ -181,14 +178,15 @@ export default function AccountScreen() {
         </AppText>
       ) : null}
       <Card style={styles.dangerCard}>
-        <AppText style={styles.dangerTitle}>Delete my data</AppText>
+        <AppText style={styles.dangerTitle}>{t('Delete my account')}</AppText>
         <AppText style={styles.dangerDescription}>
-          Removes your profile, CVs and vault. This cannot be undone.
+          {t('This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.')}
         </AppText>
         <Button
-          label="Delete my data"
+          label={t('Delete my account')}
           onPress={() => {
             setDeleteError('');
+            setConfirmText('');
             setDeleteOpen(true);
           }}
           variant="ghost"
@@ -197,31 +195,52 @@ export default function AccountScreen() {
       <Modal
         accessibilityViewIsModal
         animationType="fade"
-        onRequestClose={() => setDeleteOpen(false)}
+        onRequestClose={() => {
+          if (!deleting) setDeleteOpen(false);
+        }}
         transparent
         visible={deleteOpen}>
         <View style={styles.modalBackdrop}>
           <Card style={styles.confirmation}>
             <AppText accessibilityRole="header" style={styles.sectionTitle}>
-              Delete all your data?
+              {t('Delete my account')}
             </AppText>
             <AppText style={styles.helperText}>
-              Your profile, CVs, vault facts and account details will be removed.
+              {t('This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.')}
             </AppText>
+            <TextField
+              autoCapitalize="characters"
+              label={language === 'Français' ? 'Saisissez SUPPRIMER pour confirmer' : 'Type DELETE to confirm'}
+              onChangeText={setConfirmText}
+              placeholder={requiredWord}
+              value={confirmText}
+            />
             {deleteError ? (
-              <AppText accessibilityRole="alert" style={styles.error}>
-                {deleteError}
-              </AppText>
+              <>
+                <AppText accessibilityRole="alert" style={styles.error}>
+                  {t(deleteError)}
+                </AppText>
+                <Button
+                  disabled={deleting}
+                  label={t('Retry')}
+                  onPress={deleteData}
+                />
+              </>
+            ) : null}
+            {deleting ? (
+              <View style={styles.spinnerContainer}>
+                <ActivityIndicator color={Colors.primary} size="small" />
+              </View>
             ) : null}
             <Button
               disabled={deleting}
-              label="Cancel"
+              label={t('Cancel')}
               onPress={() => setDeleteOpen(false)}
               variant="ghost"
             />
             <Button
-              disabled={deleting}
-              label={deleting ? 'Deleting…' : 'Delete my data'}
+              disabled={deleting || confirmText.trim() !== requiredWord}
+              label={deleting ? t('Deleting…') : t('Delete my account')}
               onPress={deleteData}
             />
           </Card>
@@ -354,5 +373,9 @@ const styles = StyleSheet.create({
   },
   confirmation: {
     width: '100%',
+  },
+  spinnerContainer: {
+    alignItems: 'center',
+    paddingVertical: Spacing.small,
   },
 });

@@ -46,8 +46,8 @@ export function useAuthActions() {
     markTourSeen: localAuthRepo.markTourSeen,
     setHasSeenTour: (hasSeenTour: boolean) => useAuthStore.getState().setHasSeenTour(hasSeenTour),
     setHasCompletedProfileSetup: (hasCompletedProfileSetup: boolean) => useAuthStore.getState().setHasCompletedProfileSetup(hasCompletedProfileSetup),
-    deleteAccount: localAuthRepo.deleteAllUserData,
-    deleteAllUserData: localAuthRepo.deleteAllUserData,
+    deleteAccount: localAuthRepo.deleteAccount,
+    deleteAllUserData: localAuthRepo.deleteAccount,
     rehydrate: () => {
       useAuthStore.setState({ hasHydrated: false, hydrationError: false });
       void useAuthStore.persist.rehydrate();
