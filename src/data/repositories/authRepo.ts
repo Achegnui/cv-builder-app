@@ -128,7 +128,7 @@ export const localAuthRepo: AuthRepo = {
     }
     const photoUri = useAuthStore.getState().user?.photoUri;
     if (photoUri && Platform.OS !== 'web') {
-      try { const { File } = await import('expo-file-system'); const photo = new File(photoUri); if (photo.exists) await photo.delete(); } catch {}
+      try { const FileSystem = await import('expo-file-system/legacy'); const info = await FileSystem.getInfoAsync(photoUri); if (info.exists) await FileSystem.deleteAsync(photoUri); } catch {}
     }
     for (const c of await localCvRepo.listCvs()) await localCvRepo.deleteCv(c.id);
     for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id);

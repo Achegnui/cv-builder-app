@@ -101,14 +101,11 @@ export default function ExportScreen() {
       }
 
       const fileName = getPdfFileName(cv?.name);
-      const { File, Paths } = await import('expo-file-system');
-      const targetFile = new File(Paths.cache, fileName);
-      if (!targetFile.exists) {
-        targetFile.create();
-      }
-      await new File(uri).copy(targetFile);
+      const FileSystem = await import('expo-file-system/legacy');
+      const targetUri = `${FileSystem.cacheDirectory}${fileName}`;
+      await FileSystem.copyAsync({ from: uri, to: targetUri });
 
-      await Sharing.shareAsync(targetFile.uri, {
+      await Sharing.shareAsync(targetUri, {
         dialogTitle: t('Share your CV'),
         mimeType: 'application/pdf',
         UTI: '.pdf',

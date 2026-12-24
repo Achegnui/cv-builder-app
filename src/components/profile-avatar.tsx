@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Linking from 'expo-linking';
 import { Camera } from 'lucide-react-native';
 
@@ -24,13 +25,22 @@ function getInitials(name: string) {
     .join('');
 }
 
+function base64ToArrayBuffer(base64: string): ArrayBuffer {
+  const binaryString = atob(base64);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
 export type ProfileAvatarProps = {
   name?: string;
   showChangeButton?: boolean;
 };
 
 export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAvatarProps) {
-  const { profile, saveAvatar } = useProfile();
+  const { profile, saveProfile, refetch } = useProfile();
   const photoPath = (profile as any)?.photoPath || null;
 
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -42,6 +52,18 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
 
+  const handleStageError = (stage: string, error: any) => {
+    if (__DEV__) {
+      const message = error?.message ?? String(error);
+      const status = error?.status ?? error?.statusCode ?? error?.statusText ?? 'unknown';
+      const code = error?.code ?? 'unknown';
+      setPhotoError(`${stage}: ${message} (status: ${status}, code: ${code})`);
+    } else {
+      setPhotoError('Upload failed. Try again.');
+    }
+    setUploading(false);
+  };
+
   const fetchSignedUrl = useCallback(async (path: string) => {
     if (!path) {
       setSignedUrl(null);
@@ -51,12 +73,12 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
     try {
       const { data, error } = await supabase.storage.from('avatars').createSignedUrl(path, 3600);
       if (error || !data?.signedUrl) {
-        setSignedUrl(null);
-      } else {
-        setSignedUrl(data.signedUrl);
-        setSignedUrlExpiry(Date.now() + 3500 * 1000);
+        throw error || new Error('Failed to create signed URL');
       }
-    } catch {
+      setSignedUrl(data.signedUrl);
+      setSignedUrlExpiry(Date.now() + 3500 * 1000);
+    } catch (error: any) {
+      handleStageError('create signed URL', error);
       setSignedUrl(null);
     } finally {
       setUrlLoading(false);
@@ -81,7 +103,9 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
     return () => clearInterval(interval);
   }, [photoPath, signedUrlExpiry, fetchSignedUrl]);
 
-  const handleImageError = () => {
+  const handleImageError = (error?: any) => {
+    const err = error || new Error('Image failed to display');
+    handleStageError('display', err);
     if (photoPath) {
       void fetchSignedUrl(photoPath);
     }
@@ -100,15 +124,27 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
     setPhotoError('');
     setPermissionDenied(false);
     setUploading(true);
+
+    let asset: any;
+    let manipResult: any;
+    let arrayBuffer: any;
+    let session: any;
+    let path: string;
+
+    // Stage 1: permission
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
         setPermissionDenied(true);
-        setPhotoError('Allow photo library access to choose a profile photo.');
-        setUploading(false);
-        return;
+        throw new Error('Permission denied');
       }
+    } catch (error: any) {
+      handleStageError('permission', error);
+      return;
+    }
 
+    // Stage 2: pick
+    try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
@@ -116,49 +152,96 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
         quality: 0.85,
       });
 
-      if (result.canceled) {
+      if (result.canceled || !result.assets?.[0]) {
         setUploading(false);
         return;
       }
 
-      const asset = result.assets[0];
-      const manipResult = await ImageManipulator.manipulateAsync(
+      asset = result.assets[0];
+    } catch (error: any) {
+      handleStageError('pick', error);
+      return;
+    }
+
+    // Stage 3: resize
+    try {
+      manipResult = await ImageManipulator.manipulateAsync(
         asset.uri,
         [{ resize: { width: 512, height: 512 } }],
         { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
       );
-
-      const response = await fetch(manipResult.uri);
-      const arrayBuffer = await response.arrayBuffer();
-      if (arrayBuffer.byteLength > 2 * 1024 * 1024) {
-        throw new Error('Upload failed. Try again.');
+      if (!manipResult?.uri) {
+        throw new Error('Resize failed');
       }
+    } catch (error: any) {
+      handleStageError('resize', error);
+      return;
+    }
 
-      const { data: { session } } = await supabase.auth.getSession();
-      const userId = session?.user?.id;
+    // Stage 4: read file
+    try {
+      const base64 = await FileSystem.readAsStringAsync(manipResult.uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      arrayBuffer = base64ToArrayBuffer(base64);
+    } catch (error: any) {
+      handleStageError('read file', error);
+      return;
+    }
+
+    // Stage 5: upload
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData?.session) {
+        throw sessionError || new Error('No session. Please log in.');
+      }
+      session = sessionData.session;
+      const userId = session.user?.id;
       if (!userId) {
         throw new Error('No session. Please log in.');
       }
 
-      const path = `${userId}/avatar.jpg`;
+      path = `${userId}/avatar.jpg`;
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(path, arrayBuffer, {
-          upsert: true,
           contentType: 'image/jpeg',
+          upsert: true,
         });
 
       if (uploadError) {
         throw uploadError;
       }
-
-      await saveAvatar(path);
-    } catch (error) {
-      console.error('Could not upload profile photo:', error);
-      setPhotoError('Upload failed. Try again.');
-    } finally {
-      setUploading(false);
+    } catch (error: any) {
+      handleStageError('upload', error);
+      return;
     }
+
+    // Stage 6: save photo_path
+    try {
+      await saveProfile({ photo_path: path } as any);
+      await refetch();
+    } catch (error: any) {
+      handleStageError('save photo_path', error);
+      return;
+    }
+
+    // Stage 7: create signed URL
+    try {
+      const { data: signedData, error: signedError } = await supabase.storage
+        .from('avatars')
+        .createSignedUrl(path, 3600);
+      if (signedError || !signedData?.signedUrl) {
+        throw signedError || new Error('Failed to create signed URL');
+      }
+      setSignedUrl(signedData.signedUrl);
+      setSignedUrlExpiry(Date.now() + 3500 * 1000);
+    } catch (error: any) {
+      handleStageError('create signed URL', error);
+      return;
+    }
+
+    setUploading(false);
   };
   const confirmRemovePhoto = async () => {
     setUploading(true);
@@ -171,7 +254,13 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
           await supabase.storage.from('avatars').remove([`${userId}/avatar.jpg`]);
         } catch {}
       }
-      await saveAvatar(null);
+      try {
+        await saveProfile({ photo_path: null } as any);
+        await refetch();
+      } catch (error: any) {
+        handleStageError('save photo_path', error);
+        return;
+      }
       setSignedUrl(null);
     } catch (error) {
       console.error('Could not remove photo:', error);
