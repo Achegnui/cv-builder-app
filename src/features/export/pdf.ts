@@ -5,7 +5,7 @@ import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Fonts } from '../../theme/typography';
 import { Asset } from 'expo-asset';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { fontLibrary } from '../../theme/fonts';
 
 const fontBase64Cache = new Map<string, string>();

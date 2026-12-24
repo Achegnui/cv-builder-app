@@ -7,10 +7,10 @@ export async function clearAccountData() {
   const photoUri = useAuthStore.getState().user?.photoUri;
 
   if (photoUri && Platform.OS !== 'web') {
-    const { File } = await import('expo-file-system');
-    const photo = new File(photoUri);
-    if (photo.exists) {
-      await photo.delete();
+    const FileSystem = await import('expo-file-system/legacy');
+    const info = await FileSystem.getInfoAsync(photoUri);
+    if (info.exists) {
+      await FileSystem.deleteAsync(photoUri);
     }
   }
 

@@ -54,11 +54,10 @@ export default function PrivacyScreen() {
         if (!(await Sharing.isAvailableAsync())) {
           throw new Error('Sharing is not available on this device.');
         }
-        const { File, Paths } = await import('expo-file-system');
-        const file = new File(Paths.cache, `cv-builder-my-data-${Date.now()}.json`);
-        file.create();
-        await file.write(data);
-        await Sharing.shareAsync(file.uri, {
+        const FileSystem = await import('expo-file-system/legacy');
+        const uri = `${FileSystem.cacheDirectory}cv-builder-my-data-${Date.now()}.json`;
+        await FileSystem.writeAsStringAsync(uri, data);
+        await Sharing.shareAsync(uri, {
           dialogTitle: 'Download my data',
           mimeType: 'application/json',
         });

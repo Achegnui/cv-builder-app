@@ -62,12 +62,15 @@ export const localProfileRepo: ProfileRepo = {
       throw new Error('Upload failed. Try again.');
     }
 
-    return await this.getProfile();
+    return await localProfileRepo.getProfile();
   },
 
   async saveProfile(patch) {
     const userId = await getUserIdOrThrow(true);
     const dbPatch = mapProfileToDb(patch);
+    if ((patch as any).photo_path !== undefined) {
+      (dbPatch as any).photo_path = (patch as any).photo_path;
+    }
     const { error } = await supabase
       .from('profiles')
       .update(dbPatch as any)
@@ -77,7 +80,7 @@ export const localProfileRepo: ProfileRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    return await this.getProfile();
+    return await localProfileRepo.getProfile();
   },
 
   async addItem(section, item) {
