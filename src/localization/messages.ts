@@ -1,6 +1,14 @@
 export type Language = 'English' | 'Français';
 
 const frenchMessages: Record<string, string> = {
+  'No file provided. Please choose a file or take a photo.': 'Aucun fichier fourni. Veuillez choisir un fichier ou prendre une photo.',
+  'That file is over 5 MB. Please choose a smaller file.': 'Ce fichier dépasse 5 Mo. Veuillez choisir un fichier plus petit.',
+  'Please choose a valid PDF, Word, JPEG, or PNG file.': 'Veuillez choisir un fichier PDF, Word, JPEG ou PNG valide.',
+  'Please log in again.': 'Veuillez vous reconnecter.',
+  'Network error. Please check your connection and try again.': 'Erreur réseau. Veuillez vérifier votre connexion et réessayer.',
+  'Could not read that file. Please try again.': 'Impossible de lire ce fichier. Veuillez réessayer.',
+  'Reading your CV to find facts…': 'Lecture de votre CV pour trouver des faits…',
+
   'Upload failed. Try again.': 'Échec du téléversement. Réessayez.',
   'Retry': 'Réessayer',
   'Remove photo': 'Supprimer la photo',

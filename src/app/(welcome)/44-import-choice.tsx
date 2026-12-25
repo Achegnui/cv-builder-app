@@ -11,10 +11,11 @@ import { localImportRepo } from '@/data/repositories/importRepo';
 import { useImport } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
-const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx'];
+const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png', '.docx'];
 const ALLOWED_MIME_TYPES = [
   'application/pdf',
-  'application/msword',
+  'image/jpeg',
+  'image/png',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 
@@ -45,7 +46,22 @@ export default function ImportChoiceScreen() {
       setLastFile(null);
       router.push({ pathname: '/(welcome)/45-review-import', params: from ? { from } : {} } as any);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not read that file. Please try again.');
+      const errMessage = err instanceof Error ? err.message : 'default';
+      let messageKey = 'Could not read that file. Please try again.';
+      if (errMessage === 'no_file') {
+        messageKey = 'No file provided. Please choose a file or take a photo.';
+      } else if (errMessage === 'too_large') {
+        messageKey = 'That file is over 5 MB. Please choose a smaller file.';
+      } else if (errMessage === 'bad_type') {
+        messageKey = 'Please choose a valid PDF, Word, JPEG, or PNG file.';
+      } else if (errMessage === 'Unauthorized') {
+        messageKey = 'Please log in again.';
+      } else if (errMessage === 'network' || errMessage.toLowerCase().includes('network') || errMessage.toLowerCase().includes('fetch')) {
+        messageKey = 'Network error. Please check your connection and try again.';
+      } else {
+        messageKey = 'Could not read that file. Please try again.';
+      }
+      setError(t(messageKey));
     } finally {
       setLoading(false);
     }
@@ -75,16 +91,16 @@ export default function ImportChoiceScreen() {
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
       if (!isAllowedDocument(asset.name, asset.mimeType)) {
-        setError('Please choose a PDF or Word file (.pdf, .doc, or .docx).');
+        setError(t('Please choose a valid PDF, Word, JPEG, or PNG file.'));
         return;
       }
       if (asset.size && asset.size > MAX_FILE_SIZE) {
-        setError('That file is over 10 MB. Please choose a smaller file.');
+        setError(t('That file is over 5 MB. Please choose a smaller file.'));
         return;
       }
       await processFile({ name: asset.name, size: asset.size, uri: asset.uri, mimeType: asset.mimeType });
     } catch {
-      setError('Could not open the file picker. Please try again.');
+      setError(t('Could not open the file picker. Please try again.'));
     }
   };
 
@@ -93,19 +109,19 @@ export default function ImportChoiceScreen() {
     try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) {
-        setError('Camera access was denied. You can allow camera access in settings or choose a file instead.');
+        setError(t('Camera access was denied. You can allow camera access in settings or choose a file instead.'));
         return;
       }
       const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
       if (asset.fileSize && asset.fileSize > MAX_FILE_SIZE) {
-        setError('That photo is over 10 MB. Please try a smaller photo.');
+        setError(t('That file is over 5 MB. Please choose a smaller file.'));
         return;
       }
       await processFile({ name: 'printed-cv.jpg', size: asset.fileSize, uri: asset.uri, mimeType: 'image/jpeg' });
     } catch {
-      setError('Could not open the camera. Please try again.');
+      setError(t('Could not open the camera. Please try again.'));
     }
   };
 
@@ -113,10 +129,10 @@ export default function ImportChoiceScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <View style={styles.header}>
-          <AppText style={styles.title}>Import an existing CV</AppText>
-          <AppText style={styles.subtitle}>Reading your CV to find facts…</AppText>
+          <AppText style={styles.title}>{t('Import an existing CV')}</AppText>
+          <AppText style={styles.subtitle}>{t('Reading your CV to find facts…')}</AppText>
         </View>
-        <LoadingState label="Checking your CV…" />
+        <LoadingState label={t('Reading your CV to find facts…')} />
       </OnboardingScreen>
     );
   }
@@ -132,16 +148,16 @@ export default function ImportChoiceScreen() {
       </Pressable>
 
       <View style={styles.header}>
-        <AppText accessibilityRole="header" style={styles.title}>Import an existing CV</AppText>
+        <AppText accessibilityRole="header" style={styles.title}>{t('Import an existing CV')}</AppText>
         <AppText style={styles.subtitle}>
-          We pull out your contact details, jobs, education, skills and results, so you do not retype them.
+          {t('We pull out your contact details, jobs, education, skills and results, so you do not retype them.')}
         </AppText>
       </View>
 
       <Card style={styles.dropBox}>
         <Icon icon={FileUp} color={Colors.primary} size={Spacing.iconSize * 1.3} />
-        <AppText style={styles.boxTitle}>Choose a PDF or Word file</AppText>
-        <AppText style={styles.boxSubtitle}>Or take a photo of a printed CV</AppText>
+        <AppText style={styles.boxTitle}>{t('Choose a PDF or Word file')}</AppText>
+        <AppText style={styles.boxSubtitle}>{t('Or take a photo of a printed CV')}</AppText>
       </Card>
 
       {error ? (
@@ -150,16 +166,16 @@ export default function ImportChoiceScreen() {
             <Icon icon={AlertCircle} color={Colors.alertText} size={Spacing.iconSize} />
             <AppText style={styles.errorText}>{error}</AppText>
           </View>
-          {lastFile ? <Button label="Retry" onPress={() => void processFile(lastFile)} variant="ghost" /> : null}
+          {lastFile ? <Button label={t('Retry')} onPress={() => void processFile(lastFile)} variant="ghost" /> : null}
         </Card>
       ) : null}
 
       <View style={styles.actions}>
-        <Button label="Choose file" onPress={() => void handleChooseFile()} />
-        <Button label="Take a photo" onPress={() => void handleTakePhoto()} variant="ghost" />
+        <Button label={t('Choose file')} onPress={() => void handleChooseFile()} />
+        <Button label={t('Take a photo')} onPress={() => void handleTakePhoto()} variant="ghost" />
         <Card style={styles.privacyCard}>
           <AppText style={styles.privacyText}>
-            We read your CV only to find facts. You review everything before anything is saved.
+            {t('We read your CV only to find facts. You review everything before anything is saved.')}
           </AppText>
         </Card>
       </View>

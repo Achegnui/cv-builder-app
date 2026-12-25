@@ -1,6 +1,16 @@
-import type { ExtractedCv } from './types';
+import { supabase } from "@/lib/supabase";
+import { FunctionsHttpError } from "@supabase/supabase-js";
+import { extractedCvSchema, type ExtractedCv } from "./types";
 
-export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+const TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
 
 export async function extractCv(file: {
   name?: string;
@@ -8,31 +18,33 @@ export async function extractCv(file: {
   uri?: string;
   mimeType?: string;
 }): Promise<ExtractedCv> {
-  if (file.size && file.size > MAX_FILE_SIZE) {
-    throw new Error('File is too large (maximum 10 MB). Please choose a smaller file.');
+  if (!file.uri) throw new Error("no_file");
+  if (file.size && file.size > MAX_FILE_SIZE) throw new Error("too_large");
+
+  // Camera photos may come without a name or type, so don't assume PDF
+  const name = file.name || file.uri.split("/").pop() || "cv";
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  const type = file.mimeType || TYPES[ext];
+  if (!type) throw new Error("bad_type");
+
+  const formData = new FormData();
+  formData.append("file", { uri: file.uri, name, type } as any);
+
+  const { data, error } = await supabase.functions.invoke("extract-cv", {
+    body: formData,
+  });
+
+  if (error) {
+    if (error instanceof FunctionsHttpError) {
+      const body = await error.context.json().catch(() => null);
+      throw new Error(body?.error ?? "failed");
+    }
+    throw new Error("network");
   }
 
-  // TODO: Real AI extraction will run on a server later. Do not call any AI service from the app.
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  if (!data?.ok) throw new Error(data?.error ?? "failed");
 
-  return {
-    basicInfo: {
-      phone: { text: '+237 6XX XXX XXX', confidence: 0.95 },
-      location: { text: 'Douala, Cameroon', confidence: 0.92 },
-      role: { text: 'Frontend developer', confidence: 0.88 },
-    },
-    experience: [
-      { text: 'Built a property portal in Next.js used by 500 users', confidence: 0.91 },
-      { text: 'Team of 4 (Software Developer)', confidence: 0.85 },
-    ],
-    education: [
-      { text: 'BSc Computer Science, University of Buea', confidence: 0.90 },
-    ],
-    skills: [
-      { text: 'React, TypeScript, Next.js, Tailwind CSS', confidence: 0.93 },
-    ],
-    facts: [
-      { text: 'Cut load time by 40%', confidence: 0.45 }, // Low confidence (< 0.6)
-    ],
-  };
+  const parsed = extractedCvSchema.safeParse(data.data);
+  if (!parsed.success) throw new Error("failed");
+  return parsed.data;
 }
