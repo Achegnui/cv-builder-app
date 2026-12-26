@@ -60,5 +60,6 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Added Supabase Edge Function delete-account with storage cleanup and admin hard delete, configuration in supabase/config.toml, authRepo.deleteAccount, Account (39) and Privacy (40) confirmation modal with exact typing of DELETE/SUPPRIMER, error handling with Retry, and full local store cleanup on success.
 
-- [x] Prompt 15g part 1: Supabase Edge Function `extract-cv` (mock mode) and app-side `importRepo.extractCv` with FormData, Zod validation, 5MB limit, and error handling with English/French translations.
+- [x] Prompt 15g part 2: Added `consume_ai_quota` RPC check (limit 5 per day) to `extract-cv` Edge Function with service role client, 500 error / 429 limit_reached handling with CORS headers, and English/French daily limit messages in the app.
+- Made `basicInfo` phone, location, and role optional in import types, review screen, and save logic so missing fields are not shown, not counted in save items count, and never overwrite existing profile values.
 

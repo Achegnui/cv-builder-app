@@ -16,12 +16,18 @@ export type ConflictField = {
 };
 
 export function getBasicReviewItems(cv: ExtractedCv | null): ReviewItem[] {
-  if (!cv) return [];
-  return [
-    { id: 'b-phone', category: 'basic', field: 'phone', label: `Phone: ${cv.basicInfo.phone.text}`, confidence: cv.basicInfo.phone.confidence },
-    { id: 'b-loc', category: 'basic', field: 'location', label: `Location: ${cv.basicInfo.location.text}`, confidence: cv.basicInfo.location.confidence },
-    { id: 'b-role', category: 'basic', field: 'role', label: `Role: ${cv.basicInfo.role.text}`, confidence: cv.basicInfo.role.confidence },
-  ];
+  if (!cv || !cv.basicInfo) return [];
+  const items: ReviewItem[] = [];
+  if (cv.basicInfo.phone?.text) {
+    items.push({ id: 'b-phone', category: 'basic', field: 'phone', label: `Phone: ${cv.basicInfo.phone.text}`, confidence: cv.basicInfo.phone.confidence });
+  }
+  if (cv.basicInfo.location?.text) {
+    items.push({ id: 'b-loc', category: 'basic', field: 'location', label: `Location: ${cv.basicInfo.location.text}`, confidence: cv.basicInfo.location.confidence });
+  }
+  if (cv.basicInfo.role?.text) {
+    items.push({ id: 'b-role', category: 'basic', field: 'role', label: `Role: ${cv.basicInfo.role.text}`, confidence: cv.basicInfo.role.confidence });
+  }
+  return items;
 }
 
 export function getVaultReviewItems(cv: ExtractedCv | null): ReviewItem[] {
@@ -39,13 +45,18 @@ export function findProfileConflicts(
   personal: CvProfile['personal'],
   checkedMap: Record<string, boolean>,
 ): ConflictField[] {
-  const pairs: Array<{ id: string; field: ConflictField['field']; val: string }> = [
-    { id: 'b-phone', field: 'phone', val: cv.basicInfo.phone.text.trim() },
-    { id: 'b-loc', field: 'location', val: cv.basicInfo.location.text.trim() },
-    { id: 'b-role', field: 'role', val: cv.basicInfo.role.text.trim() },
-  ];
+  const pairs: Array<{ id: string; field: ConflictField['field']; val: string }> = [];
+  if (cv.basicInfo?.phone?.text?.trim()) {
+    pairs.push({ id: 'b-phone', field: 'phone', val: cv.basicInfo.phone.text.trim() });
+  }
+  if (cv.basicInfo?.location?.text?.trim()) {
+    pairs.push({ id: 'b-loc', field: 'location', val: cv.basicInfo.location.text.trim() });
+  }
+  if (cv.basicInfo?.role?.text?.trim()) {
+    pairs.push({ id: 'b-role', field: 'role', val: cv.basicInfo.role.text.trim() });
+  }
   return pairs.reduce<ConflictField[]>((acc, { id, field, val }) => {
-    const cur = personal[field].trim();
+    const cur = personal[field]?.trim() ?? '';
     if (checkedMap[id] && val && cur && cur !== val) acc.push({ field, current: cur, incoming: val });
     return acc;
   }, []);
@@ -58,14 +69,14 @@ export function buildUpdatedPersonal(
   choices: Record<string, 'keep' | 'replace'>,
 ): CvProfile['personal'] {
   const next = { ...personal };
-  const fields: Array<{ id: string; key: ConflictField['field']; val: string }> = [
-    { id: 'b-phone', key: 'phone', val: cv.basicInfo.phone.text.trim() },
-    { id: 'b-loc', key: 'location', val: cv.basicInfo.location.text.trim() },
-    { id: 'b-role', key: 'role', val: cv.basicInfo.role.text.trim() },
+  const fields: Array<{ id: string; key: ConflictField['field']; val?: string }> = [
+    { id: 'b-phone', key: 'phone', val: cv.basicInfo?.phone?.text?.trim() },
+    { id: 'b-loc', key: 'location', val: cv.basicInfo?.location?.text?.trim() },
+    { id: 'b-role', key: 'role', val: cv.basicInfo?.role?.text?.trim() },
   ];
   fields.forEach(({ id, key, val }) => {
     if (!checkedMap[id] || !val) return;
-    const cur = next[key].trim();
+    const cur = next[key]?.trim() ?? '';
     if (!cur || choices[key] === 'replace') next[key] = val;
   });
   return next;

@@ -7,9 +7,9 @@ export const extractedItemSchema = z.object({
 
 export const extractedCvSchema = z.object({
   basicInfo: z.object({
-    phone: extractedItemSchema,
-    location: extractedItemSchema,
-    role: extractedItemSchema,
+    phone: extractedItemSchema.optional(),
+    location: extractedItemSchema.optional(),
+    role: extractedItemSchema.optional(),
   }),
   experience: z.array(extractedItemSchema),
   education: z.array(extractedItemSchema),

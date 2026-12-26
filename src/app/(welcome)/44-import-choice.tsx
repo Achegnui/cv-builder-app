@@ -54,6 +54,8 @@ export default function ImportChoiceScreen() {
         messageKey = 'That file is over 5 MB. Please choose a smaller file.';
       } else if (errMessage === 'bad_type') {
         messageKey = 'Please choose a valid PDF, Word, JPEG, or PNG file.';
+      } else if (errMessage === 'limit_reached') {
+        messageKey = 'Daily limit reached. Please try again tomorrow.';
       } else if (errMessage === 'Unauthorized') {
         messageKey = 'Please log in again.';
       } else if (errMessage === 'network' || errMessage.toLowerCase().includes('network') || errMessage.toLowerCase().includes('fetch')) {

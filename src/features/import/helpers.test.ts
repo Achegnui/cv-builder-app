@@ -55,5 +55,19 @@ describe('import mapping and conflict resolution', () => {
     expect(updated.location).toBe('New York, NY'); // replaced
     expect(updated.role).toBe('Senior Software Engineer'); // replaced
   });
+
+  it('handles missing basicInfo fields gracefully', () => {
+    const partialExtracted: ExtractedCv = {
+      basicInfo: {
+        phone: { text: '+1 555-0199', confidence: 0.9 },
+      },
+      experience: [],
+      education: [],
+      skills: [],
+      facts: [],
+    };
+    expect(getBasicReviewItems(partialExtracted)).toHaveLength(1);
+    expect(getBasicReviewItems(partialExtracted)[0].field).toBe('phone');
+  });
 });
 

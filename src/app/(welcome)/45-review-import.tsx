@@ -35,7 +35,7 @@ export default function ReviewImportScreen() {
   const [choices, setChoices] = useState<Record<string, 'keep' | 'replace'>>({});
 
   const toggle = (id: string) => setMap((p) => ({ ...p, [id]: !p[id] }));
-  const count = Object.values(map).filter(Boolean).length;
+  const count = [...basic, ...vault].filter((i) => map[i.id]).length;
 
   const commit = async (res: Record<string, 'keep' | 'replace'>) => {
     if (!cv) return;
