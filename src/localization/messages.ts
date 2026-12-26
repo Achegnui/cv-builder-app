@@ -703,6 +703,13 @@ const frenchMessages: Record<string, string> = {
   'Rename': 'Renommer',
   'Enter a CV name.': 'Saisissez un nom de CV.',
   'CV name must be 60 characters or fewer.': 'Le nom du CV ne doit pas dépasser 60 caractères.',
+  'Please enter a valid Cameroon phone number (e.g. 6XXXXXXXX).': 'Veuillez saisir un numéro de téléphone valide du Cameroun (ex. 6XXXXXXXX).',
+  'Payment request limit reached. Please try again later.': 'Limite de demandes de paiement atteinte. Veuillez réessayer plus tard.',
+  'Payment request was refused. Please try again.': 'La demande de paiement a été refusée. Veuillez réessayer.',
+  'Please log in to make a payment.': 'Veuillez vous connecter pour effectuer un paiement.',
+  'Payment could not be started. Please try again.': 'Impossible d’initier le paiement. Veuillez réessayer.',
+  'Still waiting': 'Toujours en attente',
+  'Check again': 'Vérifier à nouveau',
 };
 
 export function translateText(text: string, language: Language): string {

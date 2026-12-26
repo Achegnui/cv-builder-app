@@ -1,21 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
 import { PASS_PRICE_XAF } from '@/config/pricing';
-import { mockPaymentProvider } from '@/features/payments/provider';
-import { useEntitlement } from '@/data/hooks';
+import { fapshiPaymentProvider } from '@/features/payments/provider';
+import { localEntitlementRepo } from '@/data/repositories/entitlementRepo';
 
 export default function WaitingScreen() {
   const { reference, phone } = useLocalSearchParams<{ reference?: string; phone?: string }>();
-  const { grantPass } = useEntitlement();
-  const [pollingError, setPollingError] = useState('');
+  const [stillWaiting, setStillWaiting] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const last4 = phone ? phone.slice(-4) : '4567';
   const formattedPrice = `${PASS_PRICE_XAF.toLocaleString()} XAF`;
+
+  const handleCheckAgain = useCallback(() => {
+    setStillWaiting(false);
+    setRetryCount((c) => c + 1);
+  }, []);
 
   useEffect(() => {
     if (!reference) {
@@ -23,37 +28,50 @@ export default function WaitingScreen() {
     }
 
     let active = true;
-    const interval = setInterval(async () => {
-      try {
-        const status = await mockPaymentProvider.getStatus(reference);
-        if (!active) {
-          return;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const startTime = Date.now();
+
+    const checkStatus = async () => {
+      if (!active) return;
+
+      if (Date.now() - startTime >= 180000) {
+        if (active) {
+          setStillWaiting(true);
         }
+        return;
+      }
+
+      try {
+        const status = await fapshiPaymentProvider.getStatus(reference);
+        if (!active) return;
 
         if (status === 'success') {
-          clearInterval(interval);
-          await grantPass(reference);
+          await localEntitlementRepo.getEntitlement();
           router.replace('/(export)/22-receipt');
+          return;
         } else if (status === 'failed' || status === 'expired') {
-          clearInterval(interval);
           router.replace({
             pathname: '/(account)/53-failed' as any,
             params: { reference },
           });
+          return;
         }
       } catch (error) {
-        console.error('Error polling payment status:', error);
-        if (active) {
-          setPollingError('Could not check payment status. Please wait.');
-        }
+        // A network error keeps waiting
       }
-    }, 3000);
+
+      if (active) {
+        timerId = setTimeout(checkStatus, 5000);
+      }
+    };
+
+    void checkStatus();
 
     return () => {
       active = false;
-      clearInterval(interval);
+      if (timerId) clearTimeout(timerId);
     };
-  }, [reference, grantPass]);
+  }, [reference, retryCount]);
 
   const handleCancel = () => {
     router.replace('/(account)/34-checkout');
@@ -91,13 +109,13 @@ export default function WaitingScreen() {
           <AppText style={styles.priceValue}>{formattedPrice}</AppText>
         </View>
       </Card>
-      {pollingError ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
-          {pollingError}
-        </AppText>
-      ) : null}
-      <AppText style={styles.waitingText}>Waiting for approval. Please do not close the app.</AppText>
+      <AppText style={styles.waitingText}>
+        {stillWaiting ? 'Still waiting' : 'Waiting for approval. Please do not close the app.'}
+      </AppText>
       <View style={styles.actions}>
+        {stillWaiting ? (
+          <Button label="Check again" onPress={handleCheckAgain} />
+        ) : null}
         <Button label="Cancel" onPress={handleCancel} variant="ghost" />
       </View>
     </OnboardingScreen>
@@ -161,13 +179,8 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
   },
-  error: {
-    color: Colors.alertText,
-    fontFamily: Fonts.family.body,
-    fontSize: Fonts.size.bodySmall,
-    textAlign: 'center',
-  },
   actions: {
+    gap: Spacing.medium,
     marginTop: 'auto',
   },
 });

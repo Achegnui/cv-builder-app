@@ -3,6 +3,7 @@ import { localProfileRepo } from './profileRepo';
 import { localCvRepo } from './cvRepo';
 import { localVaultRepo } from './vaultRepo';
 import { localJobRepo } from './jobRepo';
+import { localEntitlementRepo } from './entitlementRepo';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
@@ -66,6 +67,7 @@ export const localAuthRepo: AuthRepo = {
   },
   async logOut() {
     await supabase.auth.signOut();
+    await localEntitlementRepo.clearEntitlement();
     for (const c of await localCvRepo.listCvs()) await localCvRepo.deleteCv(c.id);
     for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id);
     for (const j of await localJobRepo.listJobs()) await localJobRepo.removeJob(j.id);

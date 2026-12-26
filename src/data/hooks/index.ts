@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { useAuthStore } from '@/store/auth';
 import { useLanguageStore } from '@/store/language';
@@ -56,19 +57,36 @@ export function useAuthActions() {
 }
 export function useEntitlement() {
   const entitlement = useCvBuilderStore((state) => state.entitlement);
+  const user = useAuthStore((state) => state.user);
   const now = Date.now();
   const expiresAt = entitlement?.expiresAt ?? null;
   const isActive = Boolean(expiresAt && Date.parse(expiresAt) > now);
   const daysLeft = expiresAt && Number.isFinite(Date.parse(expiresAt))
     ? Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / (1000 * 60 * 60 * 24)))
     : 0;
+
+  useEffect(() => {
+    void localEntitlementRepo.getEntitlement();
+  }, [user?.id]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        void localEntitlementRepo.getEntitlement();
+      }
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
   return {
     isActive,
     expiresAt,
     daysLeft,
     entitlement,
     getEntitlement: localEntitlementRepo.getEntitlement,
-    grantPass: localEntitlementRepo.grantPass,
+    refetch: localEntitlementRepo.getEntitlement,
     clearEntitlement: localEntitlementRepo.clearEntitlement,
   };
 }

@@ -3,20 +3,43 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
-import { useCvBuilderStore } from '@/store/cv-builder';
+import { Button, Card, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
 import { Colors, Fonts, Spacing } from '@/theme';
+import { fapshiPaymentProvider } from '@/features/payments/provider';
 
 type PaymentMethod = 'Mobile money' | 'Card';
+
+const PAYMENT_ERROR_TEXTS: Record<string, string> = {
+  bad_phone: 'Please enter a valid Cameroon phone number (e.g. 6XXXXXXXX).',
+  limit_reached: 'Payment request limit reached. Please try again later.',
+  payment_refused: 'Payment request was refused. Please try again.',
+  Unauthorized: 'Please log in to make a payment.',
+  failed: 'Payment could not be started. Please try again.',
+};
 
 export default function CheckoutScreen() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Mobile money');
   const [mobileNumber, setMobileNumber] = useState('');
-  const updateExportSettings = useCvBuilderStore((state) => state.updateExportSettings);
+  const [loading, setLoading] = useState(false);
+  const [errorText, setErrorText] = useState('');
+  const t = useTranslate();
 
-  const completeFakePayment = () => {
-    updateExportSettings({ exportsUnlocked: true });
-    router.replace('/(export)/22-receipt');
+  const handleStartPayment = async () => {
+    setErrorText('');
+    setLoading(true);
+    try {
+      const { reference } = await fapshiPaymentProvider.startPayment({ phone: mobileNumber });
+      router.replace({
+        pathname: '/(account)/52-waiting' as any,
+        params: { reference, phone: mobileNumber },
+      });
+    } catch (err: any) {
+      const code = err?.message || 'failed';
+      const msg = PAYMENT_ERROR_TEXTS[code] ?? PAYMENT_ERROR_TEXTS.failed;
+      setErrorText(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -53,9 +76,14 @@ export default function CheckoutScreen() {
           value={mobileNumber}
         />
       ) : null}
+      {errorText ? (
+        <AppText accessibilityRole="alert" style={styles.error}>
+          {t(errorText)}
+        </AppText>
+      ) : null}
       <View style={styles.actions}>
         <AppText style={styles.disclaimer}>Demo checkout only. No payment will be processed.</AppText>
-        <Button label="Complete demo checkout" onPress={completeFakePayment} />
+        <Button disabled={loading} label="Complete demo checkout" onPress={handleStartPayment} />
       </View>
     </OnboardingScreen>
   );
@@ -91,6 +119,12 @@ const styles = StyleSheet.create({
   },
   disclaimer: {
     color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+    textAlign: 'center',
+  },
+  error: {
+    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
