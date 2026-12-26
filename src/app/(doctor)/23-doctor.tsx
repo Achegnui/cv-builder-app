@@ -18,6 +18,7 @@ export default function DoctorScreen() {
     (finding) => finding.kind === 'invalid-dates' || finding.kind === 'overlapping-dates',
   );
   const healthScore = Math.max(100 - findings.length * 6, 0);
+  const hasNoExperienceAndEducation = profile.experience.length === 0 && profile.education.length === 0;
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -27,13 +28,17 @@ export default function DoctorScreen() {
         <View style={styles.summaryRow}>
           <View style={styles.summaryCopy}>
             <AppText style={styles.sectionTitle}>{cv?.name ?? 'Your profile'}</AppText>
-            <AppText style={styles.bodyText}>
-              {findings.length
-                ? `${findings.length} ${findings.length === 1 ? 'thing' : 'things'} to fix`
-                : 'No issues found'}
-            </AppText>
+            {!hasNoExperienceAndEducation ? (
+              <AppText style={styles.bodyText}>
+                {findings.length
+                  ? `${findings.length} ${findings.length === 1 ? 'thing' : 'things'} to fix`
+                  : 'No issues found'}
+              </AppText>
+            ) : null}
           </View>
-          <StatusTag label={`${healthScore} / 100`} status={findings.length ? 'warning' : 'success'} />
+          {!hasNoExperienceAndEducation ? (
+            <StatusTag label={`${healthScore} / 100`} status={findings.length ? 'warning' : 'success'} />
+          ) : null}
         </View>
       </Card>
 

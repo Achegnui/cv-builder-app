@@ -141,6 +141,6 @@ export const localAuthRepo: AuthRepo = {
     router.replace('/(welcome)/02-welcome');
   },
   async deleteAllUserData() {
-    await this.deleteAccount();
+    await localAuthRepo.deleteAccount();
   },
 };

@@ -60,7 +60,7 @@ export const localVaultRepo: VaultRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listFacts();
+    await localVaultRepo.listFacts();
     const facts = useCvBuilderStore.getState().vaultFacts;
     const added = facts.find((f) => f.id === id);
     if (!added) {
@@ -87,7 +87,7 @@ export const localVaultRepo: VaultRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listFacts();
+    await localVaultRepo.listFacts();
     const facts = useCvBuilderStore.getState().vaultFacts;
     const updated = facts.find((f) => f.id === id);
     if (!updated) throw new Error(`Vault fact not found: ${id}`);
@@ -95,7 +95,7 @@ export const localVaultRepo: VaultRepo = {
   },
 
   async setVerified(id, verified) {
-    return this.updateFact(id, { verified });
+    return localVaultRepo.updateFact(id, { verified });
   },
 
   async removeFact(id) {
@@ -110,7 +110,7 @@ export const localVaultRepo: VaultRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listFacts();
+    await localVaultRepo.listFacts();
   },
 
   async addImportedFacts(facts) {
@@ -126,7 +126,7 @@ export const localVaultRepo: VaultRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listFacts();
+    await localVaultRepo.listFacts();
     const allFacts = useCvBuilderStore.getState().vaultFacts;
     const addedIds = new Set(rows.map((r) => r.id));
     return allFacts.filter((f) => addedIds.has(f.id));
