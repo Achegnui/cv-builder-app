@@ -61,4 +61,5 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - Added Supabase Edge Function delete-account with storage cleanup and admin hard delete, configuration in supabase/config.toml, authRepo.deleteAccount, Account (39) and Privacy (40) confirmation modal with exact typing of DELETE/SUPPRIMER, error handling with Retry, and full local store cleanup on success.
 
 - [x] Prompt 15g part 1: Supabase Edge Function `extract-cv` (mock mode) and app-side `importRepo.extractCv` with FormData, Zod validation, 5MB limit, and error handling with English/French translations.
+- [x] Prompt 15h part 2: Replaced mock payments with server-backed Fapshi provider, Supabase entitlements table integration, polling waiting screen, receipt success screen, and error localization.
 

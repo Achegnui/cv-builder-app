@@ -1,42 +1,54 @@
-// replaced by the server-backed Fapshi provider later.
+import { supabase } from '@/lib/supabase';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 
 export type PaymentStatus = 'pending' | 'success' | 'failed' | 'expired';
 
 export interface PaymentProvider {
-  startPayment(input: { phone: string; amount: number }): Promise<{ reference: string }>;
+  startPayment(input: { phone: string }): Promise<{ reference: string }>;
   getStatus(reference: string): Promise<PaymentStatus>;
 }
 
-let mockOutcome: PaymentStatus = 'success';
+export class FapshiPaymentProvider implements PaymentProvider {
+  async startPayment({ phone }: { phone: string }): Promise<{ reference: string }> {
+    const { data, error } = await supabase.functions.invoke('payments', {
+      body: { action: 'create', phone },
+    });
 
-export function setMockPaymentOutcome(outcome: PaymentStatus) {
-  mockOutcome = outcome;
-}
+    if (error) {
+      if (error instanceof FunctionsHttpError) {
+        const body = await error.context.json().catch(() => null);
+        throw new Error(body?.error ?? 'failed');
+      }
+      throw new Error('failed');
+    }
 
-export function getMockPaymentOutcome() {
-  return mockOutcome;
-}
+    if (!data?.ok) {
+      throw new Error(data?.error ?? 'failed');
+    }
 
-const activePayments = new Map<string, { startTime: number; phone: string; amount: number }>();
-
-export class MockPaymentProvider implements PaymentProvider {
-  async startPayment({ phone, amount }: { phone: string; amount: number }): Promise<{ reference: string }> {
-    const reference = `MOMO-${Math.floor(100000 + Math.random() * 900000)}`;
-    activePayments.set(reference, { startTime: Date.now(), phone, amount });
-    return { reference };
+    return { reference: data.reference };
   }
 
   async getStatus(reference: string): Promise<PaymentStatus> {
-    const payment = activePayments.get(reference);
-    if (!payment) {
-      return 'failed';
+    const { data, error } = await supabase.functions.invoke('payments', {
+      body: { action: 'status', reference },
+    });
+
+    if (error) {
+      if (error instanceof FunctionsHttpError) {
+        const body = await error.context.json().catch(() => null);
+        throw new Error(body?.error ?? 'failed');
+      }
+      throw new Error('failed');
     }
-    const elapsed = Date.now() - payment.startTime;
-    if (elapsed < 8000) {
-      return 'pending';
+
+    if (!data?.ok) {
+      throw new Error(data?.error ?? 'failed');
     }
-    return mockOutcome;
+
+    return data.status;
   }
 }
 
-export const mockPaymentProvider = new MockPaymentProvider();
+export const fapshiPaymentProvider = new FapshiPaymentProvider();
+
