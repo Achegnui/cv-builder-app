@@ -39,6 +39,9 @@ export async function extractCv(file: {
       const body = await error.context.json().catch(() => null);
       throw new Error(body?.error ?? "failed");
     }
+    if (__DEV__) {
+      console.log(error.name, error.context?.name, error.context?.message);
+    }
     throw new Error("network");
   }
 

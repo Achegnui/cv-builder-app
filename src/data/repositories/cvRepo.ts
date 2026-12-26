@@ -75,7 +75,7 @@ export const localCvRepo: CvRepo = {
   },
 
   async getCv(id) {
-    const cvs = await this.listCvs();
+    const cvs = await localCvRepo.listCvs();
     return cvs.find((c) => c.id === id) ?? null;
   },
 
@@ -119,13 +119,13 @@ export const localCvRepo: CvRepo = {
       updatedAt: new Date().toISOString(),
     };
 
-    await this.listCvs();
+    await localCvRepo.listCvs();
     return created;
   },
 
   async updateCv(id, patch) {
     const userId = await getUserIdOrThrow(true);
-    const cvs = await this.listCvs();
+    const cvs = await localCvRepo.listCvs();
     const cv = cvs.find((c) => c.id === id);
     if (!cv) throw new Error(`CV not found: ${id}`);
 
@@ -155,8 +155,8 @@ export const localCvRepo: CvRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listCvs();
-    const updated = await this.getCv(id);
+    await localCvRepo.listCvs();
+    const updated = await localCvRepo.getCv(id);
     if (!updated) throw new Error(`CV not found after update: ${id}`);
     return updated;
   },
@@ -173,12 +173,12 @@ export const localCvRepo: CvRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listCvs();
+    await localCvRepo.listCvs();
   },
 
   async duplicateCv(id) {
     const userId = await getUserIdOrThrow(true);
-    const cvs = await this.listCvs();
+    const cvs = await localCvRepo.listCvs();
     const source = cvs.find((c) => c.id === id);
     if (!source) return undefined;
 
@@ -199,7 +199,7 @@ export const localCvRepo: CvRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listCvs();
+    await localCvRepo.listCvs();
     return newId;
   },
 };

@@ -110,7 +110,7 @@ export const localProfileRepo: ProfileRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    return await this.getProfile();
+    return await localProfileRepo.getProfile();
   },
 
   async updateItem(section, id, patch) {
@@ -135,7 +135,7 @@ export const localProfileRepo: ProfileRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    return await this.getProfile();
+    return await localProfileRepo.getProfile();
   },
 
   async removeItem(section, id) {
@@ -150,7 +150,7 @@ export const localProfileRepo: ProfileRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    return await this.getProfile();
+    return await localProfileRepo.getProfile();
   },
 
   async reorderItems(section, ids) {
@@ -178,7 +178,7 @@ export const localProfileRepo: ProfileRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    return await this.getProfile();
+    return await localProfileRepo.getProfile();
   },
 };
 

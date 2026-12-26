@@ -53,7 +53,7 @@ export const localJobRepo: JobRepo = {
   },
 
   async getActiveJob() {
-    const jobs = await this.listJobs();
+    const jobs = await localJobRepo.listJobs();
     const state = useCvBuilderStore.getState();
     const activeId = state.activeJobId;
     if (activeId) {
@@ -88,7 +88,7 @@ export const localJobRepo: JobRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listJobs();
+    await localJobRepo.listJobs();
     useCvBuilderStore.setState({ jobFitPosting: text, activeJobId: id, jobFitDecision: null });
 
     const jobs = useCvBuilderStore.getState().jobs;
@@ -116,7 +116,7 @@ export const localJobRepo: JobRepo = {
         .eq('user_id', userId!);
       if (error) throw new Error('No connection. Try again.');
       useCvBuilderStore.setState({ activeJobId: null, jobFitPosting: '' });
-      await this.listJobs();
+      await localJobRepo.listJobs();
       return;
     }
 
@@ -125,7 +125,7 @@ export const localJobRepo: JobRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listJobs();
+    await localJobRepo.listJobs();
     const job = useCvBuilderStore.getState().jobs.find((j) => j.id === id);
     if (job) {
       useCvBuilderStore.setState({ activeJobId: id, jobFitPosting: job.text });
@@ -144,7 +144,7 @@ export const localJobRepo: JobRepo = {
       throw new Error('No connection. Try again.');
     }
 
-    await this.listJobs();
+    await localJobRepo.listJobs();
   },
 };
 
