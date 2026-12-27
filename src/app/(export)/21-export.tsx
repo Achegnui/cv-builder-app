@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 import { AppText } from '@/components/app-text';
 
 import {
@@ -94,18 +95,19 @@ export default function ExportScreen() {
         return;
       }
 
-      const { uri } = await Print.printToFileAsync({ html });
+      const result = await Print.printToFileAsync({ html, base64: true });
       if (!(await Sharing.isAvailableAsync())) {
         setExportError('File sharing is not available on this device.');
         return;
       }
 
       const fileName = getPdfFileName(cv?.name);
-      const FileSystem = await import('expo-file-system/legacy');
-      const targetUri = `${FileSystem.cacheDirectory}${fileName}`;
-      await FileSystem.copyAsync({ from: uri, to: targetUri });
+      const target = `${FileSystem.cacheDirectory}${fileName}`;
+      await FileSystem.writeAsStringAsync(target, result.base64 ?? '', {
+        encoding: FileSystem.EncodingType.Base64,
+      });
 
-      await Sharing.shareAsync(targetUri, {
+      await Sharing.shareAsync(target, {
         dialogTitle: t('Share your CV'),
         mimeType: 'application/pdf',
         UTI: '.pdf',

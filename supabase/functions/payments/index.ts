@@ -48,6 +48,20 @@ async function refresh(db, payment) {
 }
 
 async function create(db, userId, rawPhone) {
+  const { data: latestEntitlement } = await db
+    .from('entitlements')
+    .select('expires_at')
+    .eq('user_id', userId)
+    .order('expires_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (latestEntitlement?.expires_at) {
+    const expiresTime = Date.parse(latestEntitlement.expires_at)
+    if (expiresTime > Date.now() + 7 * 24 * 60 * 60 * 1000) {
+      return fail(409, 'already_active')
+    }
+  }
+
   const phone = String(rawPhone ?? '').replace(/[\s-]/g, '').replace(/^(\+?237)(?=6\d{8}$)/, '')
   if (!/^6\d{8}$/.test(phone)) return fail(400, 'bad_phone')
 

@@ -1,5 +1,4 @@
 import { supabase } from "@/lib/supabase";
-import { FunctionsHttpError } from "@supabase/supabase-js";
 import { extractedCvSchema, type ExtractedCv } from "./types";
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -30,24 +29,33 @@ export async function extractCv(file: {
   const formData = new FormData();
   formData.append("file", { uri: file.uri, name, type } as any);
 
-  const { data, error } = await supabase.functions.invoke("extract-cv", {
-    body: formData,
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) throw new Error("Unauthorized");
+
+  const body = await new Promise<any>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(
+      "POST",
+      `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/extract-cv`,
+    );
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("apikey", process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!);
+    xhr.timeout = 90000;
+    xhr.onload = () => {
+      if (__DEV__) console.log("extract status", xhr.status);
+      try {
+        resolve(JSON.parse(xhr.responseText));
+      } catch {
+        reject(new Error("failed"));
+      }
+    };
+    xhr.onerror = xhr.ontimeout = () => reject(new Error("network"));
+    xhr.send(formData);
   });
 
-  if (error) {
-    if (error instanceof FunctionsHttpError) {
-      const body = await error.context.json().catch(() => null);
-      throw new Error(body?.error ?? "failed");
-    }
-    if (__DEV__) {
-      console.log(error.name, error.context?.name, error.context?.message);
-    }
-    throw new Error("network");
-  }
-
-  if (!data?.ok) throw new Error(data?.error ?? "failed");
-
-  const parsed = extractedCvSchema.safeParse(data.data);
+  if (!body?.ok) throw new Error(body?.error ?? "failed");
+  const parsed = extractedCvSchema.safeParse(body.data);
   if (!parsed.success) throw new Error("failed");
   return parsed.data;
 }

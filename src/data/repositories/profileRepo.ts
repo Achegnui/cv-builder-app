@@ -16,7 +16,12 @@ export interface ProfileRepo {
 
 async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
   const { data: { session } } = await supabase.auth.getSession();
-  const userId = session?.user?.id;
+  let userId = session?.user?.id;
+  if (!userId && isWrite) {
+    await new Promise((res) => setTimeout(res, 200));
+    const { data: { session: retrySession } } = await supabase.auth.getSession();
+    userId = retrySession?.user?.id;
+  }
   if (!userId) {
     if (isWrite) {
       throw new Error('No session. Please log in.');

@@ -7,13 +7,19 @@ export interface JobRepo {
   listJobs(): Promise<Job[]>;
   getActiveJob(): Promise<Job | null>;
   saveJob(input: string | { title?: string; text: string }): Promise<Job>;
+  updateJob(id: string, patch: { title?: string; text?: string }): Promise<Job>;
   setActiveJob(id: string | null): Promise<void>;
   removeJob(id: string): Promise<void>;
 }
 
 async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
   const { data: { session } } = await supabase.auth.getSession();
-  const userId = session?.user?.id;
+  let userId = session?.user?.id;
+  if (!userId && isWrite) {
+    await new Promise((res) => setTimeout(res, 200));
+    const { data: { session: retrySession } } = await supabase.auth.getSession();
+    userId = retrySession?.user?.id;
+  }
   if (!userId) {
     if (isWrite) {
       throw new Error('No session. Please log in.');
@@ -107,6 +113,38 @@ export const localJobRepo: JobRepo = {
     return saved;
   },
 
+  async updateJob(id, patch) {
+    const userId = await getUserIdOrThrow(true);
+    const jobs = await localJobRepo.listJobs();
+    const job = jobs.find((j) => j.id === id);
+    if (!job) throw new Error(`Job not found: ${id}`);
+
+    const text = patch.text !== undefined ? patch.text.trim() : job.text;
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    const title = patch.title !== undefined && patch.title.trim() ? patch.title.trim() : (lines[0] || job.title || 'Job posting').slice(0, 60);
+
+    const dbPayload = {
+      title,
+      body: text,
+    };
+
+    const { error } = await supabase
+      .from('saved_jobs')
+      .update(dbPayload)
+      .eq('id', id)
+      .eq('user_id', userId!);
+
+    if (error) {
+      throw new Error('No connection. Try again.');
+    }
+
+    await localJobRepo.listJobs();
+    useCvBuilderStore.setState({ jobFitPosting: text });
+    const updatedJobs = useCvBuilderStore.getState().jobs;
+    const updated = updatedJobs.find((j) => j.id === id);
+    if (!updated) throw new Error(`Job not found after update: ${id}`);
+    return updated;
+  },
   async setActiveJob(id) {
     const userId = await getUserIdOrThrow(true);
     if (!id) {

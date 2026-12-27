@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View, Pressable } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
+import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, TextField, useTranslate } from '@/components';
 import { getJobFitMatches, type JobFitMatch } from '@/features/jobfit/matching';
-import { useJobs, useProfile, useVault } from '@/data/hooks';
+import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const matchGroups: {
@@ -19,17 +19,31 @@ const matchGroups: {
 ];
 
 export default function GapReportScreen() {
-  const { activeJob } = useJobs();
+  const { activeJob, updateJob } = useJobs();
+  const { cvs } = useCvs();
   const posting = activeJob?.text ?? '';
+  const [isEditing, setIsEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(activeJob?.title ?? '');
+  const [textDraft, setTextDraft] = useState(activeJob?.text ?? '');
+  const [selectedCvId, setSelectedCvId] = useState<string>(cvs[0]?.id ?? '');
+
   const { profile } = useProfile();
   const { vaultFacts } = useVault();
   const t = useTranslate();
   const matches = useMemo(
-    () => getJobFitMatches(posting, profile, vaultFacts),
-    [posting, profile, vaultFacts],
+    () => getJobFitMatches(activeJob?.text ?? posting, profile, vaultFacts),
+    [activeJob?.text, posting, profile, vaultFacts],
   );
 
-  if (!posting) {
+  const handleSaveJob = async () => {
+    if (!activeJob) return;
+    await updateJob(activeJob.id, { title: titleDraft, text: textDraft });
+    setIsEditing(false);
+  };
+
+  const selectedCv = cvs.find((c) => c.id === selectedCvId) || cvs[0];
+
+  if (!posting && !activeJob) {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Match report" />
@@ -42,6 +56,65 @@ export default function GapReportScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Match report" />
+
+      <Card>
+        <View style={styles.groupHeader}>
+          <AppText style={styles.sectionTitle}>{activeJob?.title || 'Saved job'}</AppText>
+          <Button
+            label={isEditing ? 'Cancel' : 'Edit job'}
+            onPress={() => {
+              setTitleDraft(activeJob?.title ?? '');
+              setTextDraft(activeJob?.text ?? '');
+              setIsEditing(!isEditing);
+            }}
+            variant="ghost"
+          />
+        </View>
+        {isEditing ? (
+          <View style={styles.editForm}>
+            <TextField
+              label="Job title"
+              onChangeText={setTitleDraft}
+              value={titleDraft}
+            />
+            <TextField
+              label="Job description"
+              multiline
+              onChangeText={setTextDraft}
+              style={styles.descInput}
+              textAlignVertical="top"
+              value={textDraft}
+            />
+            <Button label="Update job & re-run match" onPress={() => void handleSaveJob()} />
+          </View>
+        ) : null}
+      </Card>
+
+      <Card>
+        <AppText style={styles.sectionTitle}>Select CV</AppText>
+        <AppText style={styles.bodyText}>
+          {selectedCv ? `Selected CV: ${selectedCv.name}` : 'No CV selected'}
+        </AppText>
+        <View style={styles.cvPickerRow}>
+          {cvs.map((cv) => {
+            const isSelected = (selectedCv?.id ?? selectedCvId) === cv.id;
+            return (
+              <Pressable
+                key={cv.id}
+                onPress={() => setSelectedCvId(cv.id)}
+                style={[styles.cvChip, isSelected && styles.cvChipSelected]}>
+                <AppText style={[styles.cvChipText, isSelected && styles.cvChipTextSelected]}>
+                  {cv.name}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+        <AppText style={styles.noteText}>
+          CVs share the same profile data, so match results do not differ across CVs.
+        </AppText>
+      </Card>
+
       <AppText style={styles.bodyText}>Local keyword comparison · evidence shown for each word</AppText>
       {matchGroups.map((group) => {
         const groupMatches = matches.filter((match) => match.strength === group.strength);
@@ -124,5 +197,46 @@ const styles = StyleSheet.create({
     color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
+  },
+  editForm: {
+    gap: Spacing.medium,
+    marginTop: Spacing.medium,
+  },
+  descInput: {
+    minHeight: Spacing.inputHeight * 3,
+  },
+  cvPickerRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.small,
+    marginTop: Spacing.small,
+  },
+  cvChip: {
+    paddingHorizontal: Spacing.medium,
+    paddingVertical: Spacing.small,
+    borderRadius: Spacing.radiusPill,
+    backgroundColor: Colors.pageBackground,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+  },
+  cvChipSelected: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  cvChipText: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
+  },
+  cvChipTextSelected: {
+    color: Colors.cardSurface,
+    fontFamily: Fonts.family.bodySemibold,
+  },
+  noteText: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
+    fontStyle: 'italic',
+    marginTop: Spacing.small,
   },
 });
