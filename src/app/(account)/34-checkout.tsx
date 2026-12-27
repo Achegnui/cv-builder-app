@@ -13,6 +13,7 @@ const PAYMENT_ERROR_TEXTS: Record<string, string> = {
   bad_phone: 'Please enter a valid Cameroon phone number (e.g. 6XXXXXXXX).',
   limit_reached: 'Payment request limit reached. Please try again later.',
   payment_refused: 'Payment request was refused. Please try again.',
+  already_active: 'You already have an active pass.',
   Unauthorized: 'Please log in to make a payment.',
   failed: 'Payment could not be started. Please try again.',
 };

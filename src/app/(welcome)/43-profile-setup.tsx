@@ -51,8 +51,8 @@ export default function ProfileSetupScreen() {
     router.replace('/(tabs)/home');
   };
 
-  const fullName = user?.name || 'Alex Morgan';
-  const email = user?.email || 'alex@example.com';
+  const fullName = user?.name || '';
+  const email = user?.email || '';
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -66,15 +66,17 @@ export default function ProfileSetupScreen() {
         </AppText>
       </View>
 
-      <Card style={styles.userCard}>
-        <View style={styles.userInfo}>
-          <AppText style={styles.userName}>{fullName}</AppText>
-          <AppText style={styles.userEmail}>{email}, from sign up</AppText>
-        </View>
-        <View style={styles.checkBadge}>
-          <Icon icon={Check} color={Colors.primary} size={Spacing.iconSize} />
-        </View>
-      </Card>
+      {(fullName || email) ? (
+        <Card style={styles.userCard}>
+          <View style={styles.userInfo}>
+            {fullName ? <AppText style={styles.userName}>{fullName}</AppText> : null}
+            {email ? <AppText style={styles.userEmail}>{email}, from sign up</AppText> : null}
+          </View>
+          <View style={styles.checkBadge}>
+            <Icon icon={Check} color={Colors.primary} size={Spacing.iconSize} />
+          </View>
+        </Card>
+      ) : null}
 
       <ProfileFormField
         control={control}

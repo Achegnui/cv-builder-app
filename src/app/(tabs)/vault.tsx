@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, DataState, EmptyState, OnboardingScreen, useTranslate } from '@/components';
@@ -8,10 +8,27 @@ import type { VaultFact } from '@/store/cv-builder';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function VaultScreen() {
-  const { vaultFacts: facts, setVaultFactVerified, loading, error, refetch } = useVault();
+  const { vaultFacts: facts, setVaultFactVerified, removeFact, loading, error, refetch } = useVault();
   const { addedCount } = useLocalSearchParams<{ addedCount?: string }>();
   const addedNum = addedCount ? Number(addedCount) : 0;
+  const t = useTranslate();
 
+  const handleDelete = (fact: VaultFact) => {
+    Alert.alert(
+      t('Delete fact?'),
+      `${t('Are you sure you want to delete')} "${fact.label}"?`,
+      [
+        { text: t('Cancel'), style: 'cancel' },
+        {
+          text: t('Delete'),
+          style: 'destructive',
+          onPress: () => {
+            void removeFact(fact.id);
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <DataState loading={loading} error={error} onRetry={refetch}>
@@ -37,6 +54,7 @@ export default function VaultScreen() {
             key={fact.id}
             fact={fact}
             onToggle={() => setVaultFactVerified(fact.id, !fact.verified)}
+            onDelete={() => handleDelete(fact)}
           />
         ))
       ) : (
@@ -58,17 +76,25 @@ export default function VaultScreen() {
   );
 }
 
-function VaultFactRow({ fact, onToggle }: { fact: VaultFact; onToggle: () => void }) {
+function VaultFactRow({
+  fact,
+  onToggle,
+  onDelete,
+}: {
+  fact: VaultFact;
+  onToggle: () => void;
+  onDelete: () => void;
+}) {
   const t = useTranslate();
 
   return (
-    <Pressable
-      accessibilityLabel={`${fact.label}, ${t(fact.verified ? 'Verified' : 'Unverified')}`}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: fact.verified }}
-      onPress={onToggle}
-      style={styles.factPressable}>
-      <Card style={styles.factCard}>
+    <Card style={styles.factCard}>
+      <Pressable
+        accessibilityLabel={`${fact.label}, ${t(fact.verified ? 'Verified' : 'Unverified')}`}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: fact.verified }}
+        onPress={onToggle}
+        style={styles.factPressable}>
         <View style={styles.factCopy}>
           <AppText style={styles.factLabel} translate={false}>{fact.label}</AppText>
           <AppText style={styles.description} translate={false}>{fact.category}</AppText>
@@ -79,11 +105,18 @@ function VaultFactRow({ fact, onToggle }: { fact: VaultFact; onToggle: () => voi
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[styles.switchTrack, fact.verified ? styles.switchOn : styles.switchOff]}>
+          style={[styles.switchTrack, fact.verified ? styles.switchOn : styles.switchOff, styles.switchFixed]}>
           <View style={[styles.switchThumb, fact.verified ? styles.thumbOn : styles.thumbOff]} />
         </View>
-      </Card>
-    </Pressable>
+      </Pressable>
+      <Pressable
+        accessibilityLabel={t('Delete fact')}
+        accessibilityRole="button"
+        onPress={onDelete}
+        style={[styles.deleteButton, styles.deleteFixed]}>
+        <AppText style={styles.deleteText}>Delete</AppText>
+      </Pressable>
+    </Card>
   );
 }
 
@@ -115,6 +148,10 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.bodySmall,
   },
   factPressable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.medium,
     borderRadius: Spacing.radiusCard,
   },
   factCard: {
@@ -125,6 +162,7 @@ const styles = StyleSheet.create({
   },
   factCopy: {
     flex: 1,
+    minWidth: 0,
     gap: Spacing.extraSmall,
   },
   factLabel: {
@@ -167,5 +205,24 @@ const styles = StyleSheet.create({
   },
   thumbOff: {
     backgroundColor: Colors.pageBackground,
+  },
+  switchFixed: {
+    flexShrink: 0,
+  },
+  deleteFixed: {
+    flexShrink: 0,
+  },
+  deleteButton: {
+    paddingHorizontal: Spacing.small,
+    paddingVertical: Spacing.extraSmall,
+    borderRadius: Spacing.radiusInput,
+    backgroundColor: Colors.alertSurface,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  deleteText: {
+    color: Colors.alertText,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.small,
   },
 });

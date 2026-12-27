@@ -66,12 +66,14 @@ export const localAuthRepo: AuthRepo = {
     return true;
   },
   async logOut() {
+    try { for (const c of await localCvRepo.listCvs()) await localCvRepo.deleteCv(c.id); } catch {}
+    try { for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id); } catch {}
+    try { for (const j of await localJobRepo.listJobs()) await localJobRepo.removeJob(j.id); } catch {}
+    try {
+      await localProfileRepo.saveProfile({ personal: { fullName: '', email: '', phone: '', location: '', role: '', link: '' }, experience: [], education: [], projects: [], skills: { frontend: [], backend: [], mobile: [], other: [] }, more: { certifications: [], awards: [], languages: [], publications: [], grants: [] } });
+    } catch {}
     await supabase.auth.signOut();
     await localEntitlementRepo.clearEntitlement();
-    for (const c of await localCvRepo.listCvs()) await localCvRepo.deleteCv(c.id);
-    for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id);
-    for (const j of await localJobRepo.listJobs()) await localJobRepo.removeJob(j.id);
-    await localProfileRepo.saveProfile({ personal: { fullName: '', email: '', phone: '', location: '', role: '', link: '' }, experience: [], education: [], projects: [], skills: { frontend: [], backend: [], mobile: [], other: [] }, more: { certifications: [], awards: [], languages: [], publications: [], grants: [] } });
     useAuthStore.getState().deleteAccount();
   },
   async updateUser(patch) {
@@ -132,10 +134,12 @@ export const localAuthRepo: AuthRepo = {
     if (photoUri && Platform.OS !== 'web') {
       try { const FileSystem = await import('expo-file-system/legacy'); const info = await FileSystem.getInfoAsync(photoUri); if (info.exists) await FileSystem.deleteAsync(photoUri); } catch {}
     }
-    for (const c of await localCvRepo.listCvs()) await localCvRepo.deleteCv(c.id);
-    for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id);
-    for (const j of await localJobRepo.listJobs()) await localJobRepo.removeJob(j.id);
-    await localProfileRepo.saveProfile({ personal: { fullName: '', email: '', phone: '', location: '', role: '', link: '' }, experience: [], education: [], projects: [], skills: { frontend: [], backend: [], mobile: [], other: [] }, more: { certifications: [], awards: [], languages: [], publications: [], grants: [] } });
+    try { for (const c of await localCvRepo.listCvs()) await localCvRepo.deleteCv(c.id); } catch {}
+    try { for (const f of await localVaultRepo.listFacts()) await localVaultRepo.removeFact(f.id); } catch {}
+    try { for (const j of await localJobRepo.listJobs()) await localJobRepo.removeJob(j.id); } catch {}
+    try {
+      await localProfileRepo.saveProfile({ personal: { fullName: '', email: '', phone: '', location: '', role: '', link: '' }, experience: [], education: [], projects: [], skills: { frontend: [], backend: [], mobile: [], other: [] }, more: { certifications: [], awards: [], languages: [], publications: [], grants: [] } });
+    } catch {}
     await supabase.auth.signOut({ scope: 'local' });
     useAuthStore.getState().deleteAccount();
     router.replace('/(welcome)/02-welcome');

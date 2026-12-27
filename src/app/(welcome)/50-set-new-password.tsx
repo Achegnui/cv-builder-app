@@ -36,11 +36,19 @@ export default function SetNewPasswordScreen() {
         pathname: '/(welcome)/36-log-in',
         params: { message: 'Password updated. Log in with your new password.' },
       } as any);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Could not reset password:', error);
+      const code = error?.code || error?.error_code || '';
+      const msg = error?.message || '';
+      let message = 'We could not update your password. Please try again.';
+      if (code === 'same_password' || msg.toLowerCase().includes('same password') || msg.toLowerCase().includes('different')) {
+        message = 'Choose a password different from your old one';
+      } else if (code === 'weak_password' || msg.toLowerCase().includes('weak') || msg.toLowerCase().includes('at least 8') || msg.toLowerCase().includes('characters')) {
+        message = 'Password must be at least 8 characters and contain letters and numbers.';
+      }
       setError('root', {
         type: 'server',
-        message: 'We could not update your password. Please try again.',
+        message,
       });
     }
   });

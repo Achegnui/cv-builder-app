@@ -88,7 +88,11 @@ const frenchMessages: Record<string, string> = {
   'Your account is ready. Next, tell us a little about you so every CV starts filled in.':
     'Votre compte est prêt. Ensuite, parlez-nous un peu de vous pour que chaque CV commence pré-rempli.',
   'Set a new password': 'Définir un nouveau mot de passe',
-  'Choose a password you have not used here before.': 'Choisissez un mot de passe que vous n’avez pas encore utilisé ici.',
+  'Choose a password different from your old one': 'Choisissez un mot de passe différent de l’ancien',
+  'You already have an active pass.': 'Vous avez déjà un pass actif.',
+  'Renew': 'Renouveler',
+  'Your pass is active until ': 'Votre pass est actif jusqu’au ',
+  'Your pass expires soon. Renew your pass.': 'Votre pass expire bientôt. Renouvelez votre pass.',
   'New password': 'Nouveau mot de passe',
   'Confirm new password': 'Confirmer le nouveau mot de passe',
   'Use at least 8 characters, with letters and numbers.': 'Utilisez au moins 8 caractères, avec des lettres et des chiffres.',
@@ -224,7 +228,19 @@ const frenchMessages: Record<string, string> = {
   'Need a starting point?': 'Besoin d’un point de départ ?',
   'Use facts already in your vault. Review the draft before saving.':
     'Utilisez les faits de votre coffre. Relisez le brouillon avant de l’enregistrer.',
-  'Use my facts': 'Utiliser mes faits',
+     'Use my facts': 'Utiliser mes faits',
+   'Write with AI': 'Rédiger avec l’IA',
+   'Writing…': 'Rédaction…',
+   'Your verified facts are sent to Google’s AI to write the draft.':
+     'Vos faits vérifiés sont envoyés à l’IA de Google pour rédiger le brouillon.',
+   'AI draft limit reached. Please try again later.':
+     'Limite de demandes d’IA atteinte. Veuillez réessayer plus tard.',
+   'AI service is busy. Please try again.':
+     'Le service d’IA est occupé. Veuillez réessayer.',
+   'Could not generate summary draft. Please try again.':
+     'Impossible de générer le résumé. Veuillez réessayer.',
+   'You already have text in your summary. Do you want to replace it with the AI-generated draft?':
+     'Votre résumé contient déjà du texte. Souhaitez-vous le remplacer par le brouillon généré par l’IA ?',
   'No roles yet. Add one to show your experience.': 'Aucun poste pour le moment. Ajoutez-en un pour présenter votre expérience.',
   'Use the arrows to reorder roles. Newest first works well.':
     'Utilisez les flèches pour réorganiser les postes. Commencez par le plus récent.',
@@ -433,7 +449,7 @@ const frenchMessages: Record<string, string> = {
   '30-day pass': 'Pass 30 jours',
   'Pay once for 30 days. It ends on its own. No automatic renewal.': 'Payez une seule fois pour 30 jours. Il se termine tout seul. Pas de renouvellement automatique.',
   'PDF exports with no watermark': 'Exports PDF sans filigrane',
-  'We remind you 3 days before it ends': 'Nous vous rappelons 3 jours avant la fin',
+  'We remind you 7 days before it ends': 'Nous vous rappelons 7 jours avant la fin',
   'Get a 30-day pass': 'Obtenir un pass 30 jours',
   'You approve the payment on your phone. We never charge you again unless you buy another pass.': 'Vous approuvez le paiement sur votre téléphone. Nous ne vous facturons plus jamais à moins d’acheter un autre pass.',
   'Approve on your phone': 'Approuvez sur votre téléphone',
@@ -710,6 +726,16 @@ const frenchMessages: Record<string, string> = {
   'Payment could not be started. Please try again.': 'Impossible d’initier le paiement. Veuillez réessayer.',
   'Still waiting': 'Toujours en attente',
   'Check again': 'Vérifier à nouveau',
+  'No verified facts available in vault.': 'Aucun fait vérifié disponible dans le coffre.',
+  'Overwrite summary?': 'Remplacer le résumé ?',
+  'You already have text in your summary. Do you want to replace it with verified vault facts?': 'Votre résumé contient déjà du texte. Souhaitez-vous le remplacer par les faits vérifiés du coffre ?',
+  'Replace': 'Remplacer',
+  'Delete fact?': 'Supprimer le fait ?',
+  'CVs share the same profile data, so match results do not differ across CVs.': 'Les CV partagent les mêmes données de profil, de sorte que les résultats de correspondance ne diffèrent pas d’un CV à l’autre.',
+  'Select CV': 'Sélectionner un CV',
+  'Selected CV:': 'CV sélectionné :',
+  'No CV selected': 'Aucun CV sélectionné',
+  'Update job & re-run match': 'Mettre à jour le poste et relancer',
 };
 
 export function translateText(text: string, language: Language): string {

@@ -293,6 +293,7 @@ export function useJobs() {
     getActiveJob: localJobRepo.getActiveJob,
     saveJob: localJobRepo.saveJob,
     saveSavedJob: localJobRepo.saveJob,
+    updateJob: localJobRepo.updateJob,
     startJobFit: async (posting: string, initialCvText: string) => {
       const job = await localJobRepo.saveJob(posting);
       useCvBuilderStore.setState({ jobFitCvText: initialCvText, jobFitDecision: null });

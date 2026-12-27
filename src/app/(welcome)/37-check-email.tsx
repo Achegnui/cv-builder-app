@@ -58,15 +58,6 @@ export default function CheckEmailScreen() {
       setRecoveryInProgress(true);
       router.replace('/(welcome)/50-set-new-password');
     } catch (err: any) {
-      const msg = err?.message?.toLowerCase() || '';
-      if (msg.includes('expired')) {
-        router.replace({
-          pathname: '/(welcome)/51-link-expired',
-          params: { email },
-        } as any);
-        return;
-      }
-
       const nextAttempts = wrongAttempts + 1;
       setWrongAttempts(nextAttempts);
       setCode('');

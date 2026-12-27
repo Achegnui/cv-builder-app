@@ -32,7 +32,7 @@ export default function ReceiptScreen() {
           <AppText style={styles.receiptTitle} translate={false}>{formattedPrice}</AppText>
         </View>
         <AppText style={styles.description} translate={false}>
-          {`Paid with mobile money. Reference [${reference}].`}
+          {`Paid with mobile money. Reference ${reference}.`}
         </AppText>
       </Card>
       <View style={styles.actions}>

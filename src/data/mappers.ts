@@ -150,15 +150,16 @@ export function mapDbToCv(row: any): Cv {
   };
 }
 
-export function mapFactToDb(fact: Partial<VaultFact> & { value?: string; unit?: string; context?: string; imported?: boolean }) {
-  return {
-    label: fact.label || '',
-    value: fact.value || null,
-    unit: fact.unit || null,
-    context: fact.category || fact.context || null,
-    verified: fact.verified ?? false,
-    imported: fact.imported ?? false,
-  };
+export function mapFactToDb(fact: Partial<VaultFact> & { value?: string; unit?: string; context?: string; imported?: boolean }): any {
+  const row: Record<string, any> = {};
+  if (fact.label !== undefined) row.label = fact.label;
+  if (fact.value !== undefined) row.value = fact.value;
+  if (fact.unit !== undefined) row.unit = fact.unit;
+  if (fact.category !== undefined) row.context = fact.category;
+  if (fact.context !== undefined) row.context = fact.context;
+  if (fact.verified !== undefined) row.verified = fact.verified;
+  if (fact.imported !== undefined) row.imported = fact.imported;
+  return row;
 }
 
 export function mapDbToFact(row: any): VaultFact {

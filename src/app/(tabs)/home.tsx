@@ -9,7 +9,7 @@ import { getDoctorFindings } from '@/features/profile/doctor';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { useCvs, useProfile, useVault, useJobs, useSession } from '@/data/hooks';
+import { useCvs, useProfile, useVault, useJobs, useSession, useEntitlement } from '@/data/hooks';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function DashboardScreen() {
@@ -22,6 +22,8 @@ export default function DashboardScreen() {
   const { jobs, activeJobId, activeJob } = useJobs();
   const savedJob = activeJob;
   const { user } = useSession();
+  const { isActive, daysLeft, expiresAt } = useEntitlement();
+  const expiryDate = expiresAt ? new Date(expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : null;
   const userName = user?.name;
   const findings = getDoctorFindings(profile);
   const t = useTranslate();
@@ -39,6 +41,18 @@ export default function DashboardScreen() {
         <AppText style={styles.greeting}>{getGreeting(userName, new Date())}</AppText>
         <AppText style={styles.title}>Your CV health</AppText>
       </View>
+
+      {isActive && daysLeft <= 7 ? (
+        <Card>
+          <View style={styles.healthRow}>
+            <View style={styles.healthCopy}>
+              <AppText style={styles.sectionTitle}>Your pass expires soon</AppText>
+              <AppText style={styles.mutedText}>{`Active until ${expiryDate}`}</AppText>
+            </View>
+            <Button label="Renew" onPress={() => router.navigate('/(account)/33-pricing')} />
+          </View>
+        </Card>
+      ) : null}
 
       <Pressable
         ref={healthRef}

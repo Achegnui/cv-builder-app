@@ -14,7 +14,12 @@ export interface VaultRepo {
 
 async function getUserIdOrThrow(isWrite = false): Promise<string | null> {
   const { data: { session } } = await supabase.auth.getSession();
-  const userId = session?.user?.id;
+  let userId = session?.user?.id;
+  if (!userId && isWrite) {
+    await new Promise((res) => setTimeout(res, 200));
+    const { data: { session: retrySession } } = await supabase.auth.getSession();
+    userId = retrySession?.user?.id;
+  }
   if (!userId) {
     if (isWrite) {
       throw new Error('No session. Please log in.');
@@ -55,7 +60,7 @@ export const localVaultRepo: VaultRepo = {
       ...mapFactToDb(input),
     };
 
-    const { error } = await supabase.from('vault_facts').insert(dbPayload);
+    const { error } = await supabase.from('vault_facts').insert(dbPayload as any);
     if (error) {
       throw new Error('No connection. Try again.');
     }
@@ -79,7 +84,7 @@ export const localVaultRepo: VaultRepo = {
     const dbPatch = mapFactToDb(patch);
     const { error } = await supabase
       .from('vault_facts')
-      .update(dbPatch)
+      .update(dbPatch as any)
       .eq('id', id)
       .eq('user_id', userId!);
 
@@ -95,22 +100,55 @@ export const localVaultRepo: VaultRepo = {
   },
 
   async setVerified(id, verified) {
-    return localVaultRepo.updateFact(id, { verified });
+    const state = useCvBuilderStore.getState();
+    const previousFacts = state.vaultFacts;
+    const target = previousFacts.find((f) => f.id === id);
+
+    useCvBuilderStore.setState({
+      vaultFacts: previousFacts.map((f) => (f.id === id ? { ...f, verified } : f)),
+    });
+
+    try {
+      const userId = await getUserIdOrThrow(true);
+      const { error } = await supabase
+        .from('vault_facts')
+        .update({ verified })
+        .eq('id', id)
+        .eq('user_id', userId!);
+
+      if (error) {
+        throw new Error('No connection. Try again.');
+      }
+      return target ? { ...target, verified } : { id, label: '', category: 'General', verified };
+    } catch (err: any) {
+      useCvBuilderStore.setState({ vaultFacts: previousFacts });
+      throw new Error(err?.message || 'Could not update fact. Try again.');
+    }
   },
 
   async removeFact(id) {
-    const userId = await getUserIdOrThrow(true);
-    const { error } = await supabase
-      .from('vault_facts')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', userId!);
+    const state = useCvBuilderStore.getState();
+    const previousFacts = state.vaultFacts;
 
-    if (error) {
-      throw new Error('No connection. Try again.');
+    useCvBuilderStore.setState({
+      vaultFacts: previousFacts.filter((f) => f.id !== id),
+    });
+
+    try {
+      const userId = await getUserIdOrThrow(true);
+      const { error } = await supabase
+        .from('vault_facts')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId!);
+
+      if (error) {
+        throw new Error('No connection. Try again.');
+      }
+    } catch (err: any) {
+      useCvBuilderStore.setState({ vaultFacts: previousFacts });
+      throw new Error(err?.message || 'Could not delete fact. Try again.');
     }
-
-    await localVaultRepo.listFacts();
   },
 
   async addImportedFacts(facts) {
@@ -121,7 +159,7 @@ export const localVaultRepo: VaultRepo = {
       ...mapFactToDb({ ...fact, verified: false, imported: true }),
     }));
 
-    const { error } = await supabase.from('vault_facts').insert(rows);
+    const { error } = await supabase.from('vault_facts').insert(rows as any);
     if (error) {
       throw new Error('No connection. Try again.');
     }
