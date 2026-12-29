@@ -94,7 +94,13 @@ export default function CvDetailScreen() {
       ) : (
         <>
           <ScreenHeader
-            onBack={() => router.back()}
+            onBack={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/cvs');
+              }
+            }}
             onPressTitle={() => {
               reset({ name: cv.name });
               setRenameOpen(true);

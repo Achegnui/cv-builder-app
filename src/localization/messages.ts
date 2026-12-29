@@ -1,6 +1,7 @@
 export type Language = 'English' | 'Français';
 
 const frenchMessages: Record<string, string> = {
+  'Edit item': 'Modifier l’élément',
   'Save to phone': 'Enregistrer sur le téléphone',
   'Share': 'Partager',
   'PDF saved to phone.': 'PDF enregistré sur le téléphone.',
