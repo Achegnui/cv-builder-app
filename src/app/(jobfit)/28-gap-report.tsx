@@ -6,6 +6,8 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, TextField, useTranslate } from '@/components';
 import { getJobFitMatches, type JobFitMatch } from '@/features/jobfit/matching';
 import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
+import { useCvBuilderStore } from '@/store/cv-builder';
+import { applyCvContent } from '@/features/cv/content';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 const matchGroups: {
@@ -25,14 +27,23 @@ export default function GapReportScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [titleDraft, setTitleDraft] = useState(activeJob?.title ?? '');
   const [textDraft, setTextDraft] = useState(activeJob?.text ?? '');
-  const [selectedCvId, setSelectedCvId] = useState<string>(cvs[0]?.id ?? '');
+  const jobFitCvId = useCvBuilderStore((state) => state.jobFitCvId);
+  const setJobFitCvId = useCvBuilderStore((state) => state.setJobFitCvId);
 
   const { profile } = useProfile();
   const { vaultFacts } = useVault();
   const t = useTranslate();
+
+  const selectedCvId = jobFitCvId || cvs[0]?.id || '';
+  const selectedCv = cvs.find((c) => c.id === selectedCvId) || cvs[0];
+  const filteredProfile = useMemo(
+    () => applyCvContent(profile, selectedCv?.content),
+    [profile, selectedCv?.content],
+  );
+
   const matches = useMemo(
-    () => getJobFitMatches(activeJob?.text ?? posting, profile, vaultFacts),
-    [activeJob?.text, posting, profile, vaultFacts],
+    () => getJobFitMatches(activeJob?.text ?? posting, filteredProfile, vaultFacts),
+    [activeJob?.text, posting, filteredProfile, vaultFacts],
   );
 
   const handleSaveJob = async () => {
@@ -40,8 +51,6 @@ export default function GapReportScreen() {
     await updateJob(activeJob.id, { title: titleDraft, text: textDraft });
     setIsEditing(false);
   };
-
-  const selectedCv = cvs.find((c) => c.id === selectedCvId) || cvs[0];
 
   if (!posting && !activeJob) {
     return (
@@ -93,7 +102,7 @@ export default function GapReportScreen() {
       <Card>
         <AppText style={styles.sectionTitle}>Select CV</AppText>
         <AppText style={styles.bodyText}>
-          {selectedCv ? `Selected CV: ${selectedCv.name}` : 'No CV selected'}
+          {selectedCv ? `${t('Using CV:')} ${selectedCv.name}` : 'No CV selected'}
         </AppText>
         <View style={styles.cvPickerRow}>
           {cvs.map((cv) => {
@@ -101,7 +110,7 @@ export default function GapReportScreen() {
             return (
               <Pressable
                 key={cv.id}
-                onPress={() => setSelectedCvId(cv.id)}
+                onPress={() => setJobFitCvId(cv.id)}
                 style={[styles.cvChip, isSelected && styles.cvChipSelected]}>
                 <AppText style={[styles.cvChipText, isSelected && styles.cvChipTextSelected]}>
                   {cv.name}

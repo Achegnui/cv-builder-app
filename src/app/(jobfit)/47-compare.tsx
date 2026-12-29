@@ -5,11 +5,14 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, EmptyState, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { useJobs, useProfile, useVault } from '@/data/hooks';
+import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
+import { applyCvContent } from '@/features/cv/content';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function CompareScreen() {
   const { jobs, activeJobId, activeJob } = useJobs();
+  const { cvs } = useCvs();
+  const jobFitCvId = useCvBuilderStore((state) => state.jobFitCvId);
   const savedJob = activeJob;
   const { profile } = useProfile();
   const { vaultFacts } = useVault();
@@ -17,9 +20,15 @@ export default function CompareScreen() {
   const t = useTranslate();
   const [view, setView] = useState<'side' | 'job' | 'cv'>('side');
 
+  const selectedCv = cvs.find((c) => c.id === jobFitCvId) || cvs[0];
+  const filteredProfile = useMemo(
+    () => applyCvContent(profile, selectedCv?.content),
+    [profile, selectedCv?.content],
+  );
+
   const matches = useMemo(
-    () => getJobFitMatches(savedJob ? savedJob.text : '', profile, vaultFacts),
-    [savedJob, profile, vaultFacts],
+    () => getJobFitMatches(savedJob ? savedJob.text : '', filteredProfile, vaultFacts),
+    [savedJob, filteredProfile, vaultFacts],
   );
   const score = getJobFitScore(matches);
 

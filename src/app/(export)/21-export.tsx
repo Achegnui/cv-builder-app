@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -31,6 +31,8 @@ export function getPdfFileName(cvName?: string): string {
   return `${fallback}.pdf`;
 }
 
+let rememberedDirectoryUri: string | null = null;
+
 export default function ExportScreen() {
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const { cv, updateCv } = useCv(cvId);
@@ -43,6 +45,7 @@ export default function ExportScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState('');
   const [exportError, setExportError] = useState('');
+  const [pdfBase64, setPdfBase64] = useState<string | null>(null);
   const t = useTranslate();
 
   const currentFont =
@@ -61,7 +64,7 @@ export default function ExportScreen() {
     }
   };
 
-  const downloadPdf = async () => {
+  const generatePdf = async () => {
     if (!hasPhone) {
       return;
     }
@@ -76,7 +79,7 @@ export default function ExportScreen() {
     setExportError('');
 
     try {
-      const html = createCvPdfHtml(profile, settings, language);
+      const html = createCvPdfHtml(profile, settings, language, cv?.content);
 
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
@@ -91,19 +94,90 @@ export default function ExportScreen() {
         printWindow.document.close();
         printWindow.focus();
         printWindow.print();
-        setExportMessage('Print dialog opened. Choose Save as PDF to create a file.');
+        setExportMessage(t('Print dialog opened. Choose Save as PDF to create a file.'));
         return;
       }
 
       const result = await Print.printToFileAsync({ html, base64: true });
+      if (result.base64) {
+        setPdfBase64(result.base64);
+        setExportMessage(t('PDF generated. Choose Save to phone or Share.'));
+      }
+    } catch (error) {
+      console.error('PDF export failed:', error);
+      setExportError(t('Could not create or share the PDF. Please try again.'));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const saveToPhone = async () => {
+    if (!pdfBase64) return;
+    setExportError('');
+    try {
+      if (Platform.OS === 'android' && FileSystem.StorageAccessFramework) {
+        let dirUri = rememberedDirectoryUri;
+        if (!dirUri) {
+          const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+          if (!permissions.granted) {
+            setExportError(t('Folder access permission cancelled or denied.'));
+            return;
+          }
+          dirUri = permissions.directoryUri;
+          rememberedDirectoryUri = dirUri;
+        }
+        const fileName = getPdfFileName(cv?.name);
+        try {
+          const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(dirUri, fileName, 'application/pdf');
+          await FileSystem.StorageAccessFramework.writeAsStringAsync(fileUri, pdfBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          setExportMessage(t('PDF saved to phone.'));
+        } catch (writeErr) {
+          const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+          if (!permissions.granted) {
+            setExportError(t('Folder access permission lost or denied.'));
+            return;
+          }
+          rememberedDirectoryUri = permissions.directoryUri;
+          const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(permissions.directoryUri, fileName, 'application/pdf');
+          await FileSystem.StorageAccessFramework.writeAsStringAsync(fileUri, pdfBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          setExportMessage(t('PDF saved to phone.'));
+        }
+      } else if (Platform.OS === 'web') {
+        const blob = new Blob([Uint8Array.from(atob(pdfBase64), c => c.charCodeAt(0))], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getPdfFileName(cv?.name);
+        a.click();
+        URL.revokeObjectURL(url);
+        setExportMessage(t('PDF saved to phone.'));
+      } else {
+        const fileName = getPdfFileName(cv?.name);
+        const target = `${FileSystem.documentDirectory}${fileName}`;
+        await FileSystem.writeAsStringAsync(target, pdfBase64, { encoding: FileSystem.EncodingType.Base64 });
+        setExportMessage(t('PDF saved to phone.'));
+      }
+    } catch (err) {
+      console.error('Save to phone failed:', err);
+      setExportError(t('Could not save PDF to phone. Please try again.'));
+    }
+  };
+
+  const sharePdf = async () => {
+    if (!pdfBase64) return;
+    setExportError('');
+    try {
       if (!(await Sharing.isAvailableAsync())) {
-        setExportError('File sharing is not available on this device.');
+        setExportError(t('File sharing is not available on this device.'));
         return;
       }
-
       const fileName = getPdfFileName(cv?.name);
       const target = `${FileSystem.cacheDirectory}${fileName}`;
-      await FileSystem.writeAsStringAsync(target, result.base64 ?? '', {
+      await FileSystem.writeAsStringAsync(target, pdfBase64, {
         encoding: FileSystem.EncodingType.Base64,
       });
 
@@ -112,12 +186,10 @@ export default function ExportScreen() {
         mimeType: 'application/pdf',
         UTI: '.pdf',
       });
-      setExportMessage('PDF ready to share.');
-    } catch (error) {
-      console.error('PDF export failed:', error);
-      setExportError('Could not create or share the PDF. Please try again.');
-    } finally {
-      setIsExporting(false);
+      setExportMessage(t('PDF ready to share.'));
+    } catch (err) {
+      console.error('Share failed:', err);
+      setExportError(t('Could not share the PDF. Please try again.'));
     }
   };
 
@@ -159,15 +231,30 @@ export default function ExportScreen() {
         </AppText>
       </Card>
       <ExportPreview
+        cv={cv || undefined}
         profile={profile}
         settings={settings}
         showWatermark={!settings.exportsUnlocked}
       />
-      <Button
-        disabled={!hasPhone || isExporting || showAtsWarning}
-        label={isExporting ? 'Creating PDF…' : 'Download PDF'}
-        onPress={downloadPdf}
-      />
+      {!pdfBase64 ? (
+        <Button
+          disabled={!hasPhone || isExporting || showAtsWarning}
+          label={isExporting ? t('Creating PDF…') : t('Download PDF')}
+          onPress={() => void generatePdf()}
+        />
+      ) : (
+        <View style={styles.actionRowContainer}>
+          <Button
+            label={t('Save to phone')}
+            onPress={() => void saveToPhone()}
+          />
+          <Button
+            label={t('Share')}
+            onPress={() => void sharePdf()}
+            variant="ghost"
+          />
+        </View>
+      )}
       <Button
         disabled={true}
         label="Word (coming soon)"
@@ -185,7 +272,7 @@ export default function ExportScreen() {
         </AppText>
       ) : null}
       {exportMessage ? (
-        <AppText accessibilityRole="status" style={styles.freeNote}>
+        <AppText accessibilityLiveRegion="polite" style={styles.freeNote}>
           {exportMessage}
         </AppText>
       ) : null}
@@ -204,6 +291,9 @@ export default function ExportScreen() {
 const styles = StyleSheet.create({
   content: {
     gap: Spacing.sectionGap,
+  },
+  actionRowContainer: {
+    gap: Spacing.small,
   },
   warning: {
     backgroundColor: Colors.alertSurface,

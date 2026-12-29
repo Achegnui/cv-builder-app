@@ -50,13 +50,13 @@ function CvCard({ cv }: { cv: Cv }) {
   const t = useTranslate();
 
   return (
-    <Pressable
-      accessibilityHint={t('Open this CV')}
-      accessibilityLabel={t(`${cv.name}, ${cv.regionId} format, ${getCvEditedLabel(cv.updatedAt)}`)}
-      accessibilityRole="button"
-      onPress={() => router.navigate(`/cv/${cv.id}`)}
-      style={styles.cvPressable}>
-      <Card style={styles.cvCard}>
+    <Card style={styles.cvCardContainer}>
+      <Pressable
+        accessibilityHint={t('Open this CV')}
+        accessibilityLabel={t(`${cv.name}, ${cv.regionId} format, ${getCvEditedLabel(cv.updatedAt)}`)}
+        accessibilityRole="button"
+        onPress={() => router.navigate(`/cv/${cv.id}`)}
+        style={styles.cvPressable}>
         <View style={styles.cvInfo}>
           <View style={styles.documentIcon}>
             <Icon icon={FileText} color={Colors.primary} size={Spacing.large} />
@@ -71,8 +71,20 @@ function CvCard({ cv }: { cv: Cv }) {
           {status ? <StatusTag label={status.label} status={status.status} /> : null}
           <Icon color={Colors.mutedText} icon={ChevronRight} />
         </View>
-      </Card>
-    </Pressable>
+      </Pressable>
+      <View style={styles.cardActions}>
+        <Button
+          label={t('Download PDF')}
+          onPress={() => router.push({ pathname: '/(export)/21-export', params: { cvId: cv.id } })}
+          variant="ghost"
+        />
+        <Button
+          label={t('Edit')}
+          onPress={() => router.navigate('/(profile)/09-hub')}
+          variant="ghost"
+        />
+      </View>
+    </Card>
   );
 }
 
@@ -84,6 +96,14 @@ const styles = StyleSheet.create({
     color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
+  },
+  cvCardContainer: {
+    gap: Spacing.small,
+  },
+  cardActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: Spacing.small,
   },
   cvCard: {
     flexDirection: 'row',

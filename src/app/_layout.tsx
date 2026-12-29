@@ -63,6 +63,10 @@ export default function RootLayout() {
   const [languageAttempt, setLanguageAttempt] = useState(0);
 
   useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
         const su = session.user;
@@ -100,6 +104,9 @@ export default function RootLayout() {
         if (active) {
           setFontError(err instanceof Error ? err : new Error(String(err)));
         }
+      })
+      .finally(() => {
+        void SplashScreen.hideAsync().catch(() => {});
       });
     return () => {
       active = false;
@@ -108,7 +115,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (fontsLoaded || fontError || languageReady) {
-      void SplashScreen.hideAsync();
+      void SplashScreen.hideAsync().catch(() => {});
     }
   }, [fontError, fontsLoaded, languageReady]);
 
@@ -125,6 +132,7 @@ export default function RootLayout() {
         if (active) {
           setLanguageReady(true);
         }
+        void SplashScreen.hideAsync().catch(() => {});
       });
 
     return () => {
@@ -133,6 +141,7 @@ export default function RootLayout() {
   }, [getLanguage, languageAttempt]);
 
   if (fontError) {
+    void SplashScreen.hideAsync().catch(() => {});
     throw fontError;
   }
 

@@ -29,7 +29,9 @@ type CvNameForm = z.infer<typeof cvNameSchema>;
 
 export default function NewCvScreen() {
   const [selectedFormat, setSelectedFormat] = useState<CvFormat>('US');
-  const { createCv } = useCvs();
+  const [createdCvId, setCreatedCvId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { createCv, updateCv } = useCvs();
   const t = useTranslate();
 
   const { control, handleSubmit, formState } = useForm<CvNameForm>({
@@ -39,11 +41,22 @@ export default function NewCvScreen() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    await createCv({ format: selectedFormat, name: values.name });
-    router.navigate('/(profile)/09-hub');
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      if (createdCvId) {
+        await updateCv(createdCvId, { regionId: selectedFormat, name: values.name });
+      } else {
+        const newCv = await createCv({ format: selectedFormat, name: values.name });
+        setCreatedCvId(newCv.id);
+      }
+      router.navigate('/(profile)/09-hub');
+    } finally {
+      setIsSubmitting(false);
+    }
   });
 
-  const isContinueDisabled = !formState.isValid || !selectedFormat;
+  const isContinueDisabled = !formState.isValid || !selectedFormat || isSubmitting;
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
@@ -102,7 +115,7 @@ export default function NewCvScreen() {
       </Card>
 
       <View style={styles.continueButton}>
-        <Button disabled={isContinueDisabled} label="Continue" onPress={() => void onSubmit()} />
+        <Button disabled={isContinueDisabled} label={isSubmitting ? t('Saving…') : t('Continue')} onPress={() => void onSubmit()} />
       </View>
     </OnboardingScreen>
   );

@@ -1,13 +1,13 @@
 import * as Crypto from 'expo-crypto';
 import { supabase } from '@/lib/supabase';
-import { useCvBuilderStore, type Cv, type CvFormat, type CvStyle, type ExportSettings } from '@/store/cv-builder';
+import { useCvBuilderStore, type Cv, type CvContent, type CvFormat, type CvStyle, type ExportSettings } from '@/store/cv-builder';
 import { mapCvToDb, mapDbToCv } from '../mappers';
 
 export interface CvRepo {
   listCvs(): Promise<Cv[]>;
   getCv(id: string): Promise<Cv | null>;
-  createCv(input: { format?: CvFormat; regionId?: CvFormat; name?: string; templateId?: ExportSettings['template']; style?: Partial<CvStyle> } | CvFormat): Promise<Cv>;
-  updateCv(id: string, patch: Partial<Omit<Cv, 'style'> & { style?: Partial<CvStyle> }>): Promise<Cv>;
+  createCv(input: { format?: CvFormat; regionId?: CvFormat; name?: string; templateId?: ExportSettings['template']; style?: Partial<CvStyle>; content?: CvContent } | CvFormat): Promise<Cv>;
+  updateCv(id: string, patch: Partial<Omit<Cv, 'style' | 'content'> & { style?: Partial<CvStyle>; content?: CvContent }>): Promise<Cv>;
   deleteCv(id: string): Promise<void>;
   duplicateCv(id: string): Promise<string | undefined>;
 }
@@ -90,6 +90,7 @@ export const localCvRepo: CvRepo = {
     const rawName = (typeof input === 'object' && input !== null && input.name) ? input.name : `${format} CV`;
     const name = rawName.slice(0, 60).trim() || `${format} CV`;
     const templateId = (typeof input === 'object' && input !== null && input.templateId) ? input.templateId : 'Classic';
+    const content = (typeof input === 'object' && input !== null && input.content) ? input.content : {};
     const style: CvStyle = {
       paperSize: format === 'US' ? 'Letter' : 'A4',
       accentColor: 'teal',
@@ -109,7 +110,8 @@ export const localCvRepo: CvRepo = {
       template_id: templateId,
       font_id: style.fontId,
       style,
-    });
+      content,
+    } as any);
 
     if (error) {
       throw new Error('No connection. Try again.');
@@ -121,6 +123,7 @@ export const localCvRepo: CvRepo = {
       regionId: format,
       templateId,
       style,
+      content,
       updatedAt: new Date().toISOString(),
     };
 
@@ -140,6 +143,7 @@ export const localCvRepo: CvRepo = {
       ...cv.style,
       ...incomingStyle,
     };
+    const content = patch.content !== undefined ? patch.content : (cv.content || {});
     const name = patch.name ? patch.name.slice(0, 60).trim() : cv.name;
 
     const dbPayload = {
@@ -148,11 +152,12 @@ export const localCvRepo: CvRepo = {
       template_id: patch.templateId || cv.templateId,
       font_id: style.fontId,
       style,
+      content,
     };
 
     const { error } = await supabase
       .from('cvs')
-      .update(dbPayload)
+      .update(dbPayload as any)
       .eq('id', id)
       .eq('user_id', userId!);
 
@@ -197,9 +202,10 @@ export const localCvRepo: CvRepo = {
       template_id: source.templateId,
       font_id: source.style.fontId,
       style: source.style,
+      content: source.content || {},
     };
 
-    const { error } = await supabase.from('cvs').insert(dbPayload);
+    const { error } = await supabase.from('cvs').insert(dbPayload as any);
     if (error) {
       throw new Error('No connection. Try again.');
     }

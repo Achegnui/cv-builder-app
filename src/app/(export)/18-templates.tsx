@@ -42,7 +42,7 @@ export default function TemplatesScreen() {
               onPress={() => setTemplate(template)}
               style={styles.templateButton}>
               <Card style={[styles.templateCard, selected && styles.selectedCard]}>
-                <ExportPreview compact profile={profile} settings={{ ...settings, template }} />
+                <ExportPreview compact cv={cv || undefined} profile={profile} settings={{ ...settings, template }} />
                 <AppText style={styles.templateName}>{template}</AppText>
                 <AppText style={styles.selectionText}>{selected ? 'Selected' : 'Tap to select'}</AppText>
               </Card>
