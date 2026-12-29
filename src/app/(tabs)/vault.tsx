@@ -87,13 +87,26 @@ function VaultFactRow({
 }) {
   const t = useTranslate();
 
+  const handleEdit = () => {
+    router.push({
+      pathname: '/(doctor)/26-add-fact',
+      params: {
+        factId: fact.id,
+        label: fact.label,
+        value: fact.value || '',
+        unit: fact.unit || '',
+        place: fact.category,
+        verified: String(fact.verified),
+      },
+    } as any);
+  };
+
   return (
     <Card style={styles.factCard}>
       <Pressable
-        accessibilityLabel={`${fact.label}, ${t(fact.verified ? 'Verified' : 'Unverified')}`}
-        accessibilityRole="switch"
-        accessibilityState={{ checked: fact.verified }}
-        onPress={onToggle}
+        accessibilityLabel={fact.label}
+        accessibilityRole="button"
+        onPress={handleEdit}
         style={styles.factPressable}>
         <View style={styles.factCopy}>
           <AppText style={styles.factLabel} translate={false}>
@@ -104,12 +117,14 @@ function VaultFactRow({
             {fact.verified ? 'Verified' : 'Unverified'}
           </AppText>
         </View>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[styles.switchTrack, fact.verified ? styles.switchOn : styles.switchOff, styles.switchFixed]}>
-          <View style={[styles.switchThumb, fact.verified ? styles.thumbOn : styles.thumbOff]} />
-        </View>
+      </Pressable>
+      <Pressable
+        accessibilityLabel={`${fact.label}, ${t(fact.verified ? 'Verified' : 'Unverified')}`}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: fact.verified }}
+        onPress={onToggle}
+        style={[styles.switchTrack, fact.verified ? styles.switchOn : styles.switchOff, styles.switchFixed]}>
+        <View style={[styles.switchThumb, fact.verified ? styles.thumbOn : styles.thumbOff]} />
       </Pressable>
       <Pressable
         accessibilityLabel={t('Delete fact')}

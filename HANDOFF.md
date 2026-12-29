@@ -63,3 +63,5 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Prompt 15g part 1: Supabase Edge Function `extract-cv` (mock mode) and app-side `importRepo.extractCv` with FormData, Zod validation, 5MB limit, and error handling with English/French translations.
 - [x] Prompt 15h part 2: Replaced mock payments with server-backed Fapshi provider, Supabase entitlements table integration, polling waiting screen, receipt success screen, and error localization.
 
+- Added Import review editing (screen 45) for extracted items (text, value, unit) with live count and omission of emptied items; Vault fact editing (screens 25 & 26) via Add Fact with unverified reset on change while keeping switch/delete functional; Status bar dark mode visibility fix via `<StatusBar style="dark" />` in root layout; and robust back navigation fallback and flow replacement.
+

@@ -2,6 +2,7 @@ import * as Font from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { Stack, type ErrorBoundaryProps, usePathname, router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
 
 import { ErrorState, LoadingState } from '@/components';
 import { useLanguage, useSession } from '@/data/hooks';
@@ -164,6 +165,7 @@ export default function RootLayout() {
 
   return (
     <>
+      <StatusBar style="dark" />
       <RouteGuard />
       <Stack screenOptions={{ headerShown: false }} />
     </>
