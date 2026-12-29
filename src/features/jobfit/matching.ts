@@ -111,7 +111,10 @@ function getEvidence(profile: CvProfile, vaultFacts: VaultFact[]): Evidence[] {
   });
   const verifiedFacts = vaultFacts
     .filter((fact) => fact.verified)
-    .map((fact) => ({ source: 'Verified vault' as const, text: fact.label.trim() }));
+    .map((fact) => {
+      const textVal = fact.value ? `${fact.label}: ${fact.value}${fact.unit ? ` ${fact.unit}` : ''}` : fact.label;
+      return { source: 'Verified vault' as const, text: textVal.trim() };
+    });
 
   return [...skills, ...experience, ...education, ...verifiedFacts];
 }

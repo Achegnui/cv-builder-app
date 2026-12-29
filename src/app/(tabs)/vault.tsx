@@ -96,7 +96,9 @@ function VaultFactRow({
         onPress={onToggle}
         style={styles.factPressable}>
         <View style={styles.factCopy}>
-          <AppText style={styles.factLabel} translate={false}>{fact.label}</AppText>
+          <AppText style={styles.factLabel} translate={false}>
+            {fact.value ? `${fact.label}: ${fact.value}${fact.unit ? ` ${fact.unit}` : ''}` : fact.label}
+          </AppText>
           <AppText style={styles.description} translate={false}>{fact.category}</AppText>
           <AppText style={fact.verified ? styles.verifiedText : styles.unverifiedText}>
             {fact.verified ? 'Verified' : 'Unverified'}

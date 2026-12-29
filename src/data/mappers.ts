@@ -128,6 +128,7 @@ export function mapCvToDb(cv: Cv) {
     template_id: cv.templateId,
     font_id: cv.style.fontId,
     style: cv.style,
+    content: cv.content || {},
   };
 }
 
@@ -145,6 +146,7 @@ export function mapDbToCv(row: any): Cv {
       country: 'US',
       fontId: row.font_id || 'inter',
     },
+    content: row.content || {},
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -169,6 +171,8 @@ export function mapDbToFact(row: any): VaultFact {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     label: row.label || '',
+    value: row.value || '',
+    unit: row.unit || '',
     category: row.context || row.unit || 'General',
     verified: Boolean(row.verified),
   };

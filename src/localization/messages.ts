@@ -1,6 +1,20 @@
 export type Language = 'English' | 'Français';
 
 const frenchMessages: Record<string, string> = {
+  'Save to phone': 'Enregistrer sur le téléphone',
+  'Share': 'Partager',
+  'PDF saved to phone.': 'PDF enregistré sur le téléphone.',
+  'Folder access permission cancelled or denied.': 'Autorisation d’accès au dossier annulée ou refusée.',
+  'Folder access permission lost or denied.': 'Autorisation d’accès au dossier perdue ou refusée.',
+  'Could not save PDF to phone. Please try again.': 'Impossible d’enregistrer le PDF sur le téléphone. Réessayez.',
+  'Improve with AI': 'Améliorer avec l’IA',
+  'Use this': 'Utiliser ceci',
+  'Keep mine': 'Conserver le mien',
+  'Tips:': 'Conseils :',
+  'AI Suggestion': 'Suggestion de l’IA',
+  'PDF generated. Choose Save to phone or Share.': 'PDF généré. Choisissez Enregistrer sur le téléphone ou Partager.',
+  'Edit profile information': 'Modifier les informations du profil',
+  'Download PDF export for this CV': 'Télécharger l’export PDF de ce CV',
   'No file provided. Please choose a file or take a photo.': 'Aucun fichier fourni. Veuillez choisir un fichier ou prendre une photo.',
   'That file is over 5 MB. Please choose a smaller file.': 'Ce fichier dépasse 5 Mo. Veuillez choisir un fichier plus petit.',
   'Please choose a valid PDF, Word, JPEG, or PNG file.': 'Veuillez choisir un fichier PDF, Word, JPEG ou PNG valide.',
@@ -736,6 +750,13 @@ const frenchMessages: Record<string, string> = {
   'Selected CV:': 'CV sélectionné :',
   'No CV selected': 'Aucun CV sélectionné',
   'Update job & re-run match': 'Mettre à jour le poste et relancer',
+  'Choose content': 'Choisir le contenu',
+  'CV content': 'Contenu du CV',
+  'Choose which profile items are included in this CV.': 'Choisissez les éléments du profil inclus dans ce CV.',
+  'CV summary override': 'Résumé spécifique au CV',
+  'Leave blank to use profile summary': 'Laisser vide pour utiliser le résumé du profil',
+  'Included in CV': 'Inclus dans le CV',
+  'Using CV:': 'CV utilisé :',
 };
 
 export function translateText(text: string, language: Language): string {

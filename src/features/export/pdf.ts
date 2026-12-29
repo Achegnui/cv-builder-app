@@ -1,5 +1,6 @@
 import type { CvProfile } from '../profile/types';
-import type { ExportSettings } from '../../store/cv-builder';
+import type { CvContent, ExportSettings } from '../../store/cv-builder';
+import { applyCvContent } from '../cv/content';
 import { translateText, type Language } from '../../localization/messages';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
@@ -71,26 +72,28 @@ export function createCvPdfHtml(
   profile: CvProfile,
   settings: ExportSettings,
   language: Language,
+  content?: CvContent,
 ): string {
+  const filteredProfile = applyCvContent(profile, content);
   const t = (message: string) => escapeHtml(translateText(message, language));
   const text = (value: string) => escapeHtml(value);
   const accent = settings.blackOnly ? Colors.ink : accentColors[settings.accentColor];
   const contactDetails = [
-    profile.personal.email,
-    profile.personal.phone,
-    profile.personal.location,
-    profile.personal.link,
+    filteredProfile.personal.email,
+    filteredProfile.personal.phone,
+    filteredProfile.personal.location,
+    filteredProfile.personal.link,
   ].filter(Boolean);
-  const savedName = profile.personal.fullName.trim();
+  const savedName = filteredProfile.personal.fullName.trim();
   const fullName = savedName ? text(savedName) : t('Your name');
-  const summary = profile.summary.trim();
-  const skills = Object.values(profile.skills).flat();
+  const summary = filteredProfile.summary.trim();
+  const skills = Object.values(filteredProfile.skills).flat();
   const moreSections = [
-    { title: 'Certifications', values: profile.more.certifications },
-    { title: 'Awards', values: profile.more.awards },
-    { title: 'Languages', values: profile.more.languages },
-    { title: 'Publications', values: profile.more.publications },
-    { title: 'Grants', values: profile.more.grants },
+    { title: 'Certifications', values: filteredProfile.more.certifications },
+    { title: 'Awards', values: filteredProfile.more.awards },
+    { title: 'Languages', values: filteredProfile.more.languages },
+    { title: 'Publications', values: filteredProfile.more.publications },
+    { title: 'Grants', values: filteredProfile.more.grants },
   ]
     .filter((section) => section.values.length > 0)
     .map(
@@ -101,7 +104,7 @@ export function createCvPdfHtml(
         </section>`,
     )
     .join('');
-  const experience = profile.experience
+  const experience = filteredProfile.experience
     .map((role) => {
       const dateRange = [
         text(role.start),
@@ -120,11 +123,11 @@ export function createCvPdfHtml(
         </article>`;
     })
     .join('');
-  const education = profile.education.length
+  const education = filteredProfile.education.length
     ? `
       <section>
         <h2>${t('Education')}</h2>
-        ${profile.education
+        ${filteredProfile.education
           .map((edu) => {
             const dateRange = [text(edu.startYear), edu.endYear === 'Present' ? t('Present') : text(edu.endYear)]
               .filter(Boolean)
@@ -144,7 +147,7 @@ export function createCvPdfHtml(
           .join('')}
       </section>`
     : '';
-  const projectContent = profile.projects
+  const projectContent = filteredProfile.projects
     .map(
       (project) => `
         <article>

@@ -44,7 +44,7 @@ export default function PreviewScreen() {
           />
         ))}
       </View>
-      <ExportPreview profile={profile} settings={settings} />
+      <ExportPreview cv={cv || undefined} profile={profile} settings={settings} />
       <Card style={styles.warning}>
         <AppText style={styles.warningText}>{countryNotes[settings.country]}</AppText>
       </Card>

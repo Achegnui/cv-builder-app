@@ -1,12 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 import type { CvProfile } from '@/features/profile/types';
-import type { ExportSettings } from '@/store/cv-builder';
+import type { Cv, ExportSettings } from '@/store/cv-builder';
+import { applyCvContent } from '@/features/cv/content';
 import { Colors, Fonts, Spacing, useLoadedFont } from '@/theme';
 
 type ExportPreviewProps = {
   settings: ExportSettings;
   profile: CvProfile;
+  cv?: Cv;
   compact?: boolean;
   showWatermark?: boolean;
 };
@@ -21,27 +23,32 @@ const accentColors = {
 export function ExportPreview({
   settings,
   profile,
+  cv,
   compact = false,
   showWatermark = false,
 }: ExportPreviewProps) {
   const t = useTranslate();
   const loadedFont = useLoadedFont(settings.fontId || 'inter');
   const accent = settings.blackOnly ? Colors.ink : accentColors[settings.accentColor];
-  const name = profile.personal.fullName.trim() || t('Your name');
+  const filteredProfile = applyCvContent(profile, cv?.content);
+  const name = filteredProfile.personal.fullName.trim() || t('Your name');
   const contacts = [
-    profile.personal.email,
-    profile.personal.phone,
-    profile.personal.location,
+    filteredProfile.personal.email,
+    filteredProfile.personal.phone,
+    filteredProfile.personal.location,
   ].filter(Boolean);
-  const skills = Object.values(profile.skills).flat().slice(0, 4);
+  const skills = Object.values(filteredProfile.skills).flat();
   const showPhotoAndBirthDate = settings.country === 'German';
-  const roleLine = profile.experience[0]
-    ? `${profile.experience[0].title || t('Role')} · ${profile.experience[0].company || t('Company')}`
+  const roleLine = filteredProfile.experience.length
+    ? filteredProfile.experience.map((e) => `${e.title || t('Role')} · ${e.company || t('Company')}`).join('\n')
     : t('Your experience appears here.');
-  const educationLine = profile.education[0]
-    ? `${profile.education[0].degree || t('Degree')} · ${profile.education[0].school || t('School')}`
+  const educationLine = filteredProfile.education.length
+    ? filteredProfile.education.map((ed) => `${ed.degree || t('Degree')} · ${ed.school || t('School')}`).join('\n')
     : t('Your education appears here.');
-  const summaryLine = profile.summary.trim() || t('Your professional summary appears here.');
+  const projectLine = filteredProfile.projects.length
+    ? filteredProfile.projects.map((p) => `${p.title || t('Project')}${p.stack ? ` · ${p.stack}` : ''}`).join('\n')
+    : '';
+  const summaryLine = filteredProfile.summary.trim() || t('Your professional summary appears here.');
   const skillsLine = skills.length ? skills.join(' · ') : t('Your skills appear here.');
 
   return (
@@ -113,6 +120,16 @@ export function ExportPreview({
         text={educationLine}
         translate={false}
       />
+      {projectLine ? (
+        <PreviewSection
+          accent={accent}
+          compact={compact}
+          fontFamily={loadedFont}
+          heading="PROJECTS"
+          text={projectLine}
+          translate={false}
+        />
+      ) : null}
       <PreviewSection
         accent={accent}
         compact={compact}

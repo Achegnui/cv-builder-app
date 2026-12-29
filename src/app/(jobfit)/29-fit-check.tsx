@@ -5,18 +5,29 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
 import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
-import { useJobs, useProfile, useVault } from '@/data/hooks';
+import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
+import { useCvBuilderStore } from '@/store/cv-builder';
+import { applyCvContent } from '@/features/cv/content';
 import { Colors, Fonts, Spacing } from '@/theme';
 
 export default function FitCheckScreen() {
   const { activeJob } = useJobs();
+  const { cvs } = useCvs();
+  const jobFitCvId = useCvBuilderStore((state) => state.jobFitCvId);
   const posting = activeJob?.text ?? '';
   const { profile } = useProfile();
   const { vaultFacts } = useVault();
   const t = useTranslate();
+
+  const selectedCv = cvs.find((c) => c.id === jobFitCvId) || cvs[0];
+  const filteredProfile = useMemo(
+    () => applyCvContent(profile, selectedCv?.content),
+    [profile, selectedCv?.content],
+  );
+
   const matches = useMemo(
-    () => getJobFitMatches(posting, profile, vaultFacts),
-    [posting, profile, vaultFacts],
+    () => getJobFitMatches(posting, filteredProfile, vaultFacts),
+    [posting, filteredProfile, vaultFacts],
   );
   const score = getJobFitScore(matches);
   const firstGap = matches.find((match) => match.strength === 'gap');
@@ -34,6 +45,9 @@ export default function FitCheckScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Fit check" />
+      <AppText style={styles.bodyText}>
+        {selectedCv ? `${t('Using CV:')} ${selectedCv.name}` : ''}
+      </AppText>
       <View accessibilityLabel={t(`Honest fit estimate: ${score}%`)} style={styles.scoreCircle}>
         <AppText style={styles.score}>{score}%</AppText>
         <AppText style={styles.scoreCaption}>honest estimate</AppText>

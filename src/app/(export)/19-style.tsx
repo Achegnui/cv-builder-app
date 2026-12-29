@@ -138,7 +138,7 @@ export default function StyleScreen() {
           />
         </View>
       </Card>
-      <ExportPreview profile={profile} settings={settings} />
+      <ExportPreview cv={cv || undefined} profile={profile} settings={settings} />
       <Button
         label="See preview"
         onPress={() =>

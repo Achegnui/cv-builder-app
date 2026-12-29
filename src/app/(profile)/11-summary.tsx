@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { Alert, StyleSheet } from 'react-native';
+import { useForm, useWatch } from 'react-hook-form';
+import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
@@ -19,6 +19,7 @@ export default function SummaryScreen() {
   const { vaultFacts } = useVault();
   const [noticeMessage, setNoticeMessage] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ summary: string; tips: string[] } | null>(null);
   const t = useTranslate();
   const languageSetting = useLanguageStore((state) => state.language);
   const languageParam = languageSetting === 'Français' ? 'fr' : 'en';
@@ -28,6 +29,10 @@ export default function SummaryScreen() {
     resolver: zodResolver(summarySchema),
   });
 
+  const watchedSummary = useWatch({ control, name: 'summary' });
+  const currentText = watchedSummary || summary || '';
+  const isNotEmpty = currentText.trim().length > 0;
+
   useEffect(() => reset({ summary }), [reset, summary]);
 
   const save = handleSubmit((values) => {
@@ -35,7 +40,7 @@ export default function SummaryScreen() {
     router.replace('/(profile)/09-hub');
   });
 
-  const writeWithAi = async () => {
+  const writeOrImproveWithAi = async () => {
     if (isGenerating) return;
     const verifiedFacts = vaultFacts.filter((fact: any) => fact.verified && (fact.label || fact.title || fact.value));
     if (verifiedFacts.length === 0) {
@@ -48,26 +53,35 @@ export default function SummaryScreen() {
       const value = fact.value || '';
       const unit = fact.unit || '';
       const place = fact.place || fact.category || fact.context || '';
-      return [title, value, unit, place].filter(Boolean).join(' ');
+      const textVal = value ? `${title}: ${value}${unit ? ` ${unit}` : ''}` : title;
+      return [textVal, place].filter(Boolean).join(' ');
     });
 
     const role = profile.personal.role || '';
+    const draft = currentText;
 
     setIsGenerating(true);
     setNoticeMessage('');
+    setSuggestion(null);
 
     try {
       const { data, error } = await supabase.functions.invoke('draft-summary', {
-        body: { facts, role, language: languageParam },
+        body: { draft, facts, role, language: languageParam },
       });
 
       if (error) {
+        let statusCode = (error as any)?.status;
         let errorCode = 'failed';
         if (error instanceof FunctionsHttpError) {
+          statusCode = (error as any).status;
           const body = await error.context.json().catch(() => null);
           errorCode = body?.error || error.message || 'failed';
-        } else {
-          errorCode = error.message || 'failed';
+        } else if (error && typeof error === 'object') {
+          errorCode = (error as any).error || (error as any).code || (error as any).message || 'failed';
+        }
+
+        if (__DEV__) {
+          console.error('draft-summary error status:', statusCode, 'code:', errorCode, error);
         }
 
         let message = t('Could not generate summary draft. Please try again.');
@@ -87,31 +101,18 @@ export default function SummaryScreen() {
       }
 
       if (data?.ok && data?.summary) {
-        const generatedSummary = data.summary;
-        const currentText = control._formValues.summary || summary || '';
-        if (currentText.trim().length > 0) {
-          Alert.alert(
-            t('Overwrite summary?'),
-            t('You already have text in your summary. Do you want to replace it with the AI-generated draft?'),
-            [
-              { text: t('Cancel'), style: 'cancel' },
-              {
-                text: t('Replace'),
-                onPress: () => {
-                  setValue('summary', generatedSummary, { shouldDirty: true, shouldValidate: true });
-                  setNoticeMessage('');
-                },
-              },
-            ]
-          );
-        } else {
-          setValue('summary', generatedSummary, { shouldDirty: true, shouldValidate: true });
-          setNoticeMessage('');
-        }
+        setSuggestion({
+          summary: data.summary,
+          tips: Array.isArray(data.tips) ? data.tips : [],
+        });
+        setNoticeMessage('');
       } else {
         setNoticeMessage(t('Could not generate summary draft. Please try again.'));
       }
     } catch (err: any) {
+      if (__DEV__) {
+        console.error('draft-summary exception:', err);
+      }
       setNoticeMessage(err?.message || t('Could not generate summary draft. Please try again.'));
     } finally {
       setIsGenerating(false);
@@ -134,11 +135,48 @@ export default function SummaryScreen() {
           <AppText style={styles.noticeText}>{noticeMessage}</AppText>
         </Card>
       ) : null}
+      {suggestion ? (
+        <Card style={styles.suggestionCard}>
+          <AppText style={styles.suggestionTitle}>{t('AI Suggestion')}</AppText>
+          <AppText style={styles.suggestionText} translate={false}>
+            {suggestion.summary}
+          </AppText>
+          {suggestion.tips.length > 0 ? (
+            <View style={styles.tipsContainer}>
+              <AppText style={styles.tipsTitle}>{t('Tips:')}</AppText>
+              {suggestion.tips.map((tip, idx) => (
+                <AppText key={idx} style={styles.tipText} translate={false}>
+                  • {tip}
+                </AppText>
+              ))}
+            </View>
+          ) : null}
+          <View style={styles.suggestionActions}>
+            <Button
+              label={t('Keep mine')}
+              onPress={() => setSuggestion(null)}
+              variant="ghost"
+            />
+            <Button
+              label={t('Use this')}
+              onPress={() => {
+                setValue('summary', suggestion.summary, { shouldDirty: true, shouldValidate: true });
+                setSuggestion(null);
+              }}
+            />
+          </View>
+        </Card>
+      ) : null}
       <Card style={styles.hint}>
         <AppText style={styles.hintTitle}>{t('Need a starting point?')}</AppText>
         <AppText style={styles.hintText}>{t('Use facts already in your vault. Review the draft before saving.')}</AppText>
       </Card>
-      <Button disabled={isGenerating} label={isGenerating ? t('Writing…') : t('Write with AI')} onPress={writeWithAi} variant="ghost" />
+      <Button
+        disabled={isGenerating}
+        label={isGenerating ? t('Writing…') : isNotEmpty ? t('Improve with AI') : t('Write with AI')}
+        onPress={() => void writeOrImproveWithAi()}
+        variant="ghost"
+      />
       <AppText style={styles.aiNote}>{t('Your verified facts are sent to Google\'s AI to write the draft.')}</AppText>
       <Button label={t('Save')} onPress={() => void save()} />
     </OnboardingScreen>
@@ -182,5 +220,38 @@ const styles = StyleSheet.create({
     color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
+  },
+  suggestionCard: {
+    backgroundColor: Colors.cardSurface,
+    borderColor: Colors.primary,
+    gap: Spacing.medium,
+  },
+  suggestionTitle: {
+    color: Colors.primary,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  suggestionText: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.body,
+  },
+  tipsContainer: {
+    gap: Spacing.extraSmall,
+  },
+  tipsTitle: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.bodySmall,
+  },
+  tipText: {
+    color: Colors.mutedText,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
+  },
+  suggestionActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: Spacing.small,
   },
 });

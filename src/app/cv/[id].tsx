@@ -26,6 +26,12 @@ export default function CvDetailScreen() {
   const [showFormats, setShowFormats] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
+  const [contentOpen, setContentOpen] = useState(false);
+  const [contentSummary, setContentSummary] = useState('');
+  const [hiddenExp, setHiddenExp] = useState<string[]>([]);
+  const [hiddenEdu, setHiddenEdu] = useState<string[]>([]);
+  const [hiddenProj, setHiddenProj] = useState<string[]>([]);
+  const [hiddenSkills, setHiddenSkills] = useState<string[]>([]);
   const { cv, loading, error, refetch, updateCv, duplicateCv, deleteCv } = useCv(id);
   const { profile, loading: profileLoading, error: profileError, refetch: profileRefetch } = useProfile();
   const t = useTranslate();
@@ -59,6 +65,22 @@ export default function CvDetailScreen() {
     await updateCv(cv.id, { name: values.name });
     setRenameOpen(false);
   });
+
+  const saveContent = async () => {
+    if (!cv) return;
+    await updateCv(cv.id, {
+      content: {
+        summary: contentSummary.trim() ? contentSummary : undefined,
+        hidden: {
+          experience: hiddenExp,
+          education: hiddenEdu,
+          projects: hiddenProj,
+          skills: hiddenSkills,
+        },
+      },
+    });
+    setContentOpen(false);
+  };
 
   return (
     <DataState loading={loading || profileLoading} error={error || profileError} onRetry={() => { void refetch(); void profileRefetch(); }}>
@@ -103,6 +125,21 @@ export default function CvDetailScreen() {
       <Button label="Edit information" onPress={() => router.navigate('/(profile)/09-hub')} />
 
       <ActionRow
+        description={
+          cv.content?.summary || cv.content?.hidden ? 'Customized content' : 'Default (all included)'
+        }
+        label="Choose content"
+        onPress={() => {
+          setContentSummary(cv.content?.summary ?? '');
+          setHiddenExp(cv.content?.hidden?.experience || []);
+          setHiddenEdu(cv.content?.hidden?.education || []);
+          setHiddenProj(cv.content?.hidden?.projects || []);
+          setHiddenSkills(cv.content?.hidden?.skills || []);
+          setContentOpen(true);
+        }}
+      />
+
+      <ActionRow
         description={`${cv.regionId} format, ${cv.style.paperSize} paper`}
         label="Change format"
         onPress={() => setShowFormats((visible) => !visible)}
@@ -136,6 +173,18 @@ export default function CvDetailScreen() {
         }
         label="CV Doctor"
         onPress={() => router.push({ pathname: '/(doctor)/23-doctor', params: { cvId: cv.id } })}
+      />
+      <ActionRow
+        description={t('Download PDF export for this CV')}
+        label={t('Download PDF')}
+        onPress={() =>
+          router.push({ pathname: '/(export)/21-export', params: { cvId: cv.id } })
+        }
+      />
+      <ActionRow
+        description={t('Edit profile information')}
+        label={t('Edit')}
+        onPress={() => router.navigate('/(profile)/09-hub')}
       />
       <ActionRow
         description="PDF or Word"
@@ -190,6 +239,118 @@ export default function CvDetailScreen() {
               name="name"
               render={({ field, fieldState }) => (
                 <View style={styles.fieldContainer}>
+      <Modal
+        accessibilityViewIsModal
+        animationType="fade"
+        onRequestClose={() => setContentOpen(false)}
+        transparent
+        visible={contentOpen}>
+        <View style={styles.modalBackdrop}>
+          <Card style={[styles.confirmation, { maxHeight: '80%' }]}>
+            <AppText accessibilityRole="header" style={styles.actionTitle}>
+              {t('Choose content')}
+            </AppText>
+            <AppText style={styles.description}>
+              {t('Choose which profile items are included in this CV.')}
+            </AppText>
+            <TextField
+              label={t('CV summary override')}
+              placeholder={t('Leave blank to use profile summary')}
+              value={contentSummary}
+              onChangeText={setContentSummary}
+              multiline
+            />
+            <AppText style={styles.sectionTitle}>{t('Experience')}</AppText>
+            {profile.experience.map((exp) => {
+              const included = !hiddenExp.includes(exp.id);
+              return (
+                <Pressable
+                  key={exp.id}
+                  onPress={() => {
+                    setHiddenExp(
+                      included
+                        ? [...hiddenExp, exp.id]
+                        : hiddenExp.filter((id) => id !== exp.id)
+                    );
+                  }}
+                  style={styles.toggleRow}>
+                  <AppText style={styles.toggleText} translate={false}>
+                    {exp.title} at {exp.company}
+                  </AppText>
+                  <Chip label={included ? 'Included' : 'Hidden'} selected={included} />
+                </Pressable>
+              );
+            })}
+            <AppText style={styles.sectionTitle}>{t('Education')}</AppText>
+            {profile.education.map((edu) => {
+              const included = !hiddenEdu.includes(edu.id);
+              return (
+                <Pressable
+                  key={edu.id}
+                  onPress={() => {
+                    setHiddenEdu(
+                      included
+                        ? [...hiddenEdu, edu.id]
+                        : hiddenEdu.filter((id) => id !== edu.id)
+                    );
+                  }}
+                  style={styles.toggleRow}>
+                  <AppText style={styles.toggleText} translate={false}>
+                    {edu.degree} at {edu.school}
+                  </AppText>
+                  <Chip label={included ? 'Included' : 'Hidden'} selected={included} />
+                </Pressable>
+              );
+            })}
+            <AppText style={styles.sectionTitle}>{t('Projects')}</AppText>
+            {profile.projects.map((proj) => {
+              const included = !hiddenProj.includes(proj.id);
+              return (
+                <Pressable
+                  key={proj.id}
+                  onPress={() => {
+                    setHiddenProj(
+                      included
+                        ? [...hiddenProj, proj.id]
+                        : hiddenProj.filter((id) => id !== proj.id)
+                    );
+                  }}
+                  style={styles.toggleRow}>
+                  <AppText style={styles.toggleText} translate={false}>
+                    {proj.title}
+                  </AppText>
+                  <Chip label={included ? 'Included' : 'Hidden'} selected={included} />
+                </Pressable>
+              );
+            })}
+            <AppText style={styles.sectionTitle}>{t('Skills')}</AppText>
+            {Object.values(profile.skills).flat().map((skill) => {
+              const included = !hiddenSkills.includes(skill);
+              return (
+                <Pressable
+                  key={skill}
+                  onPress={() => {
+                    setHiddenSkills(
+                      included
+                        ? [...hiddenSkills, skill]
+                        : hiddenSkills.filter((s) => s !== skill)
+                    );
+                  }}
+                  style={styles.toggleRow}>
+                  <AppText style={styles.toggleText} translate={false}>
+                    {skill}
+                  </AppText>
+                  <Chip label={included ? 'Included' : 'Hidden'} selected={included} />
+                </Pressable>
+              );
+            })}
+            <View style={styles.modalActions}>
+              <Button label="Cancel" onPress={() => setContentOpen(false)} variant="ghost" />
+              <Button label="Save" onPress={() => void saveContent()} />
+            </View>
+          </Card>
+        </View>
+      </Modal>
                   <TextField
                     label="CV name"
                     placeholder="e.g. Remote developer, Masters application"
@@ -248,6 +409,25 @@ function ActionRow({
 }
 
 const styles = StyleSheet.create({
+  sectionTitle: {
+    color: Colors.ink,
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.sectionTitle,
+    marginTop: Spacing.small,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.small,
+    gap: Spacing.medium,
+  },
+  toggleText: {
+    flex: 1,
+    color: Colors.ink,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
   content: {
     gap: Spacing.sectionGap,
   },

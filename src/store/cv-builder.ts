@@ -18,6 +18,16 @@ export type CvFormat = 'US' | 'UK' | 'German' | 'Europass' | 'Academic' | 'Techn
 
 export type CvStyle = Omit<ExportSettings, 'template' | 'exportsUnlocked'>;
 
+export type CvContent = {
+  summary?: string;
+  hidden?: {
+    experience?: string[];
+    education?: string[];
+    projects?: string[];
+    skills?: string[];
+  };
+};
+
 export type Cv = {
   id: string;
   ownerId?: string;
@@ -27,6 +37,7 @@ export type Cv = {
   regionId: CvFormat;
   templateId: ExportSettings['template'];
   style: CvStyle;
+  content?: CvContent;
 };
 
 export type VaultFact = {
@@ -35,6 +46,8 @@ export type VaultFact = {
   createdAt?: string;
   updatedAt?: string;
   label: string;
+  value?: string;
+  unit?: string;
   category: string;
   verified: boolean;
 };
@@ -88,13 +101,15 @@ type CvBuilderState = {
   jobFitDecision: JobFitDecision | null;
   jobs: Job[];
   activeJobId: string | null;
+  jobFitCvId: string | null;
   coachAnswers: string[];
   extractedCv: ExtractedCv | null;
   saveDataEnabled: boolean;
-  addCv: (format: CvFormat, name?: string) => void;
+  addCv: (format: CvFormat, name?: string, content?: CvContent) => void;
   updateCvFormat: (id: string, format: CvFormat) => void;
   updateCvTemplate: (id: string, templateId: ExportSettings['template']) => void;
   updateCvStyle: (id: string, style: Partial<CvStyle>) => void;
+  updateCvContent: (id: string, content: CvContent) => void;
   duplicateCv: (id: string) => string | undefined;
   deleteCv: (id: string) => void;
   updateProfile: (profile: CvProfile) => void;
@@ -103,6 +118,7 @@ type CvBuilderState = {
   startJobFit: (posting: string, initialCvText: string) => void;
   saveSavedJob: (posting: string) => void;
   saveJobFitCvText: (cvText: string, decision: JobFitDecision) => void;
+  setJobFitCvId: (id: string | null) => void;
   addVaultFact: (fact: Omit<VaultFact, 'id' | 'verified' | 'ownerId' | 'createdAt' | 'updatedAt'>) => void;
   setVaultFactVerified: (id: string, verified: boolean) => void;
   addCoachAnswer: (answer: string) => void;
@@ -160,6 +176,7 @@ const initialState = {
   jobFitDecision: null,
   jobs: [],
   activeJobId: null,
+  jobFitCvId: null,
   coachAnswers: [],
   extractedCv: null,
   saveDataEnabled: true,
@@ -506,9 +523,14 @@ export const useCvBuilderStore = create<CvBuilderState>()(
             currentFact.id === id ? { ...currentFact, verified } : currentFact,
           ),
         })),
+      setJobFitCvId: (jobFitCvId) => set({ jobFitCvId }),
+      updateCvContent: (id, content) =>
+        set((state) => ({
+          cvs: state.cvs.map((c) => (c.id === id ? { ...c, content, updatedAt: getUpdatedAt(c.updatedAt) } : c)),
+        })),
       addCoachAnswer: (answer) =>
         set((state) => ({ coachAnswers: [...state.coachAnswers, answer] })),
-      addCv: (format, explicitName) => {
+      addCv: (format, explicitName, initialContent) => {
         const name = explicitName || `${format} CV`;
         set((state) => ({
           profile: {
@@ -534,6 +556,7 @@ export const useCvBuilderStore = create<CvBuilderState>()(
                 blackOnly: state.exportSettings.blackOnly,
                 country: state.exportSettings.country,
               }),
+              content: initialContent || {},
               updatedAt: getUpdatedAt(),
             },
             ...state.cvs,
