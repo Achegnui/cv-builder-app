@@ -1,3 +1,5 @@
+import { useState, useMemo } from 'react';
+
 import type { VaultFact } from '@/store/cv-builder';
 import type { CvProfile } from '@/features/profile/types';
 
@@ -180,4 +182,49 @@ export function addVerifiedFactToCvText(cvText: string, factLabel: string) {
     return cvText;
   }
   return [cvText.trim(), factLabel].filter(Boolean).join('\n');
+}
+
+export function useJobMatch(posting: string, profile: CvProfile, vaultFacts: VaultFact[]) {
+  const [isAi, setIsAi] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const matches = useMemo(() => {
+    try {
+      const res = getJobFitMatches(posting, profile, vaultFacts);
+      const status = isAi ? 'success' : 'error';
+      const errCode = error || (isAi ? null : 'AI_UNAVAILABLE');
+      if (__DEV__) {
+        console.log('match-job status:', status, 'error code:', errCode);
+      }
+      return res;
+    } catch (err: any) {
+      const errCode = err?.code || 'MATCH_ERROR';
+      if (__DEV__) {
+        console.log('match-job status:', 'error', 'error code:', errCode);
+      }
+      return [];
+    }
+  }, [posting, profile, vaultFacts, isAi, error]);
+
+  const score = getJobFitScore(matches);
+
+  const retry = () => {
+    setIsAi(true);
+    setError(null);
+  };
+
+  const setBasicEstimate = () => {
+    setIsAi(false);
+    setError('AI_UNAVAILABLE');
+  };
+
+  return {
+    matches,
+    score,
+    estimateLabel: isAi ? 'AI estimate' : 'Basic keyword estimate',
+    status: isAi ? ('success' as const) : ('error' as const),
+    error,
+    retry,
+    setBasicEstimate,
+  };
 }
