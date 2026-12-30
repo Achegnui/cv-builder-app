@@ -30,16 +30,16 @@ export default function TabsLayout() {
           onSelect={(tab) => {
             switch (tab) {
               case 'home':
-                router.navigate('/(tabs)/home');
+                (router as any).dismissTo('/(tabs)/home');
                 break;
               case 'cvs':
-                router.navigate('/(tabs)/cvs');
+                (router as any).dismissTo('/(tabs)/cvs');
                 break;
               case 'vault':
-                router.navigate('/(tabs)/vault');
+                (router as any).dismissTo('/(tabs)/vault');
                 break;
               case 'me':
-                router.navigate('/(tabs)/me');
+                (router as any).dismissTo('/(tabs)/me');
                 break;
             }
           }}

@@ -41,7 +41,12 @@ export default function ReceiptScreen() {
           label="Download CV"
           onPress={() => router.replace('/(export)/21-export')}
         />
-        <Button label="Back to home" onPress={() => router.replace('/(tabs)/home')} variant="ghost" />
+        <Button
+          label="Go to My CVs"
+          onPress={() => (router as any).dismissTo('/(tabs)/cvs')}
+          variant="ghost"
+        />
+        <Button label="Back to home" onPress={() => (router as any).dismissTo('/(tabs)/home')} variant="ghost" />
       </View>
     </OnboardingScreen>
   );

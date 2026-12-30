@@ -116,7 +116,7 @@ export default function CompareScreen() {
       {!hasRealDescription ? (
         <Card>
           <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{t('Add the job description to compare')}</AppText>
-          <Button label={t('Edit job')} onPress={() => router.push('/(jobfit)/27-paste')} />
+          <Button label={t('Edit job')} onPress={() => (router as any).dismissTo('/(jobfit)/27-paste')} />
         </Card>
       ) : (
         <>
@@ -157,8 +157,8 @@ export default function CompareScreen() {
       )}
 
       <View style={styles.footer}>
-        <Button label="Tailor my CV" onPress={() => router.push('/(jobfit)/30-before-and-after')} />
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Change job')} onPress={() => router.push('/(jobfit)/27-paste')} style={styles.changeBtn}>
+        <Button label="Tailor my CV" onPress={() => router.replace('/(jobfit)/30-before-and-after')} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Change job')} onPress={() => (router as any).dismissTo('/(jobfit)/27-paste')} style={styles.changeBtn}>
           <AppText style={[styles.changeLink, { color: colors.primary }]}>Change job</AppText>
         </Pressable>
       </View>

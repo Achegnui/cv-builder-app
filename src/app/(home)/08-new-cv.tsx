@@ -47,11 +47,12 @@ export default function NewCvScreen() {
     try {
       if (createdCvId) {
         await updateCv(createdCvId, { regionId: selectedFormat, name: values.name });
+        router.replace({ pathname: '/cv/[id]', params: { id: createdCvId } });
       } else {
         const newCv = await createCv({ format: selectedFormat, name: values.name });
         setCreatedCvId(newCv.id);
+        router.replace({ pathname: '/cv/[id]', params: { id: newCv.id } });
       }
-      router.navigate('/(profile)/09-hub');
     } finally {
       setIsSubmitting(false);
     }

@@ -70,7 +70,7 @@ export default function FitCheckScreen() {
       {!hasRealDescription ? (
         <Card>
           <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{t('Add the job description to compare')}</AppText>
-          <Button label={t('Edit job')} onPress={() => router.push('/(jobfit)/27-paste')} />
+          <Button label={t('Edit job')} onPress={() => (router as any).dismissTo('/(jobfit)/27-paste')} />
         </Card>
       ) : (
         <>
@@ -100,7 +100,7 @@ export default function FitCheckScreen() {
           </Card>
         </>
       )}
-      <Button label={t('Tailor my CV')} onPress={() => router.push('/(jobfit)/30-before-and-after')} />
+      <Button label={t('Tailor my CV')} onPress={() => router.replace('/(jobfit)/30-before-and-after')} />
     </OnboardingScreen>
   );
 }
