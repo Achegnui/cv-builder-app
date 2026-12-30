@@ -4,7 +4,7 @@ import { AppText } from './app-text';
 import { Button } from './button';
 import { LoadingState } from './loading-state';
 import { ErrorState } from './error-state';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type DataStateProps = {
   loading: boolean;
@@ -14,6 +14,8 @@ type DataStateProps = {
 };
 
 export function DataState({ loading, error, onRetry, children }: DataStateProps) {
+  const { colors } = useTheme();
+
   if (loading) {
     return <LoadingState label="Loading data..." />;
   }
@@ -21,8 +23,8 @@ export function DataState({ loading, error, onRetry, children }: DataStateProps)
   return (
     <View style={styles.container}>
       {error ? (
-        <View style={styles.errorBanner} accessibilityRole="alert">
-          <AppText style={styles.errorText}>No connection. Try again.</AppText>
+        <View style={[styles.errorBanner, { backgroundColor: colors.alertSurface, borderColor: colors.alertAccent }]} accessibilityRole="alert">
+          <AppText style={[styles.errorText, { color: colors.alertText }]}>No connection. Try again.</AppText>
           <Button label="Try again" onPress={onRetry} variant="ghost" />
         </View>
       ) : null}
@@ -37,8 +39,6 @@ const styles = StyleSheet.create({
   },
   errorBanner: {
     alignItems: 'center',
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertAccent,
     borderRadius: 8,
     borderWidth: 1,
     flexDirection: 'row',
@@ -47,7 +47,6 @@ const styles = StyleSheet.create({
     padding: Spacing.medium,
   },
   errorText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     flex: 1,
   },

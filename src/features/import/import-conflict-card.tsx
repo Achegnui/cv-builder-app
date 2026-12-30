@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card } from '@/components';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export type ConflictField = {
   field: 'phone' | 'location' | 'role';
@@ -22,13 +22,15 @@ export function ImportConflictCard({
   onChoose,
   onConfirm,
 }: ImportConflictCardProps) {
+  const { colors } = useTheme();
+
   return (
-    <Card style={styles.card}>
-      <AppText style={styles.title}>Replace existing profile info?</AppText>
+    <Card style={[styles.card, { backgroundColor: colors.warningSurface, borderColor: colors.amber }]}>
+      <AppText style={[styles.title, { color: colors.ink }]}>Replace existing profile info?</AppText>
       {conflicts.map((item) => (
         <View key={item.field} style={styles.item}>
-          <AppText style={styles.label}>Current {item.field}: {item.current}</AppText>
-          <AppText style={styles.value}>Imported: {item.incoming}</AppText>
+          <AppText style={[styles.label, { color: colors.mutedText }]}>Current {item.field}: {item.current}</AppText>
+          <AppText style={[styles.value, { color: colors.ink }]}>Imported: {item.incoming}</AppText>
           <View style={styles.row}>
             <Button
               label={choices[item.field] === 'keep' ? 'Keeping' : 'Keep'}
@@ -55,11 +57,8 @@ export function ImportConflictCard({
 const styles = StyleSheet.create({
   card: {
     gap: Spacing.medium,
-    backgroundColor: Colors.warningSurface,
-    borderColor: Colors.amber,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -67,12 +66,10 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   label: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   value: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },

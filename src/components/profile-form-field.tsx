@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { TextField } from '@/components/text-field';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type ProfileFormFieldProps<T extends FieldValues> = {
   control: Control<T>;
@@ -24,6 +24,8 @@ export function ProfileFormField<T extends FieldValues>({
   keyboardType = 'default',
   autoCapitalize,
 }: ProfileFormFieldProps<T>) {
+  const { colors } = useTheme();
+
   return (
     <Controller
       control={control}
@@ -42,7 +44,7 @@ export function ProfileFormField<T extends FieldValues>({
             value={String(field.value ?? '')}
           />
           {fieldState.error ? (
-            <AppText accessibilityRole="alert" style={styles.error}>
+            <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
               {fieldState.error.message}
             </AppText>
           ) : null}
@@ -62,7 +64,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
