@@ -9,7 +9,7 @@ import { AppText, Button, Card, Icon, LoadingState, OnboardingScreen, useTransla
 import { MAX_FILE_SIZE } from '@/features/import/extract';
 import { localImportRepo } from '@/data/repositories/importRepo';
 import { useImport } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png', '.docx'];
 const ALLOWED_MIME_TYPES = [
@@ -30,6 +30,7 @@ function isAllowedDocument(name?: string, mimeType?: string): boolean {
 
 export default function ImportChoiceScreen() {
   const t = useTranslate();
+  const { colors } = useTheme();
   const { setExtractedCv } = useImport();
   const { from } = useLocalSearchParams<{ from?: 'vault' | 'hub' | 'setup' }>();
   const [loading, setLoading] = useState(false);
@@ -144,27 +145,27 @@ export default function ImportChoiceScreen() {
         accessibilityRole="button"
         onPress={handleBack}
         style={styles.backBtn}>
-        <Icon icon={ChevronLeft} color={Colors.primary} size={Spacing.iconSize} />
+        <Icon icon={ChevronLeft} color={colors.primary} size={Spacing.iconSize} />
       </Pressable>
 
       <View style={styles.header}>
-        <AppText accessibilityRole="header" style={styles.title}>{t('Import an existing CV')}</AppText>
-        <AppText style={styles.subtitle}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>{t('Import an existing CV')}</AppText>
+        <AppText style={[styles.subtitle, { color: colors.mutedText }]}>
           {t('We pull out your contact details, jobs, education, skills and results, so you do not retype them.')}
         </AppText>
       </View>
 
-      <Card style={styles.dropBox}>
-        <Icon icon={FileUp} color={Colors.primary} size={Spacing.iconSize * 1.3} />
-        <AppText style={styles.boxTitle}>{t('Choose a PDF or Word file')}</AppText>
-        <AppText style={styles.boxSubtitle}>{t('Or take a photo of a printed CV')}</AppText>
+      <Card style={[styles.dropBox, { backgroundColor: colors.cardSurface, borderColor: colors.inputBorder }]}>
+        <Icon icon={FileUp} color={colors.primary} size={Spacing.iconSize * 1.3} />
+        <AppText style={[styles.boxTitle, { color: colors.ink }]}>{t('Choose a PDF or Word file')}</AppText>
+        <AppText style={[styles.boxSubtitle, { color: colors.mutedText }]}>{t('Or take a photo of a printed CV')}</AppText>
       </Card>
 
       {error ? (
-        <Card style={styles.errorCard}>
+        <Card style={[styles.errorCard, { backgroundColor: colors.alertSurface, borderColor: colors.alertAccent }]}>
           <View style={styles.errorRow}>
-            <Icon icon={AlertCircle} color={Colors.alertText} size={Spacing.iconSize} />
-            <AppText style={styles.errorText}>{error}</AppText>
+            <Icon icon={AlertCircle} color={colors.alertText} size={Spacing.iconSize} />
+            <AppText style={[styles.errorText, { color: colors.alertText }]}>{error}</AppText>
           </View>
           {lastFile ? <Button label={t('Retry')} onPress={() => void processFile(lastFile)} variant="ghost" /> : null}
         </Card>
@@ -194,45 +195,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.mint,
   },
   header: {
     gap: Spacing.extraSmall,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   dropBox: {
     alignItems: 'center',
-    backgroundColor: Colors.cardSurface,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: Colors.inputBorder,
     gap: Spacing.small,
     paddingVertical: Spacing.extraLarge,
   },
   boxTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
     textAlign: 'center',
   },
   boxSubtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
   },
   errorCard: {
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertAccent,
     gap: Spacing.small,
   },
   errorRow: {
@@ -241,18 +233,14 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   errorText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
     flex: 1,
   },
   privacyCard: {
-    backgroundColor: Colors.mint,
-    borderColor: Colors.mint,
     padding: Spacing.medium,
   },
   privacyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

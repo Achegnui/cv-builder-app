@@ -7,10 +7,11 @@ import { AppText } from '@/components/app-text';
 import { AuthTextField, Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { newPasswordSchema, type NewPasswordForm } from '@/features/auth/schemas';
 import { useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { useAuthStore } from '@/store/auth';
 
 export default function SetNewPasswordScreen() {
+  const { colors } = useTheme();
   const { resetPassword } = useAuthActions();
   const setRecoveryInProgress = useAuthStore((state) => state.setRecoveryInProgress);
   const {
@@ -57,10 +58,10 @@ export default function SetNewPasswordScreen() {
     <OnboardingScreen>
       <ScreenHeader onBack={handleBack} title="" />
       <View style={styles.intro}>
-        <AppText accessibilityRole="header" style={styles.title}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
           Set a new password
         </AppText>
-        <AppText style={styles.subtitle}>Choose a password you have not used here before.</AppText>
+        <AppText style={[styles.subtitle, { color: colors.mutedText }]}>Choose a password you have not used here before.</AppText>
       </View>
 
       <Controller
@@ -100,14 +101,14 @@ export default function SetNewPasswordScreen() {
         )}
       />
 
-      <Card style={styles.hintCard}>
-        <AppText style={styles.hintText}>
+      <Card style={[styles.hintCard, { backgroundColor: colors.cardSurface }]}>
+        <AppText style={[styles.hintText, { color: colors.mutedText }]}>
           Use at least 8 characters, with letters and numbers.
         </AppText>
       </Card>
 
       {errors.root?.message ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errors.root.message}
         </AppText>
       ) : null}
@@ -132,23 +133,19 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.medium,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
   },
   hintCard: {
-    backgroundColor: Colors.cardSurface,
     paddingVertical: Spacing.medium,
   },
   hintText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -158,7 +155,6 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.large,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

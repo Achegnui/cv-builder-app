@@ -12,7 +12,7 @@ import { getCvEditedLabel } from '@/lib/cv-date';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { useCv, useProfile } from '@/data/hooks';
 import type { CvFormat } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const formats: CvFormat[] = ['US', 'UK', 'German', 'Europass', 'Academic', 'Technical'];
 
@@ -23,6 +23,7 @@ type CvNameForm = z.infer<typeof cvNameSchema>;
 
 export default function CvDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { colors } = useTheme();
   const [showFormats, setShowFormats] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
@@ -109,13 +110,13 @@ export default function CvDetailScreen() {
             title={cv.name}
           />
 
-      <Card style={styles.summaryCard}>
-        <View style={styles.documentIcon}>
-          <Icon color={Colors.primary} icon={FileText} size={Spacing.large} />
+      <Card style={[styles.summaryCard, { backgroundColor: colors.cardSurface }]}>
+        <View style={[styles.documentIcon, { backgroundColor: colors.mint }]}>
+          <Icon color={colors.primary} icon={FileText} size={Spacing.large} />
         </View>
         <View style={styles.summaryCopy}>
-          <AppText style={styles.formatText}>{cv.regionId} format</AppText>
-          <AppText style={styles.description}>{getCvEditedLabel(cv.updatedAt)}</AppText>
+          <AppText style={[styles.formatText, { color: colors.ink }]}>{cv.regionId} format</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>{getCvEditedLabel(cv.updatedAt)}</AppText>
         </View>
       </Card>
 
@@ -207,7 +208,7 @@ export default function CvDetailScreen() {
           accessibilityLabel={t('Delete this CV')}
           onPress={() => setDeleteOpen(true)}
           style={styles.deleteButton}>
-          <AppText style={styles.deleteText}>Delete this CV</AppText>
+          <AppText style={[styles.deleteText, { color: colors.alertText }]}>Delete this CV</AppText>
         </Pressable>
       </View>
       <Modal
@@ -216,12 +217,12 @@ export default function CvDetailScreen() {
         onRequestClose={() => setDeleteOpen(false)}
         transparent
         visible={deleteOpen}>
-        <View style={styles.modalBackdrop}>
-          <Card style={styles.confirmation}>
-            <AppText accessibilityRole="header" style={styles.actionTitle}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
+          <Card style={[styles.confirmation, { backgroundColor: colors.cardSurface }]}>
+            <AppText accessibilityRole="header" style={[styles.actionTitle, { color: colors.ink }]}>
               Delete this CV?
             </AppText>
-            <AppText style={styles.description}>
+            <AppText style={[styles.description, { color: colors.mutedText }]}>
               This only deletes this CV. Your shared profile will remain unchanged.
             </AppText>
             <Button label="Cancel" onPress={() => setDeleteOpen(false)} variant="ghost" />
@@ -235,9 +236,9 @@ export default function CvDetailScreen() {
         onRequestClose={() => setRenameOpen(false)}
         transparent
         visible={renameOpen}>
-        <View style={styles.modalBackdrop}>
-          <Card style={styles.confirmation}>
-            <AppText accessibilityRole="header" style={styles.actionTitle}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
+          <Card style={[styles.confirmation, { backgroundColor: colors.cardSurface }]}>
+            <AppText accessibilityRole="header" style={[styles.actionTitle, { color: colors.ink }]}>
               Rename CV
             </AppText>
             <Controller
@@ -251,12 +252,12 @@ export default function CvDetailScreen() {
         onRequestClose={() => setContentOpen(false)}
         transparent
         visible={contentOpen}>
-        <View style={styles.modalBackdrop}>
-          <Card style={[styles.confirmation, { maxHeight: '80%' }]}>
-            <AppText accessibilityRole="header" style={styles.actionTitle}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
+          <Card style={[styles.confirmation, { backgroundColor: colors.cardSurface, maxHeight: '80%' }]}>
+            <AppText accessibilityRole="header" style={[styles.actionTitle, { color: colors.ink }]}>
               {t('Choose content')}
             </AppText>
-            <AppText style={styles.description}>
+            <AppText style={[styles.description, { color: colors.mutedText }]}>
               {t('Choose which profile items are included in this CV.')}
             </AppText>
             <TextField
@@ -396,6 +397,7 @@ function ActionRow({
   onPress: () => void;
 }) {
   const t = useTranslate();
+  const { colors } = useTheme();
 
   return (
     <Pressable
@@ -403,12 +405,12 @@ function ActionRow({
       accessibilityLabel={t(`${label}, ${description}`)}
       onPress={onPress}
       style={styles.actionPressable}>
-      <Card style={styles.actionCard}>
+      <Card style={[styles.actionCard, { backgroundColor: colors.cardSurface }]}>
         <View style={styles.actionCopy}>
-          <AppText style={styles.actionTitle}>{label}</AppText>
-          <AppText style={styles.description}>{description}</AppText>
+          <AppText style={[styles.actionTitle, { color: colors.ink }]}>{label}</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>{description}</AppText>
         </View>
-        <Icon color={Colors.mutedText} icon={ChevronRight} />
+        <Icon color={colors.mutedText} icon={ChevronRight} />
       </Card>
     </Pressable>
   );
@@ -416,7 +418,6 @@ function ActionRow({
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
     marginTop: Spacing.small,
@@ -430,7 +431,6 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     flex: 1,
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -448,19 +448,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusSmall,
-    backgroundColor: Colors.mint,
   },
   summaryCopy: {
     flex: 1,
     gap: Spacing.extraSmall,
   },
   formatText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -480,7 +477,6 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   actionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -499,7 +495,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
@@ -508,7 +503,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.large,
-    backgroundColor: Colors.overlay,
   },
   confirmation: {
     width: '100%',
@@ -519,7 +513,6 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   errorText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },

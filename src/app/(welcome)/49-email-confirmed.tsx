@@ -6,10 +6,11 @@ import { AppText, useTranslate } from '@/components/app-text';
 
 import { Button, Icon, OnboardingScreen } from '@/components';
 import { useAuthActions, useSession } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function EmailConfirmedScreen() {
   const t = useTranslate();
+  const { colors } = useTheme();
   const { hasCompletedProfileSetup } = useSession();
   const { confirmEmail } = useAuthActions();
 
@@ -28,13 +29,13 @@ export default function EmailConfirmedScreen() {
   return (
     <OnboardingScreen>
       <View style={styles.content}>
-        <View style={styles.iconBadge}>
-          <Icon icon={Check} color={Colors.primary} size={Spacing.iconSize * 2} />
+        <View style={[styles.iconBadge, { backgroundColor: colors.mint }]}>
+          <Icon icon={Check} color={colors.primary} size={Spacing.iconSize * 2} />
         </View>
-        <AppText accessibilityRole="header" style={styles.title}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
           {t('Email confirmed')}
         </AppText>
-        <AppText style={styles.description}>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>
           {t('Your account is ready. Next, tell us a little about you so every CV starts filled in.')}
         </AppText>
         <View style={styles.actions}>
@@ -59,17 +60,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.mint,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
     textAlign: 'center',
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,

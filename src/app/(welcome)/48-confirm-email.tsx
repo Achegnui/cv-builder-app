@@ -5,10 +5,11 @@ import { AppText, useTranslate } from '@/components/app-text';
 
 import { AuthLink, Button, Card, OnboardingScreen, OtpInput } from '@/components';
 import { useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function ConfirmEmailScreen() {
   const t = useTranslate();
+  const { colors } = useTheme();
   const { verifyOtp, resendConfirmation } = useAuthActions();
   const { email: routeEmail, message: initialMessage } = useLocalSearchParams<{
     email?: string;
@@ -211,26 +212,22 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.medium,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
   },
   spamCard: {
-    backgroundColor: Colors.cardSurface,
     width: '100%',
     paddingVertical: Spacing.medium,
     alignItems: 'center',
     marginTop: Spacing.small,
   },
   spamText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.label,
     textAlign: 'center',
@@ -244,12 +241,10 @@ const styles = StyleSheet.create({
     minHeight: Spacing.touchTarget,
   },
   helpText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -261,7 +256,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   resendText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.label,
     textAlign: 'center',

@@ -3,6 +3,7 @@ import { Text as NativeText, type TextProps } from 'react-native';
 
 import { translateText } from '@/localization/messages';
 import { useLanguageStore } from '@/store/language';
+import { useTheme } from '@/theme';
 
 type AppTextProps = TextProps & {
   translate?: boolean;
@@ -14,8 +15,9 @@ export function useTranslate() {
   return useCallback((text: string) => translateText(text, language), [language]);
 }
 
-export function AppText({ children, translate = true, ...props }: AppTextProps) {
+export function AppText({ children, translate = true, style, ...props }: AppTextProps) {
   const language = useLanguageStore((state) => state.language);
+  const { colors } = useTheme();
   const childArray = React.Children.toArray(children);
   const hasOnlyText = childArray.every(
     (child) => typeof child === 'string' || typeof child === 'number',
@@ -31,6 +33,7 @@ export function AppText({ children, translate = true, ...props }: AppTextProps) 
   return (
     <NativeText
       {...props}
+      style={[{ color: colors.ink }, style]}
       accessibilityLanguage={language === 'Français' ? 'fr-FR' : 'en-US'}
     >
       {localizedChildren}

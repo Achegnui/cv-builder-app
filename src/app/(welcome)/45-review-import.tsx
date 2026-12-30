@@ -15,10 +15,11 @@ import { ImportCheckRow } from '@/features/import/import-check-row';
 import { ImportConflictCard } from '@/features/import/import-conflict-card';
 import { useAuthActions, useImport, useProfile } from '@/data/hooks';
 import { localImportRepo } from '@/data/repositories/importRepo';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function ReviewImportScreen() {
   const t = useTranslate();
+  const { colors } = useTheme();
   const { extractedCv: cv, setExtractedCv: setCv } = useImport();
   const { profile } = useProfile();
   const { setHasCompletedProfileSetup: setHasSetup } = useAuthActions();
@@ -148,7 +149,7 @@ export default function ReviewImportScreen() {
   if (!cv) {
     return (
       <OnboardingScreen contentStyle={styles.c}>
-        <View style={styles.h}><AppText style={styles.t}>No CV imported</AppText></View>
+        <View style={styles.h}><AppText style={[styles.t, { color: colors.ink }]}>No CV imported</AppText></View>
         <Button label="Back to import" onPress={() => router.replace('/(welcome)/44-import-choice' as any)} />
       </OnboardingScreen>
     );
@@ -156,15 +157,15 @@ export default function ReviewImportScreen() {
 
   return (
     <OnboardingScreen contentStyle={styles.c}>
-      <Pressable accessibilityLabel={t('Go back')} accessibilityRole="button" onPress={handleBack} style={styles.back}>
-        <Icon icon={ChevronLeft} color={Colors.primary} size={Spacing.iconSize} />
+      <Pressable accessibilityLabel={t('Go back')} accessibilityRole="button" onPress={handleBack} style={[styles.back, { backgroundColor: colors.mint }]}>
+        <Icon icon={ChevronLeft} color={colors.primary} size={Spacing.iconSize} />
       </Pressable>
       <View style={styles.h}>
-        <AppText accessibilityRole="header" style={styles.t}>Review what we found</AppText>
-        <AppText style={styles.sub}>Nothing is saved until you confirm.</AppText>
+        <AppText accessibilityRole="header" style={[styles.t, { color: colors.ink }]}>Review what we found</AppText>
+        <AppText style={[styles.sub, { color: colors.mutedText }]}>Nothing is saved until you confirm.</AppText>
       </View>
       <Card style={styles.card}>
-        <AppText style={styles.cardTitle}>Basic info</AppText>
+        <AppText style={[styles.cardTitle, { color: colors.ink }]}>Basic info</AppText>
         {basic.map((i) => {
           const displayLabel = getDisplayLabel(i);
           const emptied = displayLabel.trim() === '';
@@ -183,7 +184,7 @@ export default function ReviewImportScreen() {
         })}
       </Card>
       <Card style={styles.card}>
-        <AppText style={styles.cardTitle}>Facts for your vault</AppText>
+        <AppText style={[styles.cardTitle, { color: colors.ink }]}>Facts for your vault</AppText>
         {vault.map((i) => {
           const displayLabel = getDisplayLabel(i);
           const emptied = displayLabel.trim() === '';
@@ -204,7 +205,7 @@ export default function ReviewImportScreen() {
       {conflicts.length > 0 ? (
         <ImportConflictCard choices={choices} conflicts={conflicts} onChoose={(f, c) => setChoices((p) => ({ ...p, [f]: c }))} onConfirm={() => commit(choices)} />
       ) : null}
-      <Card style={styles.note}><AppText style={styles.noteTxt}>Saved facts start as unverified until you confirm them in the Vault.</AppText></Card>
+      <Card style={[styles.note, { backgroundColor: colors.mint, borderColor: colors.mint }]}><AppText style={[styles.noteTxt, { color: colors.mutedText }]}>Saved facts start as unverified until you confirm them in the Vault.</AppText></Card>
       <View style={styles.actions}>
         <Button disabled={count === 0} label={`Save ${count} items`} onPress={handleSave} />
         <Button label="Cancel" onPress={handleBack} variant="ghost" />
@@ -216,9 +217,9 @@ export default function ReviewImportScreen() {
         onRequestClose={() => setEditingItem(null)}
         transparent
         visible={Boolean(editingItem)}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.modalCard}>
-            <AppText accessibilityRole="header" style={styles.modalTitle}>{t('Edit item')}</AppText>
+            <AppText accessibilityRole="header" style={[styles.modalTitle, { color: colors.ink }]}>{t('Edit item')}</AppText>
             <TextField
               label={t('What is it?')}
               value={editLabel}
@@ -266,17 +267,17 @@ export default function ReviewImportScreen() {
 
 const styles = StyleSheet.create({
   c: { gap: Spacing.sectionGap, paddingBottom: Spacing.extraLarge },
-  back: { width: Spacing.touchTarget, height: Spacing.touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: Spacing.radiusPill, backgroundColor: Colors.mint },
+  back: { width: Spacing.touchTarget, height: Spacing.touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: Spacing.radiusPill },
   h: { gap: Spacing.extraSmall },
-  t: { color: Colors.ink, fontFamily: Fonts.family.heading, fontSize: Fonts.size.screenTitle },
-  sub: { color: Colors.mutedText, fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
+  t: { fontFamily: Fonts.family.heading, fontSize: Fonts.size.screenTitle },
+  sub: { fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
   card: { gap: Spacing.small },
-  cardTitle: { color: Colors.ink, fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
-  note: { backgroundColor: Colors.mint, borderColor: Colors.mint, padding: Spacing.medium },
-  noteTxt: { color: Colors.mutedText, fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
+  cardTitle: { fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
+  note: { padding: Spacing.medium },
+  noteTxt: { fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
   actions: { gap: Spacing.medium },
-  modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.large, backgroundColor: Colors.overlay },
+  modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.large },
   modalCard: { width: '100%', maxWidth: 420, gap: Spacing.medium },
-  modalTitle: { color: Colors.ink, fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
+  modalTitle: { fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
   modalActions: { flexDirection: 'row', gap: Spacing.small, justifyContent: 'flex-end' },
 });

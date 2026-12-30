@@ -2,7 +2,7 @@ import { Check, Pencil } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, useTranslate } from '@/components';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type ImportCheckRowProps = {
   label: string;
@@ -14,6 +14,8 @@ type ImportCheckRowProps = {
 
 export function ImportCheckRow({ label, checked, unclear, onToggle, onEdit }: ImportCheckRowProps) {
   const t = useTranslate();
+  const { colors } = useTheme();
+
   return (
     <View style={styles.row}>
       <Pressable
@@ -22,14 +24,14 @@ export function ImportCheckRow({ label, checked, unclear, onToggle, onEdit }: Im
         accessibilityState={{ checked }}
         onPress={onToggle}
         style={styles.mainPressable}>
-        <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-          {checked ? <Icon icon={Check} color={Colors.cardSurface} size={16} /> : null}
+        <View style={[styles.checkbox, { borderColor: colors.inputBorder, backgroundColor: colors.cardSurface }, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+          {checked ? <Icon icon={Check} color={colors.cardSurface} size={16} /> : null}
         </View>
         <View style={styles.copy}>
-          <AppText style={styles.label}>{label}</AppText>
+          <AppText style={[styles.label, { color: colors.ink }]}>{label}</AppText>
           {unclear ? (
-            <View style={styles.unclearBadge}>
-              <AppText style={styles.unclearText}>Unclear, please check</AppText>
+            <View style={[styles.unclearBadge, { backgroundColor: colors.warningSurface }]}>
+              <AppText style={[styles.unclearText, { color: colors.warningText }]}>Unclear, please check</AppText>
             </View>
           ) : null}
         </View>
@@ -38,8 +40,8 @@ export function ImportCheckRow({ label, checked, unclear, onToggle, onEdit }: Im
         accessibilityLabel={t('Edit')}
         accessibilityRole="button"
         onPress={onEdit}
-        style={styles.editButton}>
-        <Icon icon={Pencil} color={Colors.primary} size={18} />
+        style={[styles.editButton, { backgroundColor: colors.mint }]}>
+        <Icon icon={Pencil} color={colors.primary} size={18} />
       </Pressable>
     </View>
   );
@@ -64,14 +66,8 @@ const styles = StyleSheet.create({
     height: Spacing.large,
     borderRadius: Spacing.radiusSmall,
     borderWidth: 2,
-    borderColor: Colors.inputBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.cardSurface,
-  },
-  checkboxChecked: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
   },
   copy: {
     flex: 1,
@@ -79,7 +75,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   label: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -89,16 +84,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.mint,
   },
   unclearBadge: {
-    backgroundColor: Colors.warningSurface,
     paddingHorizontal: Spacing.small,
     paddingVertical: Spacing.extraSmall,
     borderRadius: Spacing.radiusPill,
   },
   unclearText: {
-    color: Colors.warningText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },
