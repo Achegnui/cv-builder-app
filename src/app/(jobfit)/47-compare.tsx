@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button, Card, EmptyState, OnboardingScreen, ScreenHeader, StatusTag, useTranslate } from '@/components';
-import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
+import { useJobMatch, type JobFitMatch } from '@/features/jobfit/matching';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
 import { applyCvContent } from '@/features/cv/content';
@@ -11,9 +11,10 @@ import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function CompareScreen() {
   const { colors } = useTheme();
-  const { jobs, activeJobId, activeJob } = useJobs();
+  const { activeJob } = useJobs();
   const { cvs } = useCvs();
   const jobFitCvId = useCvBuilderStore((state) => state.jobFitCvId);
+  const setJobFitCvId = useCvBuilderStore((state) => state.setJobFitCvId);
   const savedJob = activeJob;
   const { profile } = useProfile();
   const { vaultFacts } = useVault();
@@ -21,17 +22,30 @@ export default function CompareScreen() {
   const t = useTranslate();
   const [view, setView] = useState<'side' | 'job' | 'cv'>('side');
 
-  const selectedCv = cvs.find((c) => c.id === jobFitCvId) || cvs[0];
+  const selectedCvId = jobFitCvId || cvs[0]?.id || '';
+  const selectedCv = cvs.find((c) => c.id === selectedCvId) || cvs[0];
   const filteredProfile = useMemo(
     () => applyCvContent(profile, selectedCv?.content),
     [profile, selectedCv?.content],
   );
 
-  const matches = useMemo(
-    () => getJobFitMatches(savedJob ? savedJob.text : '', filteredProfile, vaultFacts),
-    [savedJob, filteredProfile, vaultFacts],
+  const hasRealDescription = Boolean(
+    savedJob?.text &&
+    savedJob.text.trim().length > 0 &&
+    savedJob.text.trim() !== (savedJob.title || '').trim()
   );
-  const score = getJobFitScore(matches);
+
+  const { matches, score, estimateLabel, status, retry } = useJobMatch(
+    hasRealDescription ? savedJob.text : '',
+    filteredProfile,
+    vaultFacts
+  );
+
+  const hasSameContent = useMemo(() => {
+    if (cvs.length <= 1) return false;
+    const currentContentJson = JSON.stringify(selectedCv?.content || {});
+    return cvs.every((cv) => JSON.stringify(cv.content || {}) === currentContentJson);
+  }, [cvs, selectedCv]);
 
   if (!savedJob) {
     return (
@@ -48,49 +62,98 @@ export default function CompareScreen() {
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
-      <ScreenHeader onBack={() => router.back()} title="Compare with a job" />
+      <ScreenHeader onBack={() => router.back()} title={t('Compare with a job')} />
       <Card>
         <View style={styles.headerRow}>
           <View style={styles.headerCopy}>
             <AppText style={[styles.jobTitle, { color: colors.ink }]} translate={false}>{savedJob.title}</AppText>
-            <AppText style={[styles.savedJobLabel, { color: colors.mutedText }]}>Saved job</AppText>
+            <AppText style={[styles.savedJobLabel, { color: colors.mutedText }]}>{t('Saved job')}</AppText>
           </View>
-          <StatusTag label={`${score}% match (honest estimate)`} status={score >= 70 ? 'success' : score >= 40 ? 'warning' : 'error'} />
+          {hasRealDescription ? (
+            <StatusTag label={`${score}% match (${t(estimateLabel)})`} status={score >= 70 ? 'success' : score >= 40 ? 'warning' : 'error'} />
+          ) : null}
         </View>
+        {status === 'error' ? (
+          <Button label={t('Retry')} onPress={retry} variant="ghost" />
+        ) : null}
       </Card>
 
-      <View style={[styles.segmentedControl, { backgroundColor: colors.mint }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Side by side')} onPress={() => setView('side')} style={[styles.segBtn, view === 'side' && { backgroundColor: colors.primary }]}>
-          <AppText style={[styles.segText, { color: colors.darkTealText }, view === 'side' && { color: colors.cardSurface }]}>Side by side</AppText>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Job only')} onPress={() => setView('job')} style={[styles.segBtn, view === 'job' && { backgroundColor: colors.primary }]}>
-          <AppText style={[styles.segText, { color: colors.darkTealText }, view === 'job' && { color: colors.cardSurface }]}>Job only</AppText>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('My CV')} onPress={() => setView('cv')} style={[styles.segBtn, view === 'cv' && { backgroundColor: colors.primary }]}>
-          <AppText style={[styles.segText, { color: colors.darkTealText }, view === 'cv' && { color: colors.cardSurface }]}>My CV</AppText>
-        </Pressable>
-      </View>
-      {view === 'side' ? (
-        <>
-          <View style={styles.columnsHeader}>
-            <AppText style={[styles.colLabel, { color: colors.mutedText }]}>Job requires</AppText>
-            <AppText style={[styles.colLabel, { color: colors.mutedText }]}>Your CV shows</AppText>
-          </View>
-          {matches.map((m) => {
-            const st = m.strength === 'strong' ? { bg: colors.mint, color: colors.darkTealText } : m.strength === 'partial' ? { bg: colors.warningSurface, color: colors.warningText } : { bg: colors.alertSurface, color: colors.alertText };
-            const ev = m.evidence.length ? m.evidence.join(', ') : 'Nothing found';
+      <Card>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{t('Select CV')}</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
+          {selectedCv ? `${t('Using CV:')} ${selectedCv.name}` : t('No CV selected')}
+        </AppText>
+        <View style={styles.cvPickerRow}>
+          {cvs.map((cv) => {
+            const isSelected = (selectedCv?.id ?? selectedCvId) === cv.id;
             return (
-              <View key={m.keyword} style={styles.row}>
-                <View style={[styles.reqCard, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}><AppText style={[styles.reqText, { color: colors.ink }]} translate={false}>{m.keyword}</AppText></View>
-                <View style={[styles.showCard, { backgroundColor: st.bg }]}><AppText style={[styles.showText, { color: st.color }]} translate={false}>{ev}</AppText></View>
-              </View>
+              <Pressable
+                key={cv.id}
+                onPress={() => setJobFitCvId(cv.id)}
+                style={[
+                  styles.cvChip,
+                  { backgroundColor: colors.pageBackground, borderColor: colors.cardBorder },
+                  isSelected && { backgroundColor: colors.primary, borderColor: colors.primary },
+                ]}>
+                <AppText style={[
+                  styles.cvChipText,
+                  { color: colors.ink },
+                  isSelected && { color: colors.cardSurface, fontFamily: Fonts.family.bodySemibold },
+                ]}>
+                  {cv.name}
+                </AppText>
+              </Pressable>
             );
           })}
-        </>
-      ) : view === 'job' ? (
-        <Card><AppText style={[styles.secTitle, { color: colors.ink }]}>Job requirements</AppText><AppText style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>{savedJob.text}</AppText></Card>
+        </View>
+        {hasSameContent ? (
+          <AppText style={[styles.noteText, { color: colors.mutedText }]}>
+            {t('Your CVs have the same content. Use Choose content to make them differ.')}
+          </AppText>
+        ) : null}
+      </Card>
+
+      {!hasRealDescription ? (
+        <Card>
+          <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{t('Add the job description to compare')}</AppText>
+          <Button label={t('Edit job')} onPress={() => router.push('/(jobfit)/27-paste')} />
+        </Card>
       ) : (
-        <Card><AppText style={[styles.secTitle, { color: colors.ink }]}>My CV content</AppText><AppText style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>{cvText || t('No CV text saved yet.')}</AppText></Card>
+        <>
+          <View style={[styles.segmentedControl, { backgroundColor: colors.mint }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Side by side')} onPress={() => setView('side')} style={[styles.segBtn, view === 'side' && { backgroundColor: colors.primary }]}>
+              <AppText style={[styles.segText, { color: colors.darkTealText }, view === 'side' && { color: colors.cardSurface }]}>{t('Side by side')}</AppText>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Job only')} onPress={() => setView('job')} style={[styles.segBtn, view === 'job' && { backgroundColor: colors.primary }]}>
+              <AppText style={[styles.segText, { color: colors.darkTealText }, view === 'job' && { color: colors.cardSurface }]}>{t('Job only')}</AppText>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('My CV')} onPress={() => setView('cv')} style={[styles.segBtn, view === 'cv' && { backgroundColor: colors.primary }]}>
+              <AppText style={[styles.segText, { color: colors.darkTealText }, view === 'cv' && { color: colors.cardSurface }]}>{t('My CV')}</AppText>
+            </Pressable>
+          </View>
+          {view === 'side' ? (
+            <>
+              <View style={styles.columnsHeader}>
+                <AppText style={[styles.colLabel, { color: colors.mutedText }]}>{t('Job requires')}</AppText>
+                <AppText style={[styles.colLabel, { color: colors.mutedText }]}>{t('Your CV shows')}</AppText>
+              </View>
+              {matches.map((m: JobFitMatch) => {
+                const st = m.strength === 'strong' ? { bg: colors.mint, color: colors.darkTealText } : m.strength === 'partial' ? { bg: colors.warningSurface, color: colors.warningText } : { bg: colors.alertSurface, color: colors.alertText };
+                const ev = m.evidence.length ? m.evidence.join(', ') : t('Nothing found');
+                return (
+                  <View key={m.keyword} style={styles.row}>
+                    <View style={[styles.reqCard, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}><AppText style={[styles.reqText, { color: colors.ink }]} translate={false}>{m.keyword}</AppText></View>
+                    <View style={[styles.showCard, { backgroundColor: st.bg }]}><AppText style={[styles.showText, { color: st.color }]} translate={false}>{ev}</AppText></View>
+                  </View>
+                );
+              })}
+            </>
+          ) : view === 'job' ? (
+            <Card><AppText style={[styles.sectionTitle, { color: colors.ink }]}>{t('Job requirements')}</AppText><AppText style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>{savedJob.text}</AppText></Card>
+          ) : (
+            <Card><AppText style={[styles.sectionTitle, { color: colors.ink }]}>{t('My CV content')}</AppText><AppText style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>{cvText || t('No CV text saved yet.')}</AppText></Card>
+          )}
+        </>
       )}
 
       <View style={styles.footer}>
@@ -120,7 +183,11 @@ const styles = StyleSheet.create({
   showCard: { flex: 1, borderRadius: Spacing.radiusCard, padding: Spacing.medium, justifyContent: 'center' },
   showText: { fontFamily: Fonts.family.bodySemibold, fontSize: Fonts.size.bodySmall },
   bodyText: { fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
-  secTitle: { fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
+  sectionTitle: { fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
+  cvPickerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.small, marginTop: Spacing.small },
+  cvChip: { paddingHorizontal: Spacing.medium, paddingVertical: Spacing.small, borderRadius: Spacing.radiusPill, borderWidth: 1 },
+  cvChipText: { fontFamily: Fonts.family.body, fontSize: Fonts.size.small },
+  noteText: { fontFamily: Fonts.family.body, fontSize: Fonts.size.small, fontStyle: 'italic', marginTop: Spacing.small },
   footer: { marginTop: Spacing.medium, gap: Spacing.medium },
   changeBtn: { minHeight: Spacing.touchTarget, alignItems: 'center', justifyContent: 'center' },
   changeLink: { fontFamily: Fonts.family.heading, fontSize: Fonts.size.body, textAlign: 'center' },

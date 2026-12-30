@@ -4,7 +4,7 @@ import { StyleSheet, View, Pressable } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, TextField, useTranslate } from '@/components';
-import { getJobFitMatches, type JobFitMatch } from '@/features/jobfit/matching';
+import { useJobMatch, type JobFitMatch } from '@/features/jobfit/matching';
 import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { applyCvContent } from '@/features/cv/content';
@@ -42,10 +42,23 @@ export default function GapReportScreen() {
     [profile, selectedCv?.content],
   );
 
-  const matches = useMemo(
-    () => getJobFitMatches(activeJob?.text ?? posting, filteredProfile, vaultFacts),
-    [activeJob?.text, posting, filteredProfile, vaultFacts],
+  const hasRealDescription = Boolean(
+    activeJob?.text &&
+    activeJob.text.trim().length > 0 &&
+    activeJob.text.trim() !== (activeJob.title || '').trim()
   );
+
+  const { matches, score, estimateLabel, status, retry } = useJobMatch(
+    hasRealDescription ? (activeJob?.text ?? posting) : '',
+    filteredProfile,
+    vaultFacts,
+  );
+
+  const hasSameContent = useMemo(() => {
+    if (cvs.length <= 1) return false;
+    const currentContentJson = JSON.stringify(selectedCv?.content || {});
+    return cvs.every((cv) => JSON.stringify(cv.content || {}) === currentContentJson);
+  }, [cvs, selectedCv]);
 
   const handleSaveJob = async () => {
     if (!activeJob) return;
@@ -128,47 +141,68 @@ export default function GapReportScreen() {
             );
           })}
         </View>
-        <AppText style={[styles.noteText, { color: colors.mutedText }]}>
-          CVs share the same profile data, so match results do not differ across CVs.
-        </AppText>
+        {hasSameContent ? (
+          <AppText style={[styles.noteText, { color: colors.mutedText }]}>
+            {t('Your CVs have the same content. Use Choose content to make them differ.')}
+          </AppText>
+        ) : null}
       </Card>
 
-      <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Local keyword comparison · evidence shown for each word</AppText>
-      {matchGroups.map((group) => {
-        const groupMatches = matches.filter((match) => match.strength === group.strength);
-
-        return (
-          <Card key={group.strength}>
-            <View style={styles.groupHeader}>
-              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{group.title}</AppText>
-              <StatusTag label={`${groupMatches.length}`} status={group.status} />
-            </View>
-            {groupMatches.length ? (
-              groupMatches.map((match) => (
-                <View key={match.keyword} style={styles.match}>
-                  <AppText style={[styles.keyword, { color: colors.ink }]} translate={false}>{match.keyword}</AppText>
-                  {match.evidence.length ? (
-                    match.evidence.map((evidence) => (
-                      <AppText key={evidence} style={[styles.evidence, { color: colors.mutedText }]} translate={false}>
-                        {formatEvidence(evidence, t)}
-                      </AppText>
-                    ))
-                  ) : (
-                    <AppText style={[styles.evidence, { color: colors.mutedText }]}>No matching evidence in your profile or verified vault.</AppText>
-                  )}
-                </View>
-              ))
-            ) : (
-              <AppText style={[styles.evidence, { color: colors.mutedText }]}>No keywords in this group.</AppText>
-            )}
-          </Card>
-        );
-      })}
-      {!matches.length ? (
+      {status === 'error' ? (
         <Card>
-          <AppText style={[styles.evidence, { color: colors.mutedText }]}>No keywords were found in this posting to compare.</AppText>
+          <Button label={t('Retry')} onPress={retry} variant="ghost" />
         </Card>
       ) : null}
+
+      {!hasRealDescription ? (
+        <Card>
+          <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{t('Add the job description to compare')}</AppText>
+          <Button label={t('Edit job')} onPress={() => {
+            setTitleDraft(activeJob?.title ?? '');
+            setTextDraft(activeJob?.text ?? '');
+            setIsEditing(true);
+          }} />
+        </Card>
+      ) : (
+        <>
+          <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{t('Local keyword comparison · evidence shown for each word')} ({t(estimateLabel)})</AppText>
+          {matchGroups.map((group) => {
+            const groupMatches = matches.filter((match: JobFitMatch) => match.strength === group.strength);
+
+            return (
+              <Card key={group.strength}>
+                <View style={styles.groupHeader}>
+                  <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{group.title}</AppText>
+                  <StatusTag label={`${groupMatches.length}`} status={group.status} />
+                </View>
+                {groupMatches.length ? (
+                  groupMatches.map((match: JobFitMatch) => (
+                    <View key={match.keyword} style={styles.match}>
+                      <AppText style={[styles.keyword, { color: colors.ink }]} translate={false}>{match.keyword}</AppText>
+                      {match.evidence.length ? (
+                        match.evidence.map((evidence: string) => (
+                          <AppText key={evidence} style={[styles.evidence, { color: colors.mutedText }]} translate={false}>
+                            {formatEvidence(evidence, t)}
+                          </AppText>
+                        ))
+                      ) : (
+                        <AppText style={[styles.evidence, { color: colors.mutedText }]}>No matching evidence in your profile or verified vault.</AppText>
+                      )}
+                    </View>
+                  ))
+                ) : (
+                  <AppText style={[styles.evidence, { color: colors.mutedText }]}>No keywords in this group.</AppText>
+                )}
+              </Card>
+            );
+          })}
+          {!matches.length ? (
+            <Card>
+              <AppText style={[styles.evidence, { color: colors.mutedText }]}>No keywords were found in this posting to compare.</AppText>
+            </Card>
+          ) : null}
+        </>
+      )}
       <Button label="See fit check" onPress={() => router.push('/(jobfit)/29-fit-check')} />
     </OnboardingScreen>
   );

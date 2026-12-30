@@ -1,6 +1,11 @@
 export type Language = 'English' | 'Français';
 
 const frenchMessages: Record<string, string> = {
+  'AI estimate': 'Estimation par l’IA',
+  'Basic keyword estimate': 'Estimation par mots-clés de base',
+  'Add the job description to compare': 'Ajoutez la description du poste pour comparer',
+  'Your CVs have the same content. Use Choose content to make them differ.': 'Vos CV ont le même contenu. Utilisez Choisir le contenu pour les différencier.',
+
   'Toggle theme': 'Basculer le thème',
   'Dark mode': 'Mode sombre',
   'Light mode': 'Mode clair',
