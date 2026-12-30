@@ -203,7 +203,7 @@ export default function GapReportScreen() {
           ) : null}
         </>
       )}
-      <Button label="See fit check" onPress={() => router.push('/(jobfit)/29-fit-check')} />
+      <Button label="See fit check" onPress={() => router.replace('/(jobfit)/29-fit-check')} />
     </OnboardingScreen>
   );
 }

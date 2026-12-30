@@ -202,6 +202,7 @@ const frenchMessages: Record<string, string> = {
   'Your profile sections are ready.': 'Les sections de votre profil sont prêtes.',
   Complete: 'Terminé',
   'To do': 'À faire',
+  'Go to My CVs': 'Aller à mes CV',
   'Design and export': 'Mise en page et export',
   'Create a new CV': 'Créer un nouveau CV',
   'My CVs': 'Mes CV',

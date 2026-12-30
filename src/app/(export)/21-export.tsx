@@ -262,6 +262,11 @@ export default function ExportScreen() {
         onPress={() => {}}
         variant="ghost"
       />
+      <Button
+        label={t('Go to My CVs')}
+        onPress={() => (router as any).dismissTo('/(tabs)/cvs')}
+        variant="ghost"
+      />
       {settings.atsSafeExport ? (
         <AppText style={[styles.freeNote, { color: colors.mutedText }]}>
           ATS-safe mode uses a simple layout. No tool can guarantee a particular employer's system will read it.
