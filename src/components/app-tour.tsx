@@ -22,7 +22,7 @@ import { AppText, useTranslate } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { useSession, useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type TargetRect = { x: number; y: number; width: number; height: number };
 
@@ -67,6 +67,7 @@ export function AppTourProvider({ children }: { children: React.ReactNode }) {
   const { hasHydrated, isLoggedIn, hasSeenTour } = useSession();
   const { setHasSeenTour } = useAuthActions();
   const t = useTranslate();
+  const { colors } = useTheme();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [targetLayout, setTargetLayout] = useState<TargetRect | null>(null);
@@ -293,10 +294,10 @@ export function AppTourProvider({ children }: { children: React.ReactNode }) {
           <View accessibilityViewIsModal onAccessibilityEscape={handleSkip} style={StyleSheet.absoluteFill}>
             {backdropPath ? (
               <Svg height={containerSize.height} pointerEvents="none" style={StyleSheet.absoluteFill} width={containerSize.width}>
-                <Path d={backdropPath} fill={Colors.ink} fillOpacity={0.74} fillRule="evenodd" />
+                <Path d={backdropPath} fill={colors.ink} fillOpacity={0.74} fillRule="evenodd" />
               </Svg>
             ) : (
-              <View pointerEvents="none" style={styles.fallbackBackdrop} />
+              <View pointerEvents="none" style={[styles.fallbackBackdrop, { backgroundColor: colors.ink }]} />
             )}
 
             {spotlight ? (
@@ -305,7 +306,7 @@ export function AppTourProvider({ children }: { children: React.ReactNode }) {
                   pointerEvents="none"
                   style={[
                     styles.spotlightBorder,
-                    { left: spotlight.x, top: spotlight.y, width: spotlight.width, height: spotlight.height },
+                    { left: spotlight.x, top: spotlight.y, width: spotlight.width, height: spotlight.height, borderColor: colors.amber },
                   ]}
                 />
                 <Animated.View
@@ -317,6 +318,7 @@ export function AppTourProvider({ children }: { children: React.ReactNode }) {
                       top: spotlight.y - Spacing.small,
                       width: spotlight.width + Spacing.sectionGap,
                       height: spotlight.height + Spacing.sectionGap,
+                      borderColor: colors.amber,
                     },
                     animatedRingStyle,
                   ]}
@@ -331,25 +333,25 @@ export function AppTourProvider({ children }: { children: React.ReactNode }) {
                       : { bottom: containerSize.height - spotlight.y + Spacing.medium },
                     isTargetAbove ? arrowUpStyle : arrowDownStyle,
                   ]}>
-                  <Icon color={Colors.amber} icon={isTargetAbove ? ArrowUp : ArrowDown} size={Spacing.iconSize} />
+                  <Icon color={colors.amber} icon={isTargetAbove ? ArrowUp : ArrowDown} size={Spacing.iconSize} />
                 </Animated.View>
               </>
             ) : null}
 
             <View style={[styles.tooltipContainer, tooltipPositionStyle]}>
-              <View style={styles.tooltipCard}>
+              <View style={[styles.tooltipCard, { backgroundColor: colors.cardSurface }]}>
                 <View accessibilityLabel={t(`Step ${currentStep + 1} of ${tourSteps.length}`)} style={styles.dotsRow}>
                   {tourSteps.map((step, idx) => (
-                    <View key={step.title} style={[styles.dot, idx === currentStep ? styles.dotActive : styles.dotInactive]} />
+                    <View key={step.title} style={[styles.dot, idx === currentStep ? { backgroundColor: colors.primaryButton } : { backgroundColor: colors.inputBorder }]} />
                   ))}
                 </View>
-                <AppText accessibilityRole="header" style={styles.tooltipTitle}>
+                <AppText accessibilityRole="header" style={[styles.tooltipTitle, { color: colors.ink }]}>
                   {stepData.title}
                 </AppText>
-                <AppText style={styles.tooltipDescription}>{stepData.description}</AppText>
+                <AppText style={[styles.tooltipDescription, { color: colors.mutedText }]}>{stepData.description}</AppText>
                 <View style={styles.tourFooter}>
                   <Pressable accessibilityLabel={t('Skip tour')} accessibilityRole="button" onPress={handleSkip} style={styles.skipButton}>
-                    <AppText style={styles.skipText}>Skip tour</AppText>
+                    <AppText style={[styles.skipText, { color: colors.mutedText }]}>Skip tour</AppText>
                   </Pressable>
                   <Button label={currentStep === tourSteps.length - 1 ? 'Done' : 'Next'} onPress={handleNext} />
                 </View>
@@ -368,20 +370,17 @@ const styles = StyleSheet.create({
   },
   fallbackBackdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: Colors.ink,
     opacity: 0.74,
   },
   spotlightBorder: {
     position: 'absolute',
     borderRadius: Spacing.radiusCard,
     borderWidth: Spacing.extraSmall,
-    borderColor: Colors.amber,
   },
   spotlightRing: {
     position: 'absolute',
     borderRadius: Spacing.radiusCard + Spacing.extraSmall,
     borderWidth: Spacing.hairline * 2,
-    borderColor: Colors.amber,
   },
   arrowContainer: {
     position: 'absolute',
@@ -396,18 +395,15 @@ const styles = StyleSheet.create({
     right: Spacing.screenPadding,
   },
   tooltipCard: {
-    backgroundColor: Colors.cardSurface,
     borderRadius: Spacing.radiusCard,
     padding: Spacing.sectionGap,
     gap: Spacing.small,
   },
   tooltipTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   tooltipDescription: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -421,12 +417,6 @@ const styles = StyleSheet.create({
     height: Spacing.small,
     borderRadius: Spacing.extraSmall,
   },
-  dotActive: {
-    backgroundColor: Colors.primary,
-  },
-  dotInactive: {
-    backgroundColor: Colors.inputBorder,
-  },
   tourFooter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -439,9 +429,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.small,
   },
   skipText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
 });
+
 

@@ -6,11 +6,12 @@ import { AppText } from '@/components/app-text';
 import { Button, Chip, OnboardingScreen, ScreenHeader } from '@/components';
 import { getCvExportSettings, useCvBuilderStore, type CvStyle } from '@/store/cv-builder';
 import { useCv } from '@/data/hooks';
-import { Colors, Fonts, Spacing, fontLibrary, useLoadedFont } from '@/theme';
+import { Fonts, Spacing, fontLibrary, useLoadedFont, useTheme } from '@/theme';
 
 type FontFilter = 'All' | 'ATS-safe' | 'Serif' | 'Sans';
 
 export default function FontsScreen() {
+  const { colors } = useTheme();
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
   const { cv, updateCv } = useCv(cvId);
@@ -61,21 +62,25 @@ export default function FontsScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               onPress={() => setSelectedFontId(font.id)}
-              style={[styles.card, isSelected && styles.selectedCard]}>
+              style={[
+                styles.card,
+                { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder },
+                isSelected && { borderWidth: Spacing.hairline * 2, borderColor: colors.primary, backgroundColor: colors.mint },
+              ]}>
               <AppText
-                style={[styles.fontName, { fontFamily: loadedFamily }]}
+                style={[styles.fontName, { fontFamily: loadedFamily, color: colors.ink }]}
                 translate={false}>
                 {font.displayName}
               </AppText>
               <View
                 style={[
                   styles.tag,
-                  isNotSafe ? styles.amberTag : styles.greenTag,
+                  isNotSafe ? { backgroundColor: colors.warningSurface } : { backgroundColor: colors.mint },
                 ]}>
                 <AppText
                   style={[
                     styles.tagText,
-                    isNotSafe ? styles.amberTagText : styles.greenTagText,
+                    isNotSafe ? { color: colors.warningText } : { color: colors.darkTealText },
                   ]}>
                   {font.tag}
                 </AppText>
@@ -105,9 +110,7 @@ const styles = StyleSheet.create({
     gap: Spacing.medium,
   },
   card: {
-    backgroundColor: Colors.cardSurface,
     borderWidth: Spacing.hairline,
-    borderColor: Colors.cardBorder,
     borderRadius: Spacing.radiusCard,
     padding: Spacing.medium,
     flexDirection: 'row',
@@ -115,35 +118,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: Spacing.touchTarget + 4,
   },
-  selectedCard: {
-    borderWidth: Spacing.hairline * 2,
-    borderColor: Colors.primary,
-    backgroundColor: Colors.mint,
-  },
   fontName: {
     fontSize: 20,
-    color: Colors.ink,
   },
   tag: {
     borderRadius: Spacing.radiusPill,
     paddingHorizontal: Spacing.small,
     paddingVertical: Spacing.extraSmall,
   },
-  greenTag: {
-    backgroundColor: Colors.mint,
-  },
-  amberTag: {
-    backgroundColor: Colors.warningSurface,
-  },
   tagText: {
     fontSize: Fonts.size.small,
     fontFamily: Fonts.family.bodySemibold,
-  },
-  greenTagText: {
-    color: Colors.darkTealText,
-  },
-  amberTagText: {
-    color: Colors.warningText,
   },
   sp: {
     marginTop: Spacing.medium,

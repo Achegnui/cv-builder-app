@@ -4,45 +4,47 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, Icon, OnboardingScreen } from '@/components';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function WelcomeScreen() {
+  const { colors } = useTheme();
+
   return (
     <OnboardingScreen>
       <View style={styles.intro}>
-        <AppText style={styles.title}>One profile. Every CV format.</AppText>
-        <AppText style={styles.subtitle}>
+        <AppText style={[styles.title, { color: colors.ink }]}>One profile. Every CV format.</AppText>
+        <AppText style={[styles.subtitle, { color: colors.mutedText }]}>
           Enter your details once. We adapt the format and check for mistakes.
         </AppText>
       </View>
 
       <Card style={styles.featureCard}>
-        <View style={styles.iconBadge}>
-          <Icon icon={Globe2} color={Colors.primary} />
+        <View style={[styles.iconBadge, { backgroundColor: colors.mint }]}>
+          <Icon icon={Globe2} color={colors.primary} />
         </View>
         <View style={styles.featureCopy}>
-          <AppText style={styles.featureTitle}>Region switch</AppText>
-          <AppText style={styles.featureDescription}>US, UK, German, academic</AppText>
+          <AppText style={[styles.featureTitle, { color: colors.ink }]}>Region switch</AppText>
+          <AppText style={[styles.featureDescription, { color: colors.mutedText }]}>US, UK, German, academic</AppText>
         </View>
       </Card>
 
       <Card style={styles.featureCard}>
-        <View style={styles.iconBadge}>
-          <Icon icon={ShieldCheck} color={Colors.primary} />
+        <View style={[styles.iconBadge, { backgroundColor: colors.mint }]}>
+          <Icon icon={ShieldCheck} color={colors.primary} />
         </View>
         <View style={styles.featureCopy}>
-          <AppText style={styles.featureTitle}>Honest AI</AppText>
-          <AppText style={styles.featureDescription}>Only uses facts you entered</AppText>
+          <AppText style={[styles.featureTitle, { color: colors.ink }]}>Honest AI</AppText>
+          <AppText style={[styles.featureDescription, { color: colors.mutedText }]}>Only uses facts you entered</AppText>
         </View>
       </Card>
 
       <Card style={styles.featureCard}>
-        <View style={styles.iconBadge}>
-          <Icon icon={CheckCircle2} color={Colors.primary} />
+        <View style={[styles.iconBadge, { backgroundColor: colors.mint }]}>
+          <Icon icon={CheckCircle2} color={colors.primary} />
         </View>
         <View style={styles.featureCopy}>
-          <AppText style={styles.featureTitle}>CV Doctor</AppText>
-          <AppText style={styles.featureDescription}>Catches errors before you apply</AppText>
+          <AppText style={[styles.featureTitle, { color: colors.ink }]}>CV Doctor</AppText>
+          <AppText style={[styles.featureDescription, { color: colors.mutedText }]}>Catches errors before you apply</AppText>
         </View>
       </Card>
 
@@ -68,13 +70,11 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.small,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
@@ -90,19 +90,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.mint,
   },
   featureCopy: {
     flex: 1,
     gap: Spacing.extraSmall / 2,
   },
   featureTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   featureDescription: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

@@ -8,10 +8,11 @@ import { AppText } from '@/components/app-text';
 import { AuthLink, AuthTextField, Button, OnboardingScreen } from '@/components';
 import { logInSchema, type LogInForm } from '@/features/auth/schemas';
 import { useAuthActions, useSession } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { useAuthStore } from '@/store/auth';
 
 export default function LogInScreen() {
+  const { colors } = useTheme();
   const { logIn } = useAuthActions();
   const { hasCompletedProfileSetup, user } = useSession();
   const { message: routeMessage } = useLocalSearchParams<{ message?: string }>();
@@ -60,7 +61,7 @@ export default function LogInScreen() {
 
   return (
     <OnboardingScreen>
-      <AppText accessibilityRole="header" style={styles.title}>
+      <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
         Welcome back
       </AppText>
 
@@ -107,12 +108,12 @@ export default function LogInScreen() {
         style={styles.forgotLink}
       />
       {successMessage ? (
-        <AppText style={styles.successMessage}>
+        <AppText style={[styles.successMessage, { color: colors.primary }]}>
           {successMessage}
         </AppText>
       ) : null}
       {errors.root?.message ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errors.root.message}
         </AppText>
       ) : null}
@@ -124,10 +125,10 @@ export default function LogInScreen() {
         }}
       />
       <View style={styles.footer}>
-        <AppText style={styles.footerText}>New here? </AppText>
+        <AppText style={[styles.footerText, { color: colors.mutedText }]}>New here? </AppText>
         <AuthLink href="/(welcome)/04-sign-up" label="Create an account" />
       </View>
-      <AppText style={styles.mockNotice}>
+      <AppText style={[styles.mockNotice, { color: colors.mutedText }]}>
         Demo login works only with an email registered on this device.
       </AppText>
     </OnboardingScreen>
@@ -136,7 +137,6 @@ export default function LogInScreen() {
 
 const styles = StyleSheet.create({
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
@@ -153,7 +153,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.large,
   },
   footerText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.label,
   },
@@ -161,18 +160,15 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   mockNotice: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
     textAlign: 'center',
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   successMessage: {
-    color: Colors.primary,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     marginBottom: Spacing.small,

@@ -5,9 +5,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, DataState, EmptyState, OnboardingScreen, useTranslate } from '@/components';
 import { useVault } from '@/data/hooks';
 import type { VaultFact } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function VaultScreen() {
+  const { colors } = useTheme();
   const { vaultFacts: facts, setVaultFactVerified, removeFact, loading, error, refetch } = useVault();
   const { addedCount } = useLocalSearchParams<{ addedCount?: string }>();
   const addedNum = addedCount ? Number(addedCount) : 0;
@@ -34,15 +35,15 @@ export default function VaultScreen() {
     <DataState loading={loading} error={error} onRetry={refetch}>
       <OnboardingScreen contentStyle={styles.content}>
       <View style={styles.heading}>
-        <AppText style={styles.title}>Evidence vault</AppText>
-        <AppText style={styles.description}>
+        <AppText style={[styles.title, { color: colors.ink }]}>Evidence vault</AppText>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>
           Facts the AI is allowed to use. Verified means you confirmed it.
         </AppText>
       </View>
 
       {addedNum > 0 ? (
-        <Card style={styles.bannerCard}>
-          <AppText style={styles.bannerText}>
+        <Card style={[styles.bannerCard, { backgroundColor: colors.successSurface, borderColor: colors.successSurface }]}>
+          <AppText style={[styles.bannerText, { color: colors.darkTealText }]}>
             {addedNum} fact{addedNum === 1 ? '' : 's'} added as unverified
           </AppText>
         </Card>
@@ -85,6 +86,7 @@ function VaultFactRow({
   onToggle: () => void;
   onDelete: () => void;
 }) {
+  const { colors } = useTheme();
   const t = useTranslate();
 
   const handleEdit = () => {
@@ -109,11 +111,11 @@ function VaultFactRow({
         onPress={handleEdit}
         style={styles.factPressable}>
         <View style={styles.factCopy}>
-          <AppText style={styles.factLabel} translate={false}>
+          <AppText style={[styles.factLabel, { color: colors.ink }]} translate={false}>
             {fact.value ? `${fact.label}: ${fact.value}${fact.unit ? ` ${fact.unit}` : ''}` : fact.label}
           </AppText>
-          <AppText style={styles.description} translate={false}>{fact.category}</AppText>
-          <AppText style={fact.verified ? styles.verifiedText : styles.unverifiedText}>
+          <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>{fact.category}</AppText>
+          <AppText style={[fact.verified ? styles.verifiedText : styles.unverifiedText, { color: fact.verified ? colors.darkTealText : colors.warningText }]}>
             {fact.verified ? 'Verified' : 'Unverified'}
           </AppText>
         </View>
@@ -123,15 +125,15 @@ function VaultFactRow({
         accessibilityRole="switch"
         accessibilityState={{ checked: fact.verified }}
         onPress={onToggle}
-        style={[styles.switchTrack, fact.verified ? styles.switchOn : styles.switchOff, styles.switchFixed]}>
-        <View style={[styles.switchThumb, fact.verified ? styles.thumbOn : styles.thumbOff]} />
+        style={[styles.switchTrack, fact.verified ? [styles.switchOn, { backgroundColor: colors.primary }] : [styles.switchOff, { backgroundColor: colors.cardBorder }], styles.switchFixed]}>
+        <View style={[styles.switchThumb, fact.verified ? [styles.thumbOn, { backgroundColor: colors.cardSurface }] : [styles.thumbOff, { backgroundColor: colors.pageBackground }]]} />
       </Pressable>
       <Pressable
         accessibilityLabel={t('Delete fact')}
         accessibilityRole="button"
         onPress={onDelete}
-        style={[styles.deleteButton, styles.deleteFixed]}>
-        <AppText style={styles.deleteText}>Delete</AppText>
+        style={[styles.deleteButton, styles.deleteFixed, { backgroundColor: colors.alertSurface }]}>
+        <AppText style={[styles.deleteText, { color: colors.alertText }]}>Delete</AppText>
       </Pressable>
     </Card>
   );
@@ -146,21 +148,15 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  bannerCard: {
-    backgroundColor: Colors.successSurface,
-    borderColor: Colors.successSurface,
-  },
+  bannerCard: {},
   bannerText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
@@ -183,17 +179,14 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   factLabel: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   verifiedText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },
   unverifiedText: {
-    color: Colors.warningText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },
@@ -206,23 +199,17 @@ const styles = StyleSheet.create({
   },
   switchOn: {
     alignItems: 'flex-end',
-    backgroundColor: Colors.primary,
   },
   switchOff: {
     alignItems: 'flex-start',
-    backgroundColor: Colors.cardBorder,
   },
   switchThumb: {
     width: Spacing.medium,
     height: Spacing.medium,
     borderRadius: Spacing.radiusPill,
   },
-  thumbOn: {
-    backgroundColor: Colors.cardSurface,
-  },
-  thumbOff: {
-    backgroundColor: Colors.pageBackground,
-  },
+  thumbOn: {},
+  thumbOff: {},
   switchFixed: {
     flexShrink: 0,
   },
@@ -233,12 +220,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.small,
     paddingVertical: Spacing.extraSmall,
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.alertSurface,
     justifyContent: 'center',
     alignItems: 'center',
   },
   deleteText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },

@@ -5,7 +5,7 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const questions = [
   'Tell me about a time you led a team on a project.',
@@ -13,6 +13,7 @@ const questions = [
 ];
 
 export default function CoachScreen() {
+  const { colors } = useTheme();
   const answers = useCvBuilderStore((state) => state.coachAnswers);
   const addAnswer = useCvBuilderStore((state) => state.addCoachAnswer);
   const clearAnswers = useCvBuilderStore((state) => state.clearCoachAnswers);
@@ -38,21 +39,21 @@ export default function CoachScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Coach" />
-      <AppText style={styles.intro}>I ask and review. You write your own answers.</AppText>
+      <AppText style={[styles.intro, { color: colors.mutedText }]}>I ask and review. You write your own answers.</AppText>
       {answers.map((savedAnswer, index) => (
         <View key={`${index}-${savedAnswer}`} style={styles.exchange}>
-          <Card style={styles.coachBubble}>
-            <AppText style={styles.coachText}>{questions[index]}</AppText>
+          <Card style={[styles.coachBubble, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+            <AppText style={[styles.coachText, { color: colors.darkTealText }]}>{questions[index]}</AppText>
           </Card>
           <Card style={styles.answerBubble}>
-              <AppText style={styles.answerText} translate={false}>{savedAnswer}</AppText>
+              <AppText style={[styles.answerText, { color: colors.ink }]} translate={false}>{savedAnswer}</AppText>
           </Card>
         </View>
       ))}
       {questionIndex < questions.length ? (
         <>
-          <Card style={styles.coachBubble}>
-            <AppText style={styles.coachText}>{questions[questionIndex]}</AppText>
+          <Card style={[styles.coachBubble, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+            <AppText style={[styles.coachText, { color: colors.darkTealText }]}>{questions[questionIndex]}</AppText>
           </Card>
           <TextField
             label="Your answer"
@@ -63,12 +64,12 @@ export default function CoachScreen() {
             value={answer}
             style={styles.answerInput}
           />
-          {error ? <AppText style={styles.error}>{error}</AppText> : null}
+          {error ? <AppText style={[styles.error, { color: colors.alertText }]}>{error}</AppText> : null}
           <Button label="Send" onPress={sendAnswer} />
         </>
       ) : (
         <Card>
-          <AppText style={styles.coachText}>You have answered the scripted questions.</AppText>
+          <AppText style={[styles.coachText, { color: colors.darkTealText }]}>You have answered the scripted questions.</AppText>
           <Button label="Review answers" onPress={() => router.push('/(coach)/32-review')} />
           <Button label="Start again" onPress={clearAnswers} variant="ghost" />
         </Card>
@@ -82,7 +83,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   intro: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -92,20 +92,16 @@ const styles = StyleSheet.create({
   coachBubble: {
     alignSelf: 'flex-start',
     maxWidth: '90%',
-    backgroundColor: Colors.mint,
-    borderColor: Colors.mint,
   },
   answerBubble: {
     alignSelf: 'flex-end',
     maxWidth: '90%',
   },
   coachText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
   answerText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
@@ -114,7 +110,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.medium,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

@@ -7,9 +7,10 @@ import { Button, Card, OnboardingScreen, ScreenHeader, StatusTag, useTranslate }
 import { addVerifiedFactToCvText, getVerifiedSuggestions } from '@/features/jobfit/matching';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { useJobs, useVault } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function BeforeAndAfterScreen() {
+  const { colors } = useTheme();
   const { activeJob } = useJobs();
   const posting = activeJob?.text ?? '';
   const cvText = useCvBuilderStore((state) => state.jobFitCvText);
@@ -31,7 +32,7 @@ export default function BeforeAndAfterScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Tailor my CV" />
-        <AppText style={styles.bodyText}>Analyze a job posting before tailoring your CV.</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Analyze a job posting before tailoring your CV.</AppText>
         <Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />
       </OnboardingScreen>
     );
@@ -50,22 +51,22 @@ export default function BeforeAndAfterScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Tailor my CV" />
-      <AppText style={styles.bodyText}>
+      <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
         Any added line is copied exactly from a verified vault fact. No new claims are generated.
       </AppText>
       <Card>
         <StatusTag label="Before" status="neutral" />
-        <AppText style={styles.beforeText} translate={false}>
+        <AppText style={[styles.beforeText, { color: colors.ink }]} translate={false}>
           {cvText || t('No CV text saved yet.')}
         </AppText>
       </Card>
-      <Card style={styles.afterCard}>
+      <Card style={[styles.afterCard, { backgroundColor: colors.successSurface, borderColor: colors.successSurface }]}>
         <StatusTag label="After" status="success" />
-        <AppText style={styles.afterText} translate={false}>
+        <AppText style={[styles.afterText, { color: colors.darkTealText }]} translate={false}>
           {suggestion ? afterText || suggestion.label : 'No verified vault fact matches this posting yet.'}
         </AppText>
         {suggestion ? (
-          <AppText style={styles.evidence} translate={false}>
+          <AppText style={[styles.evidence, { color: colors.darkTealText }]} translate={false}>
             {`${t('Verified vault fact:')} ${suggestion.label}`}
           </AppText>
         ) : null}
@@ -90,7 +91,7 @@ export default function BeforeAndAfterScreen() {
         </>
       ) : (
         <Card>
-          <AppText style={styles.bodyText}>
+          <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
             Verify a relevant fact in your vault before adding it to this CV.
           </AppText>
           <Button label="Open Evidence Vault" onPress={() => router.push('/(tabs)/vault')} variant="ghost" />
@@ -105,26 +106,19 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   bodyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   beforeText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
-  afterCard: {
-    backgroundColor: Colors.successSurface,
-    borderColor: Colors.successSurface,
-  },
+  afterCard: {},
   afterText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
   evidence: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },

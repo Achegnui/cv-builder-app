@@ -4,7 +4,8 @@ import { ArrowLeft } from 'lucide-react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
 import { Icon } from '@/components/icon';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type ScreenHeaderProps = {
   title: string;
@@ -16,6 +17,7 @@ type ScreenHeaderProps = {
 
 export function ScreenHeader({ title, subtitle, onBack, rightAccessory, onPressTitle }: ScreenHeaderProps) {
   const t = useTranslate();
+  const { colors } = useTheme();
 
   return (
     <View style={styles.header}>
@@ -23,8 +25,8 @@ export function ScreenHeader({ title, subtitle, onBack, rightAccessory, onPressT
         accessibilityLabel={t('Go back')}
         accessibilityRole="button"
         onPress={onBack}
-        style={styles.backButton}>
-        <Icon icon={ArrowLeft} color={Colors.ink} />
+        style={[styles.backButton, { backgroundColor: colors.cardSurface }]}>
+        <Icon icon={ArrowLeft} color={colors.ink} />
       </Pressable>
       <View style={styles.titleContainer}>
         {onPressTitle ? (
@@ -32,14 +34,17 @@ export function ScreenHeader({ title, subtitle, onBack, rightAccessory, onPressT
             accessibilityLabel={t(`Rename ${title}`)}
             accessibilityRole="button"
             onPress={onPressTitle}>
-            <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
+            <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>{title}</AppText>
           </Pressable>
         ) : (
-          <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
+          <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>{title}</AppText>
         )}
-        {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
+        {subtitle ? <AppText style={[styles.subtitle, { color: colors.mutedText }]}>{subtitle}</AppText> : null}
       </View>
-      {rightAccessory}
+      <View style={styles.rightContainer}>
+        {rightAccessory}
+        <ThemeToggle />
+      </View>
     </View>
   );
 }
@@ -57,20 +62,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.cardSurface,
   },
   titleContainer: {
     flex: 1,
     gap: Spacing.extraSmall,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
+  rightContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.small,
+  },
 });
+

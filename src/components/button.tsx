@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type ButtonProps = {
   label: string;
@@ -13,6 +13,7 @@ type ButtonProps = {
 export function Button({ label, onPress, variant = 'primary', disabled }: ButtonProps) {
   const isPrimary = variant === 'primary';
   const t = useTranslate();
+  const { colors } = useTheme();
 
   return (
     <Pressable
@@ -23,10 +24,10 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Button
       onPress={onPress}
       style={[
         styles.button,
-        isPrimary ? styles.primary : styles.ghost,
+        isPrimary ? { backgroundColor: colors.primaryButton } : { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder, borderWidth: Spacing.hairline },
         disabled && styles.disabled,
       ]}>
-      <AppText style={[styles.label, isPrimary ? styles.primaryLabel : styles.ghostLabel]}>
+      <AppText style={[styles.label, isPrimary ? { color: colors.primaryButtonText } : { color: colors.tealText }]}>
         {label}
       </AppText>
     </Pressable>
@@ -41,25 +42,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.large,
     borderRadius: Spacing.radiusPill,
   },
-  primary: {
-    backgroundColor: Colors.primary,
-  },
-  ghost: {
-    backgroundColor: Colors.cardSurface,
-    borderColor: Colors.cardBorder,
-    borderWidth: Spacing.hairline,
-  },
   label: {
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.button,
-  },
-  primaryLabel: {
-    color: Colors.cardSurface,
-  },
-  ghostLabel: {
-    color: Colors.primary,
   },
   disabled: {
     opacity: 0.55,
   },
 });
+

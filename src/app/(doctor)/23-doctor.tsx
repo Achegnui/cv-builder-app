@@ -6,9 +6,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, Icon, OnboardingScreen, ScreenHeader, StatusTag } from '@/components';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function DoctorScreen() {
+  const { colors } = useTheme();
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const profile = useCvBuilderStore((state) => state.profile);
   const cvs = useCvBuilderStore((state) => state.cvs);
@@ -27,9 +28,9 @@ export default function DoctorScreen() {
       <Card>
         <View style={styles.summaryRow}>
           <View style={styles.summaryCopy}>
-            <AppText style={styles.sectionTitle}>{cv?.name ?? 'Your profile'}</AppText>
+            <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{cv?.name ?? 'Your profile'}</AppText>
             {!hasNoExperienceAndEducation ? (
-              <AppText style={styles.bodyText}>
+              <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
                 {findings.length
                   ? `${findings.length} ${findings.length === 1 ? 'thing' : 'things'} to fix`
                   : 'No issues found'}
@@ -59,25 +60,25 @@ export default function DoctorScreen() {
                 label={finding.kind === 'mixed-date-formats' ? 'Review' : 'Needs a fix'}
                 status={finding.kind === 'mixed-date-formats' ? 'warning' : 'error'}
               />
-              <AppText style={styles.sectionTitle}>{finding.title}</AppText>
-              <AppText style={styles.bodyText}>{finding.summary}</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{finding.title}</AppText>
+              <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{finding.summary}</AppText>
             </View>
-            <Icon icon={ChevronRight} color={Colors.mutedText} />
+            <Icon icon={ChevronRight} color={colors.mutedText} />
           </Card>
         </Pressable>
       ))}
 
       {profile.experience.length > 0 && !dateIssues ? (
-        <Card style={styles.validDates}>
-          <AppText style={styles.sectionTitle}>Dates are valid</AppText>
-          <AppText style={styles.validDatesText}>No overlaps or impossible dates</AppText>
+        <Card style={[styles.validDates, { backgroundColor: colors.successSurface, borderColor: colors.successSurface }]}>
+          <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Dates are valid</AppText>
+          <AppText style={[styles.validDatesText, { color: colors.darkTealText }]}>No overlaps or impossible dates</AppText>
         </Card>
       ) : null}
 
       {!findings.length ? (
         <Card>
-          <AppText style={styles.sectionTitle}>Your profile looks good</AppText>
-          <AppText style={styles.bodyText}>Add experience and education to check them for common issues.</AppText>
+          <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Your profile looks good</AppText>
+          <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Add experience and education to check them for common issues.</AppText>
         </Card>
       ) : null}
 
@@ -101,12 +102,10 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   bodyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -124,12 +123,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.small,
   },
-  validDates: {
-    backgroundColor: Colors.successSurface,
-    borderColor: Colors.successSurface,
-  },
+  validDates: {},
   validDatesText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

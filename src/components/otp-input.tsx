@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { StyleSheet, TextInput, View, Pressable } from 'react-native';
 import { AppText } from './app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type OtpInputProps = {
   value: string;
@@ -23,6 +23,7 @@ export function OtpInput({
   accessibilityLabel = 'Verification code, 6 digits',
 }: OtpInputProps) {
   const inputRef = useRef<any>(null);
+  const { colors, isDark } = useTheme();
 
   const handleTextChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 6);
@@ -34,7 +35,7 @@ export function OtpInput({
 
   return (
     <View style={styles.container}>
-      {label ? <AppText style={styles.label}>{label}</AppText> : null}
+      {label ? <AppText style={[styles.label, { color: colors.mutedText }]}>{label}</AppText> : null}
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="none"
@@ -65,11 +66,12 @@ export function OtpInput({
               key={index}
               style={[
                 styles.box,
-                error && styles.boxError,
-                isActive && styles.boxActive,
+                { borderColor: colors.cardBorder, backgroundColor: colors.cardSurface },
+                error && { borderColor: colors.alertText, backgroundColor: isDark ? colors.alertSurface : '#FDE8E8' },
+                isActive && { borderColor: colors.primaryButton },
               ]}
             >
-              <AppText style={[styles.digitText, error && styles.digitTextError]}>
+              <AppText style={[styles.digitText, { color: colors.ink }, error && { color: colors.alertText }]}>
                 {digit}
               </AppText>
             </View>
@@ -86,7 +88,6 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   label: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
     letterSpacing: 0.5,
@@ -111,28 +112,16 @@ const styles = StyleSheet.create({
     maxWidth: 48,
     minHeight: Spacing.touchTarget,
     borderWidth: 1,
-    borderColor: Colors.cardBorder,
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.cardSurface,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 4,
   },
-  boxActive: {
-    borderColor: Colors.primary,
-  },
-  boxError: {
-    borderColor: Colors.alertText,
-    backgroundColor: '#FDE8E8',
-  },
   digitText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
     textAlign: 'center',
   },
-  digitTextError: {
-    color: Colors.alertText,
-  },
 });
+
 

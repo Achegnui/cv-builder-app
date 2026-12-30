@@ -6,9 +6,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, LoadingState, OnboardingScreen, useTranslate } from '@/components';
 import { useLanguage } from '@/data/hooks';
 import type { Language } from '@/localization/messages';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function LanguageScreen() {
+  const { colors } = useTheme();
   const { language: savedLanguage, getLanguage, setLanguage: saveLanguage } = useLanguage();
   const [language, setLanguage] = useState<Language>(savedLanguage);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,8 +63,8 @@ export default function LanguageScreen() {
   return (
     <OnboardingScreen>
       <View style={styles.intro}>
-        <AppText style={styles.title}>Choose your language</AppText>
-        <AppText style={styles.subtitle}>CV conventions follow your choice.</AppText>
+        <AppText style={[styles.title, { color: colors.ink }]}>Choose your language</AppText>
+        <AppText style={[styles.subtitle, { color: colors.mutedText }]}>CV conventions follow your choice.</AppText>
       </View>
 
       <Pressable
@@ -72,8 +73,8 @@ export default function LanguageScreen() {
         accessibilityState={{ selected: language === 'English' }}
         disabled={isLoading || isSaving}
         onPress={() => setLanguage('English')}>
-        <Card style={[styles.languageCard, language === 'English' && styles.selectedCard]}>
-          <AppText style={[styles.languageLabel, language === 'English' && styles.selectedLabel]}>
+        <Card style={[styles.languageCard, language === 'English' && [styles.selectedCard, { borderColor: colors.primary, backgroundColor: colors.mint }]]}>
+          <AppText style={[styles.languageLabel, { color: colors.ink }, language === 'English' && [styles.selectedLabel, { color: colors.darkTealText }]]}>
             English
           </AppText>
         </Card>
@@ -85,16 +86,16 @@ export default function LanguageScreen() {
         accessibilityState={{ selected: language === 'Français' }}
         disabled={isLoading || isSaving}
         onPress={() => setLanguage('Français')}>
-        <Card style={[styles.languageCard, language === 'Français' && styles.selectedCard]}>
-          <AppText style={[styles.languageLabel, language === 'Français' && styles.selectedLabel]}>
+        <Card style={[styles.languageCard, language === 'Français' && [styles.selectedCard, { borderColor: colors.primary, backgroundColor: colors.mint }]]}>
+          <AppText style={[styles.languageLabel, { color: colors.ink }, language === 'Français' && [styles.selectedLabel, { color: colors.darkTealText }]]}>
             Français
           </AppText>
         </Card>
       </Pressable>
 
-      <AppText style={styles.helper}>You can change this later in Settings.</AppText>
+      <AppText style={[styles.helper, { color: colors.mutedText }]}>You can change this later in Settings.</AppText>
       {errorMessage ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errorMessage}
         </AppText>
       ) : null}
@@ -117,13 +118,11 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.small,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
@@ -135,24 +134,17 @@ const styles = StyleSheet.create({
   },
   selectedCard: {
     borderWidth: Spacing.hairline * 2,
-    borderColor: Colors.primary,
-    backgroundColor: Colors.mint,
   },
   languageLabel: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
-  selectedLabel: {
-    color: Colors.darkTealText,
-  },
+  selectedLabel: {},
   helper: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.label,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

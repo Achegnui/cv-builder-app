@@ -8,9 +8,10 @@ import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { applyCvContent } from '@/features/cv/content';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function FitCheckScreen() {
+  const { colors } = useTheme();
   const { activeJob } = useJobs();
   const { cvs } = useCvs();
   const jobFitCvId = useCvBuilderStore((state) => state.jobFitCvId);
@@ -36,7 +37,7 @@ export default function FitCheckScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Fit check" />
-        <AppText style={styles.bodyText}>Start with a job posting to calculate a local fit estimate.</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Start with a job posting to calculate a local fit estimate.</AppText>
         <Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />
       </OnboardingScreen>
     );
@@ -45,25 +46,25 @@ export default function FitCheckScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Fit check" />
-      <AppText style={styles.bodyText}>
+      <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
         {selectedCv ? `${t('Using CV:')} ${selectedCv.name}` : ''}
       </AppText>
-      <View accessibilityLabel={t(`Honest fit estimate: ${score}%`)} style={styles.scoreCircle}>
-        <AppText style={styles.score}>{score}%</AppText>
-        <AppText style={styles.scoreCaption}>honest estimate</AppText>
+      <View accessibilityLabel={t(`Honest fit estimate: ${score}%`)} style={[styles.scoreCircle, { borderColor: colors.primary, backgroundColor: colors.mint }]}>
+        <AppText style={[styles.score, { color: colors.ink }]}>{score}%</AppText>
+        <AppText style={[styles.scoreCaption, { color: colors.mutedText }]}>honest estimate</AppText>
       </View>
       <StatusTag label="Estimate from local keyword matches" status="neutral" />
       <Card>
-        <AppText style={styles.sectionTitle}>Best next step</AppText>
-        <AppText style={styles.bodyText} translate={false}>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Best next step</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>
           {firstGap
             ? `${t('Review the keyword')} “${firstGap.keyword}”. ${t('Add evidence only if you can verify it.')}`
             : t('Keep your supporting evidence ready to discuss in an interview.')}
         </AppText>
       </Card>
       <Card>
-        <AppText style={styles.sectionTitle}>Worth applying?</AppText>
-        <AppText style={styles.bodyText}>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Worth applying?</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
           {matches.some((match) => match.strength !== 'gap')
             ? 'You have evidence for some of the listed keywords. Review the gaps and decide whether the role is right for you.'
             : 'There is no matching evidence yet. Review the role requirements and decide whether to apply.'}
@@ -86,27 +87,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: Spacing.extraSmall,
-    borderColor: Colors.primary,
     borderRadius: Spacing.radiusPill * 2,
-    backgroundColor: Colors.mint,
   },
   score: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.bigNumber,
   },
   scoreCaption: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   bodyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

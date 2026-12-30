@@ -7,7 +7,7 @@ import { Button, Card, DataState, Icon, OnboardingScreen, useTranslate } from '@
 import { getProfileCompletion, getProfileSectionStatus } from '@/features/profile/completion';
 import { CvProfile } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const sections = [
   {
@@ -55,6 +55,7 @@ const sections = [
 ] as const;
 
 export default function ProfileHubScreen() {
+  const { colors } = useTheme();
   const { profile, loading, error, refetch } = useProfile();
   const sectionStatus = getProfileSectionStatus(profile);
   const completion = getProfileCompletion(profile);
@@ -64,82 +65,82 @@ export default function ProfileHubScreen() {
   return (
     <DataState loading={loading} error={error} onRetry={refetch}>
       <OnboardingScreen contentStyle={styles.content}>
-      <AppText style={styles.title}>Your profile</AppText>
+        <AppText style={[styles.title, { color: colors.ink }]}>Your profile</AppText>
 
-      <Card style={styles.progressCard}>
-        <View style={styles.progressHeading}>
-          <AppText accessibilityRole="header" style={styles.sectionTitle}>
-            {completion}% complete
+        <Card style={styles.progressCard}>
+          <View style={styles.progressHeading}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
+              {completion}% complete
+            </AppText>
+            <AppText style={[styles.status, { color: colors.mutedText }]}>
+              {completedCount === 0 ? 'Getting started' : `${completedCount} of 7 sections`}
+            </AppText>
+          </View>
+          <View
+            accessibilityLabel={t(`${completion}% profile complete`)}
+            accessibilityRole="progressbar"
+            accessibilityValue={{ max: 100, min: 0, now: completion }}
+            style={[styles.progressTrack, { backgroundColor: colors.cardBorder }]}>
+            <View style={[styles.progressFill, { width: `${completion}%`, backgroundColor: colors.primary }]} />
+          </View>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>
+            {completion === 100
+              ? 'Your profile sections are ready.'
+              : 'Fill in sections to build a stronger profile.'}
           </AppText>
-          <AppText style={styles.status}>
-            {completedCount === 0 ? 'Getting started' : `${completedCount} of 7 sections`}
-          </AppText>
-        </View>
-        <View
-          accessibilityLabel={t(`${completion}% profile complete`)}
-          accessibilityRole="progressbar"
-          accessibilityValue={{ max: 100, min: 0, now: completion }}
-          style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${completion}%` }]} />
-        </View>
-        <AppText style={styles.description}>
-          {completion === 100
-            ? 'Your profile sections are ready.'
-            : 'Fill in sections to build a stronger profile.'}
-        </AppText>
-      </Card>
+        </Card>
 
-      <View style={styles.sectionList}>
-        {sections.map((section) => {
-          const isComplete = sectionStatus[section.key];
-          const detail = getSectionDescription(section.key, profile, section.description, t);
+        <View style={styles.sectionList}>
+          {sections.map((section) => {
+            const isComplete = sectionStatus[section.key];
+            const detail = getSectionDescription(section.key, profile, section.description, t);
 
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(section.title)}
-              key={section.key}
-              onPress={() => router.navigate(section.route)}
-              style={styles.sectionPressable}>
-              <Card style={styles.sectionCard}>
-                <View style={styles.sectionCopy}>
-                  <AppText style={styles.sectionTitle}>{section.title}</AppText>
-                  <AppText style={styles.description} translate={false}>{detail}</AppText>
-                </View>
-                {isComplete ? (
-                  <View style={styles.completeStatus}>
-                    <CircleCheck color={Colors.primary} size={Spacing.iconSize} />
-                    <AppText style={styles.completeText}>Complete</AppText>
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t(section.title)}
+                key={section.key}
+                onPress={() => router.navigate(section.route)}
+                style={styles.sectionPressable}>
+                <Card style={styles.sectionCard}>
+                  <View style={styles.sectionCopy}>
+                    <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{section.title}</AppText>
+                    <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>{detail}</AppText>
                   </View>
-                ) : (
-                  <View style={styles.incompleteStatus}>
-                    <AppText style={styles.incompleteText}>To do</AppText>
-                    <Icon color={Colors.mutedText} icon={ChevronRight} />
-                  </View>
-                )}
-              </Card>
-            </Pressable>
-          );
-        })}
+                  {isComplete ? (
+                    <View style={styles.completeStatus}>
+                      <CircleCheck color={colors.primary} size={Spacing.iconSize} />
+                      <AppText style={[styles.completeText, { color: colors.darkTealText }]}>Complete</AppText>
+                    </View>
+                  ) : (
+                    <View style={styles.incompleteStatus}>
+                      <AppText style={[styles.incompleteText, { color: colors.mutedText }]}>To do</AppText>
+                      <Icon color={colors.mutedText} icon={ChevronRight} />
+                    </View>
+                  )}
+                </Card>
+              </Pressable>
+            );
+          })}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('Import from a CV')}
-          onPress={() => router.push({ pathname: '/(welcome)/44-import-choice', params: { from: 'hub' } } as any)}
-          style={styles.sectionPressable}>
-          <Card style={styles.sectionCard}>
-            <View style={styles.sectionCopy}>
-              <AppText style={styles.sectionTitle}>Import from a CV</AppText>
-              <AppText style={styles.description} translate={false}>Fill your profile from an old CV</AppText>
-            </View>
-            <View style={styles.incompleteStatus}>
-              <Icon color={Colors.mutedText} icon={ChevronRight} />
-            </View>
-          </Card>
-        </Pressable>
-      </View>
-      <Button label="Design and export" onPress={() => router.push('/(export)/18-templates')} />
-    </OnboardingScreen>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('Import from a CV')}
+            onPress={() => router.push({ pathname: '/(welcome)/44-import-choice', params: { from: 'hub' } } as any)}
+            style={styles.sectionPressable}>
+            <Card style={styles.sectionCard}>
+              <View style={styles.sectionCopy}>
+                <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Import from a CV</AppText>
+                <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>Fill your profile from an old CV</AppText>
+              </View>
+              <View style={styles.incompleteStatus}>
+                <Icon color={colors.mutedText} icon={ChevronRight} />
+              </View>
+            </Card>
+          </Pressable>
+        </View>
+        <Button label="Design and export" onPress={() => router.push('/(export)/18-templates')} />
+      </OnboardingScreen>
     </DataState>
   );
 }
@@ -183,7 +184,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
@@ -197,12 +197,10 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   status: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },
@@ -210,15 +208,12 @@ const styles = StyleSheet.create({
     height: Spacing.small,
     overflow: 'hidden',
     borderRadius: Spacing.radiusSmall,
-    backgroundColor: Colors.cardBorder,
   },
   progressFill: {
     height: '100%',
     borderRadius: Spacing.radiusSmall,
-    backgroundColor: Colors.primary,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -251,12 +246,10 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   completeText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },
   incompleteText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },

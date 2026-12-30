@@ -5,9 +5,10 @@ import { AppText } from '@/components/app-text';
 
 import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { useVault } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function AddFactScreen() {
+  const { colors } = useTheme();
   const { addFact, updateFact } = useVault();
   const { factId, label: initialLabel, value: initialValue, unit: initialUnit, place: initialPlace, verified: initialVerified } = useLocalSearchParams<{
     factId?: string;
@@ -57,7 +58,7 @@ export default function AddFactScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Add a fact" />
-      <AppText style={styles.description}>A number, tool or result you can stand behind.</AppText>
+      <AppText style={[styles.description, { color: colors.mutedText }]}>A number, tool or result you can stand behind.</AppText>
       <TextField
         autoCapitalize="sentences"
         label="What is it?"
@@ -90,7 +91,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

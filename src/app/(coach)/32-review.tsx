@@ -5,9 +5,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { reviewCoachAnswer } from '@/features/coach/review';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function ReviewScreen() {
+  const { colors } = useTheme();
   const answers = useCvBuilderStore((state) => state.coachAnswers);
   const clearCoachAnswers = useCvBuilderStore((state) => state.clearCoachAnswers);
 
@@ -16,7 +17,7 @@ export default function ReviewScreen() {
       <ScreenHeader onBack={() => router.back()} title="Review" />
       {answers.length === 0 ? (
         <Card>
-          <AppText style={styles.body}>Answer a scripted question to see your review.</AppText>
+          <AppText style={[styles.body, { color: colors.mutedText }]}>Answer a scripted question to see your review.</AppText>
         </Card>
       ) : (
         answers.map((answer, index) => {
@@ -24,30 +25,30 @@ export default function ReviewScreen() {
           return (
             <View key={`${index}-${answer}`} style={styles.answerSection}>
               <Card>
-                <AppText style={styles.sectionTitle}>Your answer {index + 1}</AppText>
-                <AppText style={styles.body} translate={false}>{answer}</AppText>
-                <AppText style={styles.body}>
+                <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Your answer {index + 1}</AppText>
+                <AppText style={[styles.body, { color: colors.mutedText }]} translate={false}>{answer}</AppText>
+                <AppText style={[styles.body, { color: colors.mutedText }]}>
                   {review.wordCount} words · {review.tooLong ? 'Too long' : 'Length looks good'}
                 </AppText>
               </Card>
               {review.tooLong ? (
-                <Card style={styles.warning}>
-                  <AppText style={styles.warningTitle}>Too long: {review.wordCount} words</AppText>
-                  <AppText style={styles.warningBody}>
+                <Card style={[styles.warning, { backgroundColor: colors.warningSurface, borderColor: colors.warningSurface }]}>
+                  <AppText style={[styles.warningTitle, { color: colors.warningText }]}>Too long: {review.wordCount} words</AppText>
+                  <AppText style={[styles.warningBody, { color: colors.warningText }]}>
                     Keep the key situation, action, and outcome; remove extra detail.
                   </AppText>
                 </Card>
               ) : null}
               {!review.hasResult ? (
-                <Card style={styles.warning}>
-                  <AppText style={styles.warningTitle}>Result is missing</AppText>
-                  <AppText style={styles.warningBody}>
+                <Card style={[styles.warning, { backgroundColor: colors.warningSurface, borderColor: colors.warningSurface }]}>
+                  <AppText style={[styles.warningTitle, { color: colors.warningText }]}>Result is missing</AppText>
+                  <AppText style={[styles.warningBody, { color: colors.warningText }]}>
                     Say what changed because of your work.
                   </AppText>
                 </Card>
               ) : (
-                <Card style={styles.resultCard}>
-                  <AppText style={styles.resultText}>Result included</AppText>
+                <Card style={[styles.resultCard, { backgroundColor: colors.successSurface, borderColor: colors.successSurface }]}>
+                  <AppText style={[styles.resultText, { color: colors.darkTealText }]}>Result included</AppText>
                 </Card>
               )}
             </View>
@@ -73,35 +74,24 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   body: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  warning: {
-    backgroundColor: Colors.warningSurface,
-    borderColor: Colors.warningSurface,
-  },
+  warning: {},
   warningTitle: {
-    color: Colors.warningText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   warningBody: {
-    color: Colors.warningText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  resultCard: {
-    backgroundColor: Colors.successSurface,
-    borderColor: Colors.successSurface,
-  },
+  resultCard: {},
   resultText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },

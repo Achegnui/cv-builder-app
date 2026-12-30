@@ -9,9 +9,10 @@ import { Button, Chip, OnboardingScreen, ProfileFormField, ScreenHeader } from '
 import { skillSchema, type SkillForm } from '@/features/profile/schemas';
 import { skillGroups, type SkillGroup } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function SkillsScreen() {
+  const { colors } = useTheme();
   const { profile, addItem, removeItem } = useProfile();
   const [selectedGroup, setSelectedGroup] = useState<SkillGroup>('frontend');
   const { control, handleSubmit, reset, resetField } = useForm<SkillForm>({
@@ -44,7 +45,7 @@ export default function SkillsScreen() {
       <ScreenHeader onBack={() => router.back()} title="Skills" />
       {skillGroups.map((group) => (
         <View key={group.key} style={styles.group}>
-          <AppText style={styles.groupTitle}>{group.label}</AppText>
+          <AppText style={[styles.groupTitle, { color: colors.ink }]}>{group.label}</AppText>
           <View style={styles.chipRow}>
             {profile.skills[group.key].length ? (
               profile.skills[group.key].map((skill) => (
@@ -57,13 +58,13 @@ export default function SkillsScreen() {
                 />
               ))
             ) : (
-              <AppText style={styles.emptyText}>No skills added</AppText>
+              <AppText style={[styles.emptyText, { color: colors.mutedText }]}>No skills added</AppText>
             )}
           </View>
         </View>
       ))}
       <View style={styles.groupPicker}>
-        <AppText style={styles.label}>Add to group</AppText>
+        <AppText style={[styles.label, { color: colors.ink }]}>Add to group</AppText>
         <View style={styles.chipRow}>
           {skillGroups.map((group) => (
             <Chip
@@ -96,7 +97,6 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   groupTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   emptyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -114,7 +113,6 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   label: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.label,
   },

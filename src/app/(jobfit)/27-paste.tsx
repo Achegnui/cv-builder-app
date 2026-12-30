@@ -6,9 +6,10 @@ import { AppText } from '@/components/app-text';
 import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { getInitialCvText } from '@/features/jobfit/matching';
 import { useJobs, useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function PasteScreen() {
+  const { colors } = useTheme();
   const { activeJob, saveJob, startJobFit } = useJobs();
   const { profile } = useProfile();
   const savedPosting = activeJob?.text ?? '';
@@ -30,7 +31,7 @@ export default function PasteScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Paste a job posting" />
-      <AppText style={styles.bodyText}>
+      <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
         We compare it with your profile and verified vault facts. Nothing is sent anywhere.
       </AppText>
       <TextField
@@ -46,7 +47,7 @@ export default function PasteScreen() {
         value={posting}
       />
       {error ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {error}
         </AppText>
       ) : null}
@@ -60,7 +61,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   bodyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.medium,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

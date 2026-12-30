@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { ErrorState, LoadingState } from '@/components';
 import { useLanguage, useSession } from '@/data/hooks';
-import { fontAssets } from '@/theme';
+import { fontAssets, loadThemeMode, useTheme } from '@/theme';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/auth';
 
@@ -51,6 +51,11 @@ function RouteGuard() {
 
 export default function RootLayout() {
   const { getLanguage } = useLanguage();
+  const { isDark } = useTheme();
+
+  useEffect(() => {
+    void loadThemeMode();
+  }, []);
   const [fontsLoaded, setFontsLoaded] = useState(() => {
     try {
       return Object.keys(fontAssets).every((fontName) => Font.isLoaded(fontName));
@@ -165,7 +170,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <RouteGuard />
       <Stack screenOptions={{ headerShown: false }} />
     </>

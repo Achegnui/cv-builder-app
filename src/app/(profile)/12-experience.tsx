@@ -6,9 +6,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, EmptyState, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
 import type { ExperienceRole } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function ExperienceScreen() {
+  const { colors } = useTheme();
   const { profile, removeItem, reorderItems } = useProfile();
 
   const openRole = (roleId?: string) => {
@@ -81,14 +82,15 @@ function ExperienceCard({
   onMoveDown,
   onRemove,
 }: ExperienceCardProps) {
+  const { colors } = useTheme();
   const t = useTranslate();
 
   return (
     <Card>
       <View style={styles.roleHeading}>
         <View style={styles.roleCopy}>
-          <AppText style={styles.roleTitle} translate={false}>{role.title}</AppText>
-          <AppText style={styles.description} translate={false}>
+          <AppText style={[styles.roleTitle, { color: colors.ink }]} translate={false}>{role.title}</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>
             {role.company}
             {role.start ? `, ${role.start}` : ''}
             {role.end ? ` to ${role.end}` : ''}
@@ -99,32 +101,32 @@ function ExperienceCard({
           accessibilityRole="button"
           onPress={onEdit}
           style={styles.iconButton}>
-          <Icon color={Colors.primary} icon={Pencil} />
+          <Icon color={colors.primary} icon={Pencil} />
         </Pressable>
       </View>
-      <AppText style={styles.result} translate={false}>{role.result}</AppText>
+      <AppText style={[styles.result, { color: colors.ink }]} translate={false}>{role.result}</AppText>
       <View style={styles.actions}>
         <Pressable
           accessibilityLabel={t(`Move ${role.title} up`)}
           accessibilityRole="button"
           disabled={index === 0}
           onPress={onMoveUp}
-          style={[styles.iconButton, index === 0 && styles.disabledButton]}>
-          <Icon color={Colors.primary} icon={ArrowUp} />
+          style={[styles.iconButton, { backgroundColor: colors.mint }, index === 0 && styles.disabledButton]}>
+          <Icon color={colors.primary} icon={ArrowUp} />
         </Pressable>
         <Pressable
           accessibilityLabel={t(`Move ${role.title} down`)}
           accessibilityRole="button"
           disabled={index === total - 1}
           onPress={onMoveDown}
-          style={[styles.iconButton, index === total - 1 && styles.disabledButton]}>
-          <Icon color={Colors.primary} icon={ArrowDown} />
+          style={[styles.iconButton, { backgroundColor: colors.mint }, index === total - 1 && styles.disabledButton]}>
+          <Icon color={colors.primary} icon={ArrowDown} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={onRemove}
           style={styles.removeButton}>
-          <AppText style={styles.removeText}>Remove</AppText>
+          <AppText style={[styles.removeText, { color: colors.alertText }]}>Remove</AppText>
         </Pressable>
       </View>
     </Card>
@@ -145,17 +147,14 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   roleTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   result: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -170,7 +169,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.mint,
   },
   disabledButton: {
     opacity: 0.45,
@@ -181,7 +179,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.small,
   },
   removeText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },

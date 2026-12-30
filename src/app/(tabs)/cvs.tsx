@@ -7,7 +7,7 @@ import { Button, Card, DataState, EmptyState, Icon, OnboardingScreen, StatusTag,
 import { getCvEditedLabel } from '@/lib/cv-date';
 import { useCvs } from '@/data/hooks';
 import type { Cv } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const sampleStatuses: Record<string, { label: string; status: 'success' | 'warning' }> = {
   'cv-remote-junior-dev': { label: 'Healthy', status: 'success' },
@@ -15,13 +15,14 @@ const sampleStatuses: Record<string, { label: string; status: 'success' | 'warni
 };
 
 export default function CvsScreen() {
+  const { colors } = useTheme();
   const { cvs, loading, error, refetch } = useCvs();
   const t = useTranslate();
 
   return (
     <DataState loading={loading} error={error} onRetry={refetch}>
       <OnboardingScreen contentStyle={styles.content}>
-        <AppText accessibilityRole="header" style={styles.title}>My CVs</AppText>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>My CVs</AppText>
         {cvs.length === 0 ? (
           <EmptyState
             action={<Button label="Create a new CV" onPress={() => router.navigate('/(home)/08-new-cv')} />}
@@ -37,8 +38,8 @@ export default function CvsScreen() {
           accessibilityLabel={t('Create a new CV')}
           accessibilityRole="button"
           onPress={() => router.navigate('/(home)/08-new-cv')}
-          style={styles.newCvButton}>
-          <Icon icon={Plus} color={Colors.cardSurface} />
+          style={[styles.newCvButton, { backgroundColor: colors.primary }]}>
+          <Icon icon={Plus} color={colors.cardSurface} />
         </Pressable>
       </OnboardingScreen>
     </DataState>
@@ -46,6 +47,7 @@ export default function CvsScreen() {
 }
 
 function CvCard({ cv }: { cv: Cv }) {
+  const { colors } = useTheme();
   const status = sampleStatuses[cv.id];
   const t = useTranslate();
 
@@ -58,18 +60,18 @@ function CvCard({ cv }: { cv: Cv }) {
         onPress={() => router.navigate(`/cv/${cv.id}`)}
         style={styles.cvPressable}>
         <View style={styles.cvInfo}>
-          <View style={styles.documentIcon}>
-            <Icon icon={FileText} color={Colors.primary} size={Spacing.large} />
+          <View style={[styles.documentIcon, { backgroundColor: colors.mint }]}>
+            <Icon icon={FileText} color={colors.primary} size={Spacing.large} />
           </View>
           <View style={styles.cvCopy}>
-            <AppText style={styles.cvTitle}>{cv.name}</AppText>
-            <AppText style={styles.mutedText}>{cv.regionId} format</AppText>
-            <AppText style={styles.mutedText}>{getCvEditedLabel(cv.updatedAt)}</AppText>
+            <AppText style={[styles.cvTitle, { color: colors.ink }]}>{cv.name}</AppText>
+            <AppText style={[styles.mutedText, { color: colors.mutedText }]}>{cv.regionId} format</AppText>
+            <AppText style={[styles.mutedText, { color: colors.mutedText }]}>{getCvEditedLabel(cv.updatedAt)}</AppText>
           </View>
         </View>
         <View style={styles.cardMeta}>
           {status ? <StatusTag label={status.label} status={status.status} /> : null}
-          <Icon color={Colors.mutedText} icon={ChevronRight} />
+          <Icon color={colors.mutedText} icon={ChevronRight} />
         </View>
       </Pressable>
       <View style={styles.cardActions}>
@@ -93,7 +95,6 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.extraLarge,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
@@ -127,7 +128,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusSmall,
-    backgroundColor: Colors.mint,
   },
   cvCopy: {
     flex: 1,
@@ -139,12 +139,10 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   cvTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   mutedText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
@@ -157,7 +155,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.primary,
     elevation: Spacing.small,
   },
 });

@@ -1,38 +1,40 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type StatusTagProps = {
   label: string;
   status: 'success' | 'warning' | 'error' | 'neutral';
 };
 
-const statusColors = {
-  success: {
-    background: Colors.successSurface,
-    text: Colors.darkTealText,
-  },
-  warning: {
-    background: Colors.warningSurface,
-    text: Colors.warningText,
-  },
-  error: {
-    background: Colors.alertSurface,
-    text: Colors.alertText,
-  },
-  neutral: {
-    background: Colors.mint,
-    text: Colors.ink,
-  },
-} as const;
-
 export function StatusTag({ label, status }: StatusTagProps) {
-  const colors = statusColors[status];
+  const { colors } = useTheme();
+
+  const statusColors = {
+    success: {
+      background: colors.successSurface,
+      text: colors.tealText,
+    },
+    warning: {
+      background: colors.warningSurface,
+      text: colors.warningText,
+    },
+    error: {
+      background: colors.alertSurface,
+      text: colors.alertText,
+    },
+    neutral: {
+      background: colors.mint,
+      text: colors.ink,
+    },
+  } as const;
+
+  const currentColors = statusColors[status];
 
   return (
-    <View style={[styles.tag, { backgroundColor: colors.background }]}>
-      <AppText style={[styles.label, { color: colors.text }]}>{label}</AppText>
+    <View style={[styles.tag, { backgroundColor: currentColors.background }]}>
+      <AppText style={[styles.label, { color: currentColors.text }]}>{label}</AppText>
     </View>
   );
 }
@@ -50,3 +52,4 @@ const styles = StyleSheet.create({
     fontSize: Fonts.size.small,
   },
 });
+

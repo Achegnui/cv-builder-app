@@ -9,7 +9,7 @@ import {
 import { Eye, EyeOff } from 'lucide-react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type AuthTextFieldProps = Omit<TextInputProps, 'onChangeText' | 'value'> & {
   label: string;
@@ -30,20 +30,21 @@ export function AuthTextField({
 }: AuthTextFieldProps) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const t = useTranslate();
+  const { colors } = useTheme();
 
   return (
     <View style={styles.field}>
-      <AppText style={styles.label}>{label}</AppText>
-      <View style={[styles.inputContainer, errorMessage ? styles.inputError : undefined]}>
+      <AppText style={[styles.label, { color: colors.ink }]}>{label}</AppText>
+      <View style={[styles.inputContainer, { borderColor: errorMessage ? colors.alertAccent : colors.inputBorder, backgroundColor: colors.cardSurface }]}>
         <TextInput
           {...inputProps}
           accessibilityLabel={t(label)}
           onBlur={onBlur}
           onChangeText={onChangeText}
           placeholder={inputProps.placeholder ? t(inputProps.placeholder) : undefined}
-          placeholderTextColor={Colors.mutedText}
+          placeholderTextColor={colors.mutedText}
           secureTextEntry={password && !passwordVisible}
-          style={styles.input}
+          style={[styles.input, { color: colors.ink }]}
           value={value}
         />
         {password ? (
@@ -53,15 +54,15 @@ export function AuthTextField({
             onPress={() => setPasswordVisible((visible) => !visible)}
             style={styles.visibilityButton}>
             {passwordVisible ? (
-              <EyeOff color={Colors.mutedText} size={Spacing.iconSize} />
+              <EyeOff color={colors.mutedText} size={Spacing.iconSize} />
             ) : (
-              <Eye color={Colors.mutedText} size={Spacing.iconSize} />
+              <Eye color={colors.mutedText} size={Spacing.iconSize} />
             )}
           </Pressable>
         ) : null}
       </View>
       {errorMessage ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errorMessage}
         </AppText>
       ) : null}
@@ -74,7 +75,6 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   label: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.label,
   },
@@ -83,18 +83,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: Spacing.hairline,
-    borderColor: Colors.inputBorder,
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.cardSurface,
-  },
-  inputError: {
-    borderColor: Colors.alertAccent,
   },
   input: {
     flex: 1,
     minHeight: Spacing.inputHeight,
     paddingHorizontal: Spacing.sectionGap,
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
@@ -105,8 +99,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
 });
+

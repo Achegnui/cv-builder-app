@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { fapshiPaymentProvider } from '@/features/payments/provider';
 
 type PaymentMethod = 'Mobile money' | 'Card';
@@ -19,6 +19,7 @@ const PAYMENT_ERROR_TEXTS: Record<string, string> = {
 };
 
 export default function CheckoutScreen() {
+  const { colors } = useTheme();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Mobile money');
   const [mobileNumber, setMobileNumber] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,9 +60,9 @@ export default function CheckoutScreen() {
             accessibilityState={{ selected }}
             onPress={() => setPaymentMethod(method)}
             style={styles.methodTarget}>
-            <Card style={[styles.methodCard, selected && styles.selectedMethod]}>
-              <AppText style={styles.methodTitle}>{method}</AppText>
-              <AppText style={styles.methodDescription}>
+            <Card style={[styles.methodCard, { borderColor: colors.cardBorder }, selected && { borderColor: colors.primary, borderWidth: Spacing.hairline * 2 }]}>
+              <AppText style={[styles.methodTitle, { color: colors.ink }]}>{method}</AppText>
+              <AppText style={[styles.methodDescription, { color: colors.mutedText }]}>
                 {method === 'Mobile money' ? 'Approve on your phone' : 'Visa or Mastercard'}
               </AppText>
             </Card>
@@ -78,12 +79,12 @@ export default function CheckoutScreen() {
         />
       ) : null}
       {errorText ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {t(errorText)}
         </AppText>
       ) : null}
       <View style={styles.actions}>
-        <AppText style={styles.disclaimer}>Demo checkout only. No payment will be processed.</AppText>
+        <AppText style={[styles.disclaimer, { color: colors.mutedText }]}>Demo checkout only. No payment will be processed.</AppText>
         <Button disabled={loading} label="Complete demo checkout" onPress={handleStartPayment} />
       </View>
     </OnboardingScreen>
@@ -97,20 +98,12 @@ const styles = StyleSheet.create({
   methodTarget: {
     minHeight: Spacing.touchTarget,
   },
-  methodCard: {
-    borderColor: Colors.cardBorder,
-  },
-  selectedMethod: {
-    borderColor: Colors.primary,
-    borderWidth: Spacing.hairline * 2,
-  },
+  methodCard: {},
   methodTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   methodDescription: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -119,13 +112,11 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
   },
   disclaimer: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',

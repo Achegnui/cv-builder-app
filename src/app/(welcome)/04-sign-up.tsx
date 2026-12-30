@@ -7,9 +7,10 @@ import { AppText } from '@/components/app-text';
 import { AuthLink, AuthTextField, Button, OnboardingScreen } from '@/components';
 import { signUpSchema, type SignUpForm } from '@/features/auth/schemas';
 import { useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function SignUpScreen() {
+  const { colors } = useTheme();
   const { signUp } = useAuthActions();
   const { email: paramEmail } = useLocalSearchParams<{ email?: string }>();
   const prefillEmail = typeof paramEmail === 'string' ? paramEmail : '';
@@ -42,7 +43,7 @@ export default function SignUpScreen() {
 
   return (
     <OnboardingScreen>
-      <AppText accessibilityRole="header" style={styles.title}>
+      <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
         Create your account
       </AppText>
 
@@ -119,7 +120,7 @@ export default function SignUpScreen() {
       />
 
       {errors.root?.message ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errors.root.message}
         </AppText>
       ) : null}
@@ -131,10 +132,10 @@ export default function SignUpScreen() {
         }}
       />
       <View style={styles.footer}>
-        <AppText style={styles.footerText}>Already have an account? </AppText>
+        <AppText style={[styles.footerText, { color: colors.mutedText }]}>Already have an account? </AppText>
         <AuthLink href="/(welcome)/36-log-in" label="Log in" />
       </View>
-      <AppText style={styles.mockNotice}>
+      <AppText style={[styles.mockNotice, { color: colors.mutedText }]}>
         Demo account only. Your password is never saved.
       </AppText>
     </OnboardingScreen>
@@ -143,7 +144,6 @@ export default function SignUpScreen() {
 
 const styles = StyleSheet.create({
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
@@ -158,18 +158,15 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   footerText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.label,
   },
   mockNotice: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
     textAlign: 'center',
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

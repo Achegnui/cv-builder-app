@@ -13,7 +13,7 @@ import { Card } from './card';
 import { Icon } from './icon';
 import { useProfile } from '@/data/hooks';
 import { supabase } from '@/lib/supabase';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 function getInitials(name: string) {
   return name
@@ -42,6 +42,7 @@ export type ProfileAvatarProps = {
 export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAvatarProps) {
   const { profile, saveProfile, refetch } = useProfile();
   const photoPath = (profile as any)?.photoPath || null;
+  const { colors } = useTheme();
 
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [signedUrlExpiry, setSignedUrlExpiry] = useState<number>(0);
@@ -285,11 +286,11 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
         onPress={handlePress}
         style={styles.avatarButton}>
         {showInitials ? (
-          <View style={styles.avatar}>
+          <View style={[styles.avatar, { backgroundColor: colors.mint }]}>
             {uploading ? (
-              <ActivityIndicator color={Colors.darkTealText} size="small" />
+              <ActivityIndicator color={colors.darkTealText} size="small" />
             ) : (
-              <AppText accessibilityLabel="Your profile photo" style={styles.initials}>
+              <AppText accessibilityLabel="Your profile photo" style={[styles.initials, { color: colors.darkTealText }]}>
                 {initials}
               </AppText>
             )}
@@ -300,14 +301,14 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
             contentFit="cover"
             onError={handleImageError}
             source={{ uri: signedUrl }}
-            style={styles.avatar}
+            style={[styles.avatar, { backgroundColor: colors.mint }]}
           />
         )}
-        <View style={styles.cameraBadge}>
+        <View style={[styles.cameraBadge, { borderColor: colors.pageBackground, backgroundColor: colors.primaryButton }]}>
           {uploading ? (
-            <ActivityIndicator color={Colors.cardSurface} size="small" />
+            <ActivityIndicator color={colors.primaryButtonText} size="small" />
           ) : (
-            <Icon icon={Camera} color={Colors.cardSurface} size={Spacing.iconSize - Spacing.extraSmall} />
+            <Icon icon={Camera} color={colors.primaryButtonText} size={Spacing.iconSize - Spacing.extraSmall} />
           )}
         </View>
       </Pressable>
@@ -319,13 +320,13 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
           disabled={uploading}
           onPress={handlePress}
           style={styles.changeLink}>
-          <AppText style={styles.changeText}>Change photo</AppText>
+          <AppText style={[styles.changeText, { color: colors.tealText }]}>Change photo</AppText>
         </Pressable>
       ) : null}
 
       {photoError ? (
         <View style={styles.errorContainer}>
-          <AppText accessibilityRole="alert" style={styles.error}>
+          <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
             {photoError}
           </AppText>
           {permissionDenied ? (
@@ -351,9 +352,9 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
         onRequestClose={() => setOptionsOpen(false)}
         transparent
         visible={optionsOpen}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.modalCard}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               Profile photo
             </AppText>
             <Button
@@ -386,12 +387,12 @@ export function ProfileAvatar({ name = '', showChangeButton = true }: ProfileAva
         onRequestClose={() => setRemoveConfirmOpen(false)}
         transparent
         visible={removeConfirmOpen}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.modalCard}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               Remove photo?
             </AppText>
-            <AppText style={styles.description}>
+            <AppText style={[styles.description, { color: colors.mutedText }]}>
               Are you sure you want to remove your profile photo?
             </AppText>
             <Button
@@ -428,10 +429,8 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.avatarSize / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.mint,
   },
   initials: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.bigNumber,
   },
@@ -445,14 +444,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
     borderWidth: Spacing.hairline * 3,
-    borderColor: Colors.pageBackground,
-    backgroundColor: Colors.primary,
   },
   changeLink: {
     paddingVertical: Spacing.extraSmall,
   },
   changeText: {
-    color: Colors.primary,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
@@ -461,18 +457,15 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
@@ -481,11 +474,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: Spacing.screenPadding,
-    backgroundColor: Colors.overlay,
   },
   modalCard: {
     width: '100%',
     gap: Spacing.small,
   },
 });
+
 

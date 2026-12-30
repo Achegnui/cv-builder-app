@@ -8,9 +8,10 @@ import { Button, Card, OnboardingScreen, ScreenHeader, TextField } from '@/compo
 import { privacySections } from '@/content/privacy';
 import { useSession, useAuthActions, useCvs, useProfile } from '@/data/hooks';
 import { useLanguageStore } from '@/store/language';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function PrivacyScreen() {
+  const { colors } = useTheme();
   const t = useTranslate();
   const language = useLanguageStore((state) => state.language);
   const requiredWord = language === 'Français' ? 'SUPPRIMER' : 'DELETE';
@@ -88,16 +89,16 @@ export default function PrivacyScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader
         onBack={() => router.back()}
-        rightAccessory={<AppText style={styles.draftTag}>Draft</AppText>}
+        rightAccessory={<AppText style={[styles.draftTag, { backgroundColor: colors.warningSurface, color: colors.warningText }]}>Draft</AppText>}
         title={t('Privacy')}
       />
-      <AppText style={styles.intro}>{t('Plain-language summary. Have it reviewed before launch.')}</AppText>
+      <AppText style={[styles.intro, { color: colors.mutedText }]}>{t('Plain-language summary. Have it reviewed before launch.')}</AppText>
       {privacySections.map((section) => (
         <Card key={section.title}>
-          <AppText accessibilityRole="header" style={styles.sectionTitle}>
+          <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
             {t(section.title)}
           </AppText>
-          <AppText style={styles.body}>{t(section.body)}</AppText>
+          <AppText style={[styles.body, { color: colors.mutedText }]}>{t(section.body)}</AppText>
         </Card>
       ))}
       <View style={styles.actions}>
@@ -108,12 +109,12 @@ export default function PrivacyScreen() {
           variant="ghost"
         />
         {exportError ? (
-          <AppText accessibilityRole="alert" style={styles.error}>
+          <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
             {exportError}
           </AppText>
         ) : null}
-        <Card style={styles.dangerCard}>
-          <AppText style={styles.dangerTitle}>{t('Delete my account')}</AppText>
+        <Card style={{ backgroundColor: colors.alertSurface, borderColor: colors.alertSurface }}>
+          <AppText style={[styles.dangerTitle, { color: colors.alertText }]}>{t('Delete my account')}</AppText>
           <Pressable
             accessibilityLabel="Delete my account"
             accessibilityRole="button"
@@ -122,8 +123,8 @@ export default function PrivacyScreen() {
               setConfirmText('');
               setDeleteOpen(true);
             }}
-            style={styles.deleteButton}>
-            <AppText style={styles.deleteLabel}>{t('Delete my account')}</AppText>
+            style={[styles.deleteButton, { backgroundColor: colors.alertSurface, borderColor: colors.alertAccent }]}>
+            <AppText style={[styles.deleteLabel, { color: colors.alertText }]}>{t('Delete my account')}</AppText>
           </Pressable>
         </Card>
       </View>
@@ -135,12 +136,12 @@ export default function PrivacyScreen() {
         }}
         transparent
         visible={deleteOpen}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.confirmation}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               {t('Delete my account')}
             </AppText>
-            <AppText style={styles.body}>
+            <AppText style={[styles.body, { color: colors.mutedText }]}>
               {t('This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.')}
             </AppText>
             <TextField
@@ -152,7 +153,7 @@ export default function PrivacyScreen() {
             />
             {deleteError ? (
               <>
-                <AppText accessibilityRole="alert" style={styles.error}>
+                <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
                   {t(deleteError)}
                 </AppText>
                 <Button
@@ -164,7 +165,7 @@ export default function PrivacyScreen() {
             ) : null}
             {deleting ? (
               <View style={styles.spinnerContainer}>
-                <ActivityIndicator color={Colors.primary} size="small" />
+                <ActivityIndicator color={colors.primary} size="small" />
               </View>
             ) : null}
             <Button
@@ -194,23 +195,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.medium,
     paddingVertical: Spacing.extraSmall,
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.warningSurface,
-    color: Colors.warningText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.small,
   },
   intro: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.sectionTitle,
   },
   body: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     lineHeight: Fonts.size.bodySmall * 1.4,
@@ -219,12 +215,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
     marginTop: 'auto',
   },
-  dangerCard: {
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertSurface,
-  },
   dangerTitle: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -233,15 +224,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.cardSurface,
   },
   deleteLabel: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.button,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -249,7 +237,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: Spacing.screenPadding,
-    backgroundColor: Colors.overlay,
   },
   confirmation: {
     width: '100%',
@@ -259,3 +246,4 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
 });
+

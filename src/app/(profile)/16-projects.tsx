@@ -19,7 +19,7 @@ import {
 import { projectSchema, type ProjectForm } from '@/features/profile/schemas';
 import { createProfileEntryId, type Project } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const emptyProject: ProjectForm = {
   title: '',
@@ -29,6 +29,7 @@ const emptyProject: ProjectForm = {
 };
 
 export default function ProjectsScreen() {
+  const { colors } = useTheme();
   const { profile, addItem, updateItem, removeItem } = useProfile();
   const t = useTranslate();
   const [showForm, setShowForm] = useState(false);
@@ -70,7 +71,7 @@ export default function ProjectsScreen() {
       {profile.projects.map((project) => (
         <Card key={project.id}>
           <View style={styles.projectHeading}>
-            <AppText style={styles.projectTitle} translate={false}>{project.title}</AppText>
+            <AppText style={[styles.projectTitle, { color: colors.ink }]} translate={false}>{project.title}</AppText>
             <Pressable
               accessibilityLabel={t(`Edit ${project.title}`)}
               accessibilityRole="button"
@@ -78,25 +79,25 @@ export default function ProjectsScreen() {
                 setEditingProjectId(project.id);
                 setShowForm(true);
               }}
-              style={styles.iconButton}>
-              <Icon color={Colors.primary} icon={Pencil} />
+              style={[styles.iconButton, { backgroundColor: colors.mint }]}>
+              <Icon color={colors.primary} icon={Pencil} />
             </Pressable>
           </View>
-          <AppText style={styles.description} translate={false}>{project.stack}</AppText>
-          <AppText style={styles.description} translate={false}>{project.link}</AppText>
-          <AppText style={styles.result} translate={false}>{project.result}</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>{project.stack}</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>{project.link}</AppText>
+          <AppText style={[styles.result, { color: colors.ink }]} translate={false}>{project.result}</AppText>
           <Pressable
             accessibilityRole="button"
             onPress={() => removeProject(project.id)}
             style={styles.removeButton}>
-            <AppText style={styles.removeText}>Remove</AppText>
+            <AppText style={[styles.removeText, { color: colors.alertText }]}>Remove</AppText>
           </Pressable>
         </Card>
       ))}
 
       {showForm ? (
         <>
-          <AppText style={styles.formTitle}>{editingProjectId ? 'Edit project' : 'Add project'}</AppText>
+          <AppText style={[styles.formTitle, { color: colors.ink }]}>{editingProjectId ? 'Edit project' : 'Add project'}</AppText>
           <ProfileFormField
             control={control}
             label="Project name"
@@ -124,7 +125,7 @@ export default function ProjectsScreen() {
             name="result"
             placeholder="What changed because of this project?"
           />
-          <AppText style={styles.description}>Each project needs a stack, a link and one result.</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Each project needs a stack, a link and one result.</AppText>
           <Button label="Save" onPress={() => void saveProject()} />
           <Button
             label="Cancel"
@@ -173,22 +174,18 @@ const styles = StyleSheet.create({
   },
   projectTitle: {
     flex: 1,
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   result: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   formTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -198,14 +195,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.mint,
   },
   removeButton: {
     minHeight: Spacing.touchTarget,
     justifyContent: 'center',
   },
   removeText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
