@@ -9,7 +9,7 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, Chip, OnboardingScreen, TextField, useTranslate } from '@/components';
 import { useCvs } from '@/data/hooks';
 import type { CvFormat } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const formatNotes: Record<CvFormat, string> = {
   US: 'No photo or birth date; Letter page.',
@@ -28,6 +28,7 @@ const cvNameSchema = z.object({
 type CvNameForm = z.infer<typeof cvNameSchema>;
 
 export default function NewCvScreen() {
+  const { colors } = useTheme();
   const [selectedFormat, setSelectedFormat] = useState<CvFormat>('US');
   const [createdCvId, setCreatedCvId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,8 +62,8 @@ export default function NewCvScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <View style={styles.heading}>
-        <AppText style={styles.title}>New CV</AppText>
-        <AppText style={styles.description}>
+        <AppText style={[styles.title, { color: colors.ink }]}>New CV</AppText>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>
           Give your CV a name and pick a format.
         </AppText>
       </View>
@@ -80,7 +81,7 @@ export default function NewCvScreen() {
               onBlur={field.onBlur}
             />
             {fieldState.error ? (
-              <AppText accessibilityRole="alert" style={styles.errorText}>
+              <AppText accessibilityRole="alert" style={[styles.errorText, { color: colors.alertText }]}>
                 {t(fieldState.error.message ?? '')}
               </AppText>
             ) : null}
@@ -89,8 +90,8 @@ export default function NewCvScreen() {
       />
 
       <View style={styles.heading}>
-        <AppText style={styles.sectionTitle}>Pick a format</AppText>
-        <AppText style={styles.description}>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Pick a format</AppText>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>
           Your profile adapts to each one. Conventions vary by employer.
         </AppText>
       </View>
@@ -107,9 +108,9 @@ export default function NewCvScreen() {
         ))}
       </View>
 
-      <Card style={styles.noteCard}>
-        <AppText style={styles.noteTitle}>{selectedFormat} format</AppText>
-        <AppText numberOfLines={1} style={styles.noteText}>
+      <Card style={[styles.noteCard, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+        <AppText style={[styles.noteTitle, { color: colors.darkTealText }]}>{selectedFormat} format</AppText>
+        <AppText numberOfLines={1} style={[styles.noteText, { color: colors.darkTealText }]}>
           {formatNotes[selectedFormat]}
         </AppText>
       </Card>
@@ -129,17 +130,14 @@ const styles = StyleSheet.create({
     gap: Spacing.small,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
@@ -147,7 +145,6 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   errorText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
@@ -160,17 +157,12 @@ const styles = StyleSheet.create({
     width: '48%',
     alignItems: 'center',
   },
-  noteCard: {
-    backgroundColor: Colors.mint,
-    borderColor: Colors.mint,
-  },
+  noteCard: {},
   noteTitle: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   noteText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },

@@ -9,9 +9,10 @@ import { useSession, useAuthActions } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { useLanguageStore } from '@/store/language';
 import { supabase } from '@/lib/supabase';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function AccountScreen() {
+  const { colors } = useTheme();
   const t = useTranslate();
   const language = useLanguageStore((state) => state.language);
   const requiredWord = language === 'Français' ? 'SUPPRIMER' : 'DELETE';
@@ -74,17 +75,17 @@ export default function AccountScreen() {
         value={name}
       />
       {nameError ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {nameError}
         </AppText>
       ) : null}
       <View style={styles.emailField}>
-        <AppText style={styles.label}>Email</AppText>
-        <AppText accessibilityLabel={`Email: ${user?.email ?? ''}`} style={styles.emailValue}>
+        <AppText style={[styles.label, { color: colors.ink }]}>Email</AppText>
+        <AppText accessibilityLabel={`Email: ${user?.email ?? ''}`} style={[styles.emailValue, { backgroundColor: colors.mint, borderColor: colors.cardBorder, color: colors.mutedText }]}>
           {user?.email ?? ''}
         </AppText>
       </View>
-      <AppText style={styles.helperText}>Changing your email needs a confirmation link.</AppText>
+      <AppText style={[styles.helperText, { color: colors.mutedText }]}>Changing your email needs a confirmation link.</AppText>
       <PressablePasswordRow />
       {__DEV__ ? (
         <>
@@ -123,12 +124,12 @@ export default function AccountScreen() {
                 setTestStatus(err?.message ?? String(err));
               }
             }}
-            style={styles.passwordRow}>
+            style={[styles.passwordRow, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}>
             <View style={styles.passwordCopy}>
-              <AppText style={styles.sectionTitle}>Test connection</AppText>
-              <AppText style={styles.helperText}>{testStatus ?? 'Test Supabase connection'}</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Test connection</AppText>
+              <AppText style={[styles.helperText, { color: colors.mutedText }]}>{testStatus ?? 'Test Supabase connection'}</AppText>
             </View>
-            <AppText style={styles.chevron}>›</AppText>
+            <AppText style={[styles.chevron, { color: colors.mutedText }]}>›</AppText>
           </Pressable>
           <Pressable
             accessibilityLabel="Load sample data. Dev build only"
@@ -142,12 +143,12 @@ export default function AccountScreen() {
               });
               setSaved(true);
             }}
-            style={styles.passwordRow}>
+            style={[styles.passwordRow, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}>
             <View style={styles.passwordCopy}>
-              <AppText style={styles.sectionTitle}>Load sample data</AppText>
-              <AppText style={styles.helperText}>Populate dev sample CVs and vault facts</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Load sample data</AppText>
+              <AppText style={[styles.helperText, { color: colors.mutedText }]}>Populate dev sample CVs and vault facts</AppText>
             </View>
-            <AppText style={styles.chevron}>›</AppText>
+            <AppText style={[styles.chevron, { color: colors.mutedText }]}>›</AppText>
           </Pressable>
           <Pressable
             accessibilityLabel="Clear 30-day pass. Dev build only"
@@ -162,24 +163,24 @@ export default function AccountScreen() {
               });
               setSaved(true);
             }}
-            style={styles.passwordRow}>
+            style={[styles.passwordRow, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}>
             <View style={styles.passwordCopy}>
-              <AppText style={styles.sectionTitle}>Clear 30-day pass</AppText>
-              <AppText style={styles.helperText}>Reset active pass entitlement</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Clear 30-day pass</AppText>
+              <AppText style={[styles.helperText, { color: colors.mutedText }]}>Reset active pass entitlement</AppText>
             </View>
-            <AppText style={styles.chevron}>›</AppText>
+            <AppText style={[styles.chevron, { color: colors.mutedText }]}>›</AppText>
           </Pressable>
         </>
       ) : null}
       <Button label="Save changes" onPress={saveName} />
       {saved ? (
-        <AppText accessibilityRole="alert" style={styles.success}>
+        <AppText accessibilityRole="alert" style={[styles.success, { color: colors.darkTealText }]}>
           Your name has been saved.
         </AppText>
       ) : null}
-      <Card style={styles.dangerCard}>
-        <AppText style={styles.dangerTitle}>{t('Delete my account')}</AppText>
-        <AppText style={styles.dangerDescription}>
+      <Card style={{ backgroundColor: colors.alertSurface, borderColor: colors.alertSurface }}>
+        <AppText style={[styles.dangerTitle, { color: colors.alertText }]}>{t('Delete my account')}</AppText>
+        <AppText style={[styles.dangerDescription, { color: colors.alertText }]}>
           {t('This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.')}
         </AppText>
         <Button
@@ -200,12 +201,12 @@ export default function AccountScreen() {
         }}
         transparent
         visible={deleteOpen}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.confirmation}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               {t('Delete my account')}
             </AppText>
-            <AppText style={styles.helperText}>
+            <AppText style={[styles.helperText, { color: colors.mutedText }]}>
               {t('This permanently deletes the login, profile, CVs, vault facts, saved jobs and photo and cannot be undone.')}
             </AppText>
             <TextField
@@ -217,7 +218,7 @@ export default function AccountScreen() {
             />
             {deleteError ? (
               <>
-                <AppText accessibilityRole="alert" style={styles.error}>
+                <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
                   {t(deleteError)}
                 </AppText>
                 <Button
@@ -229,7 +230,7 @@ export default function AccountScreen() {
             ) : null}
             {deleting ? (
               <View style={styles.spinnerContainer}>
-                <ActivityIndicator color={Colors.primary} size="small" />
+                <ActivityIndicator color={colors.primary} size="small" />
               </View>
             ) : null}
             <Button
@@ -251,6 +252,7 @@ export default function AccountScreen() {
 }
 
 function PressablePasswordRow() {
+  const { colors } = useTheme();
   const [messageVisible, setMessageVisible] = useState(false);
 
   return (
@@ -259,12 +261,12 @@ function PressablePasswordRow() {
         accessibilityLabel="Change password. Mock screen"
         accessibilityRole="button"
         onPress={() => setMessageVisible(true)}
-        style={styles.passwordRow}>
+        style={[styles.passwordRow, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}>
         <View style={styles.passwordCopy}>
-          <AppText style={styles.sectionTitle}>Change password</AppText>
-          <AppText style={styles.helperText}>Mock screen</AppText>
+          <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Change password</AppText>
+          <AppText style={[styles.helperText, { color: colors.mutedText }]}>Mock screen</AppText>
         </View>
-        <AppText style={styles.chevron}>›</AppText>
+        <AppText style={[styles.chevron, { color: colors.mutedText }]}>›</AppText>
       </Pressable>
       <Modal
         accessibilityViewIsModal
@@ -272,12 +274,12 @@ function PressablePasswordRow() {
         onRequestClose={() => setMessageVisible(false)}
         transparent
         visible={messageVisible}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.confirmation}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               Change password
             </AppText>
-            <AppText style={styles.helperText}>
+            <AppText style={[styles.helperText, { color: colors.mutedText }]}>
               This is a local demo. Password changes will be available when accounts are connected.
             </AppText>
             <Button label="Close" onPress={() => setMessageVisible(false)} />
@@ -293,7 +295,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   label: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.label,
   },
@@ -305,15 +306,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sectionGap,
     paddingVertical: Spacing.sectionGap,
     borderWidth: Spacing.hairline,
-    borderColor: Colors.cardBorder,
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.mint,
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
   helperText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -324,44 +321,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: Spacing.sectionGap,
     borderWidth: Spacing.hairline,
-    borderColor: Colors.cardBorder,
     borderRadius: Spacing.radiusCard,
-    backgroundColor: Colors.cardSurface,
   },
   passwordCopy: {
     gap: Spacing.extraSmall,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.sectionTitle,
   },
   chevron: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.screenTitle,
   },
-  dangerCard: {
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertSurface,
-  },
+  dangerCard: {},
   dangerTitle: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.sectionTitle,
   },
   dangerDescription: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   success: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
@@ -369,7 +355,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: Spacing.screenPadding,
-    backgroundColor: Colors.overlay,
   },
   confirmation: {
     width: '100%',

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type ChipProps = {
   label: string;
@@ -12,10 +12,12 @@ type ChipProps = {
 
 export function Chip({ label, selected = false, onPress, translate = true }: ChipProps) {
   const t = useTranslate();
+  const { colors } = useTheme();
+
   const content = (
-    <View style={[styles.chip, selected ? styles.selected : styles.unselected]}>
+    <View style={[styles.chip, selected ? { borderColor: colors.mint, backgroundColor: colors.mint } : { borderColor: colors.cardBorder, backgroundColor: colors.cardSurface }]}>
       <AppText
-        style={[styles.label, selected ? styles.selectedLabel : styles.unselectedLabel]}
+        style={[styles.label, selected ? { color: colors.tealText } : { color: colors.ink }]}
         translate={translate}>
         {label}
       </AppText>
@@ -51,22 +53,9 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.radiusPill,
     borderWidth: Spacing.hairline,
   },
-  selected: {
-    borderColor: Colors.mint,
-    backgroundColor: Colors.mint,
-  },
-  unselected: {
-    borderColor: Colors.cardBorder,
-    backgroundColor: Colors.cardSurface,
-  },
   label: {
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
-  selectedLabel: {
-    color: Colors.darkTealText,
-  },
-  unselectedLabel: {
-    color: Colors.ink,
-  },
 });
+

@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 import { useAppTourTarget } from '@/components/app-tour';
 import { Icon } from '@/components/icon';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export type BottomNavTab = 'home' | 'cvs' | 'vault' | 'me';
 
@@ -23,6 +23,7 @@ const tabs: { id: BottomNavTab; label: string; icon: LucideIcon }[] = [
 
 export function BottomNav({ selected, onSelect }: BottomNavProps) {
   const t = useTranslate();
+  const { colors } = useTheme();
   const cvsTabRef = useAppTourTarget(1);
   const vaultTabRef = useAppTourTarget(2);
   const meTabRef = useAppTourTarget(3);
@@ -34,7 +35,7 @@ export function BottomNav({ selected, onSelect }: BottomNavProps) {
   };
 
   return (
-    <View accessibilityLabel={t('Main navigation')} accessibilityRole="tablist" style={styles.navigation}>
+    <View accessibilityLabel={t('Main navigation')} accessibilityRole="tablist" style={[styles.navigation, { backgroundColor: colors.cardSurface, borderTopColor: colors.cardBorder }]}>
       {tabs.map((tab) => {
         const isSelected = tab.id === selected;
 
@@ -49,10 +50,10 @@ export function BottomNav({ selected, onSelect }: BottomNavProps) {
             style={styles.tab}>
             <Icon
               icon={tab.icon}
-              color={isSelected ? Colors.primary : Colors.mutedText}
+              color={isSelected ? colors.tealText : colors.mutedText}
               size={Spacing.iconSize}
             />
-            <AppText style={[styles.label, isSelected ? styles.selectedLabel : styles.unselectedLabel]}>
+            <AppText style={[styles.label, isSelected ? { color: colors.tealText } : { color: colors.mutedText }]}>
               {tab.label}
             </AppText>
           </Pressable>
@@ -69,8 +70,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     borderTopWidth: Spacing.hairline,
-    borderTopColor: Colors.cardBorder,
-    backgroundColor: Colors.cardSurface,
   },
   tab: {
     flex: 1,
@@ -83,10 +82,5 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
-  selectedLabel: {
-    color: Colors.primary,
-  },
-  unselectedLabel: {
-    color: Colors.mutedText,
-  },
 });
+

@@ -8,9 +8,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { personalSchema, type PersonalForm } from '@/features/profile/schemas';
 import { useSession, useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function PersonalScreen() {
+  const { colors } = useTheme();
   const { user: authUser } = useSession();
   const { profile, updateProfile, saveProfileDefaults } = useProfile();
   const personal = profile.personal;
@@ -83,8 +84,8 @@ export default function PersonalScreen() {
         name="link"
         placeholder="https://..."
       />
-      <Card style={styles.hint}>
-        <AppText style={styles.hintText}>
+      <Card style={[styles.hint, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+        <AppText style={[styles.hintText, { color: colors.darkTealText }]}>
           Photo and date of birth are optional. Whether to include them depends on the format you
           pick.
         </AppText>
@@ -98,12 +99,8 @@ const styles = StyleSheet.create({
   content: {
     gap: Spacing.sectionGap,
   },
-  hint: {
-    backgroundColor: Colors.mint,
-    borderColor: Colors.mint,
-  },
+  hint: {},
   hintText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

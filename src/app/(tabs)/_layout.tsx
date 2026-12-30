@@ -2,9 +2,11 @@ import { router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 
 import { AppTourProvider, BottomNav, type BottomNavTab } from '@/components';
+import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const pathname = usePathname();
+  const { colors } = useTheme();
   const selected: BottomNavTab = pathname.endsWith('/cvs')
     ? 'cvs'
     : pathname.endsWith('/vault')
@@ -15,7 +17,7 @@ export default function TabsLayout() {
 
   return (
     <AppTourProvider>
-      <Tabs style={{ flex: 1 }}>
+      <Tabs style={{ flex: 1, backgroundColor: colors.pageBackground }}>
         <TabSlot />
         <TabList style={{ display: 'none' }}>
           <TabTrigger name="home" href="/(tabs)/home" />
@@ -46,3 +48,4 @@ export default function TabsLayout() {
     </AppTourProvider>
   );
 }
+

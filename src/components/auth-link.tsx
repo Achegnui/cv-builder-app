@@ -2,7 +2,7 @@ import { Link, type Href } from 'expo-router';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type AuthLinkProps = {
   href: Href;
@@ -12,6 +12,7 @@ type AuthLinkProps = {
 
 export function AuthLink({ href, label, style }: AuthLinkProps) {
   const t = useTranslate();
+  const { colors } = useTheme();
 
   return (
     <Link asChild href={href}>
@@ -19,7 +20,7 @@ export function AuthLink({ href, label, style }: AuthLinkProps) {
         accessibilityLabel={t(label)}
         accessibilityRole="link"
         style={StyleSheet.flatten([styles.target, style])}>
-        <AppText style={styles.label}>{label}</AppText>
+        <AppText style={[styles.label, { color: colors.tealText }]}>{label}</AppText>
       </Pressable>
     </Link>
   );
@@ -32,8 +33,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.extraSmall,
   },
   label: {
-    color: Colors.primary,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.label,
   },
 });
+

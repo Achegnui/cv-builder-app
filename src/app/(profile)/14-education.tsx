@@ -5,9 +5,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, EmptyState, Icon, OnboardingScreen, ScreenHeader, useTranslate } from '@/components';
 import type { EducationEntry } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function EducationListScreen() {
+  const { colors } = useTheme();
   const { profile, removeItem, reorderItems } = useProfile();
   const t = useTranslate();
 
@@ -83,8 +84,9 @@ type EducationCardProps = {
 };
 
 function EducationCard({ education, index, total, onEdit, onMoveUp, onMoveDown, onRemove }: EducationCardProps) {
+  const { colors } = useTheme();
   const t = useTranslate();
-  const dateRange = [education.startYear, education.endYear === 'Present' ? t('Present') : education.endYear]
+  const dateRange = [education.startYear, education.endYear === 'Present' ? t('Present' ) : education.endYear]
     .filter(Boolean)
     .join(' – ');
 
@@ -92,28 +94,28 @@ function EducationCard({ education, index, total, onEdit, onMoveUp, onMoveDown, 
     <Card>
       <View style={styles.cardHeading}>
         <View style={styles.cardCopy}>
-          <AppText style={styles.cardTitle} translate={false}>{education.degree || t('Degree')}</AppText>
-          <AppText style={styles.description} translate={false}>
+          <AppText style={[styles.cardTitle, { color: colors.ink }]} translate={false}>{education.degree || t('Degree')}</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>
             {education.school}
             {education.field ? ` · ${education.field}` : ''}
             {dateRange ? `, ${dateRange}` : ''}
           </AppText>
         </View>
         <Pressable accessibilityLabel={t(`Edit education`)} accessibilityRole="button" onPress={onEdit} style={styles.iconButton}>
-          <Icon color={Colors.primary} icon={Pencil} />
+          <Icon color={colors.primary} icon={Pencil} />
         </Pressable>
       </View>
-      {education.classification ? <AppText style={styles.detail} translate={false}>{education.classification}</AppText> : null}
-      {education.gpa ? <AppText style={styles.detail} translate={false}>GPA: {education.gpa}</AppText> : null}
+      {education.classification ? <AppText style={[styles.detail, { color: colors.ink }]} translate={false}>{education.classification}</AppText> : null}
+      {education.gpa ? <AppText style={[styles.detail, { color: colors.ink }]} translate={false}>GPA: {education.gpa}</AppText> : null}
       <View style={styles.actions}>
-        <Pressable accessibilityLabel={t(`Move up`)} accessibilityRole="button" disabled={index === 0} onPress={onMoveUp} style={[styles.iconButton, index === 0 && styles.disabledButton]}>
-          <Icon color={Colors.primary} icon={ArrowUp} />
+        <Pressable accessibilityLabel={t(`Move up`)} accessibilityRole="button" disabled={index === 0} onPress={onMoveUp} style={[styles.iconButton, { backgroundColor: colors.mint }, index === 0 && styles.disabledButton]}>
+          <Icon color={colors.primary} icon={ArrowUp} />
         </Pressable>
-        <Pressable accessibilityLabel={t(`Move down`)} accessibilityRole="button" disabled={index === total - 1} onPress={onMoveDown} style={[styles.iconButton, index === total - 1 && styles.disabledButton]}>
-          <Icon color={Colors.primary} icon={ArrowDown} />
+        <Pressable accessibilityLabel={t(`Move down`)} accessibilityRole="button" disabled={index === total - 1} onPress={onMoveDown} style={[styles.iconButton, { backgroundColor: colors.mint }, index === total - 1 && styles.disabledButton]}>
+          <Icon color={colors.primary} icon={ArrowDown} />
         </Pressable>
         <Pressable accessibilityRole="button" onPress={onRemove} style={styles.removeButton}>
-          <AppText style={styles.removeText}>Remove</AppText>
+          <AppText style={[styles.removeText, { color: colors.alertText }]}>Remove</AppText>
         </Pressable>
       </View>
     </Card>
@@ -124,12 +126,30 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.sectionGap },
   cardHeading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.small },
   cardCopy: { flex: 1, gap: Spacing.extraSmall },
-  cardTitle: { color: Colors.ink, fontFamily: Fonts.family.heading, fontSize: Fonts.size.sectionTitle },
-  description: { color: Colors.mutedText, fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
-  detail: { color: Colors.ink, fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
+  cardTitle: {
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  description: {
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  detail: {
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.small },
-  iconButton: { width: Spacing.touchTarget, height: Spacing.touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: Spacing.radiusPill, backgroundColor: Colors.mint },
+  iconButton: {
+    width: Spacing.touchTarget,
+    height: Spacing.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Spacing.radiusPill,
+  },
   disabledButton: { opacity: 0.45 },
   removeButton: { minHeight: Spacing.touchTarget, justifyContent: 'center', paddingHorizontal: Spacing.small },
-  removeText: { color: Colors.alertText, fontFamily: Fonts.family.bodySemibold, fontSize: Fonts.size.bodySmall },
+  removeText: {
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.bodySmall,
+  },
 });

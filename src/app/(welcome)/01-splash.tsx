@@ -6,9 +6,10 @@ import { FileText } from 'lucide-react-native';
 
 import { ErrorState, Icon, useTranslate } from '@/components';
 import { useSession, useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function SplashScreen() {
+  const { colors } = useTheme();
   const t = useTranslate();
   const { isLoggedIn, hasCompletedProfileSetup, hasHydrated, hydrationError } = useSession();
   const { rehydrate } = useAuthActions();
@@ -48,17 +49,17 @@ export default function SplashScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.primary }]}>
       <View style={styles.brand}>
         <Icon
           accessibilityLabel={t('CV Builder document logo')}
           icon={FileText}
-          color={Colors.cardSurface}
+          color={colors.cardSurface}
           size={Spacing.iconSize * 3}
           strokeWidth={Spacing.iconStrokeWidth - Spacing.hairline / 2}
         />
-        <AppText style={styles.title}>CV Builder</AppText>
-        <AppText style={styles.subtitle}>Honest CVs for any country</AppText>
+        <AppText style={[styles.title, { color: colors.cardSurface }]}>CV Builder</AppText>
+        <AppText style={[styles.subtitle, { color: colors.mint }]}>Honest CVs for any country</AppText>
       </View>
     </View>
   );
@@ -71,19 +72,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.sectionGap,
     paddingHorizontal: Spacing.screenPadding,
-    backgroundColor: Colors.primary,
   },
   brand: {
     alignItems: 'center',
     gap: Spacing.sectionGap,
   },
   title: {
-    color: Colors.cardSurface,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.bigNumber,
   },
   subtitle: {
-    color: Colors.mint,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     textAlign: 'center',

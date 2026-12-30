@@ -18,7 +18,7 @@ import {
   isValidCvDate,
 } from '@/features/profile/doctor';
 import { useCvBuilderStore } from '@/store/cv-builder';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type DateCorrections = {
   start: string;
@@ -27,6 +27,7 @@ type DateCorrections = {
 };
 
 export default function IssueScreen() {
+  const { colors } = useTheme();
   const { issueId } = useLocalSearchParams<{ issueId?: string }>();
   const profile = useCvBuilderStore((state) => state.profile);
   const updateProfile = useCvBuilderStore((state) => state.updateProfile);
@@ -55,7 +56,7 @@ export default function IssueScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Issue details" />
-        <AppText style={styles.bodyText}>This issue has already been fixed or could not be found.</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>This issue has already been fixed or could not be found.</AppText>
         <Button label="Back to CV Doctor" onPress={() => router.replace('/(doctor)/23-doctor')} />
       </OnboardingScreen>
     );
@@ -128,35 +129,35 @@ export default function IssueScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Issue details" />
       <StatusTag label="Needs a fix" status="error" />
-      <AppText style={styles.title}>{finding.title}</AppText>
-      <AppText style={styles.bodyText}>{finding.description}</AppText>
+      <AppText style={[styles.title, { color: colors.ink }]}>{finding.title}</AppText>
+      <AppText style={[styles.bodyText, { color: colors.mutedText }]}>{finding.description}</AppText>
 
       <Card>
-        <AppText style={styles.sectionTitle}>Where</AppText>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Where</AppText>
         {finding.kind === 'gpa-classification' ? (
           (() => {
             const edu = finding.roleIds[0] ? profile.education.find((e) => e.id === finding.roleIds[0]) : profile.education[0];
             return (
-              <AppText style={styles.bodyText} translate={false}>
+              <AppText style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>
                 {`${t('Education')} · ${t('GPA')}: ${edu?.gpa ?? ''}`}
               </AppText>
             );
           })()
         ) : finding.kind === 'mixed-date-formats' ? (
-          <AppText style={styles.bodyText}>
+          <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
             Experience dates use different formats. For example, 2023-07 and Jul 2023.
           </AppText>
         ) : (
           roles.map((role) => (
-            <AppText key={role.id} style={styles.bodyText} translate={false}>
+            <AppText key={role.id} style={[styles.bodyText, { color: colors.mutedText }]} translate={false}>
               {`${role.title || t('Experience')} ${t('at')} ${role.company || t('company')} (${role.start || t('No start')} ${t('to')} ${role.end || t('Present')})`}
             </AppText>
           ))
         )}
       </Card>
 
-      <Card style={styles.hint}>
-        <AppText style={styles.hintText}>{finding.summary}</AppText>
+      <Card style={[styles.hint, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+        <AppText style={[styles.hintText, { color: colors.darkTealText }]}>{finding.summary}</AppText>
       </Card>
 
       {finding.kind === 'invalid-dates' ? (
@@ -172,7 +173,7 @@ export default function IssueScreen() {
             value={dates.end}
           />
           {error ? (
-            <AppText accessibilityRole="alert" style={styles.error}>
+            <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
               {error}
             </AppText>
           ) : null}
@@ -191,7 +192,7 @@ export default function IssueScreen() {
             value={dates.laterStart}
           />
           {error ? (
-            <AppText accessibilityRole="alert" style={styles.error}>
+            <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
               {error}
             </AppText>
           ) : null}
@@ -209,26 +210,19 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   bodyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  hint: {
-    backgroundColor: Colors.mint,
-    borderColor: Colors.mint,
-  },
+  hint: {},
   hintText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -236,7 +230,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

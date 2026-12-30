@@ -8,7 +8,7 @@ import { getJobFitMatches, type JobFitMatch } from '@/features/jobfit/matching';
 import { useJobs, useProfile, useVault, useCvs } from '@/data/hooks';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { applyCvContent } from '@/features/cv/content';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const matchGroups: {
   title: string;
@@ -21,6 +21,7 @@ const matchGroups: {
 ];
 
 export default function GapReportScreen() {
+  const { colors } = useTheme();
   const { activeJob, updateJob } = useJobs();
   const { cvs } = useCvs();
   const posting = activeJob?.text ?? '';
@@ -56,7 +57,7 @@ export default function GapReportScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Match report" />
-        <AppText style={styles.bodyText}>Paste a job posting to see its evidence-backed match report.</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Paste a job posting to see its evidence-backed match report.</AppText>
         <Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />
       </OnboardingScreen>
     );
@@ -68,7 +69,7 @@ export default function GapReportScreen() {
 
       <Card>
         <View style={styles.groupHeader}>
-          <AppText style={styles.sectionTitle}>{activeJob?.title || 'Saved job'}</AppText>
+          <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{activeJob?.title || 'Saved job'}</AppText>
           <Button
             label={isEditing ? 'Cancel' : 'Edit job'}
             onPress={() => {
@@ -100,8 +101,8 @@ export default function GapReportScreen() {
       </Card>
 
       <Card>
-        <AppText style={styles.sectionTitle}>Select CV</AppText>
-        <AppText style={styles.bodyText}>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Select CV</AppText>
+        <AppText style={[styles.bodyText, { color: colors.mutedText }]}>
           {selectedCv ? `${t('Using CV:')} ${selectedCv.name}` : 'No CV selected'}
         </AppText>
         <View style={styles.cvPickerRow}>
@@ -111,53 +112,61 @@ export default function GapReportScreen() {
               <Pressable
                 key={cv.id}
                 onPress={() => setJobFitCvId(cv.id)}
-                style={[styles.cvChip, isSelected && styles.cvChipSelected]}>
-                <AppText style={[styles.cvChipText, isSelected && styles.cvChipTextSelected]}>
+                style={[
+                  styles.cvChip,
+                  { backgroundColor: colors.pageBackground, borderColor: colors.cardBorder },
+                  isSelected && { backgroundColor: colors.primary, borderColor: colors.primary },
+                ]}>
+                <AppText style={[
+                  styles.cvChipText,
+                  { color: colors.ink },
+                  isSelected && { color: colors.cardSurface, fontFamily: Fonts.family.bodySemibold },
+                ]}>
                   {cv.name}
                 </AppText>
               </Pressable>
             );
           })}
         </View>
-        <AppText style={styles.noteText}>
+        <AppText style={[styles.noteText, { color: colors.mutedText }]}>
           CVs share the same profile data, so match results do not differ across CVs.
         </AppText>
       </Card>
 
-      <AppText style={styles.bodyText}>Local keyword comparison · evidence shown for each word</AppText>
+      <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Local keyword comparison · evidence shown for each word</AppText>
       {matchGroups.map((group) => {
         const groupMatches = matches.filter((match) => match.strength === group.strength);
 
         return (
           <Card key={group.strength}>
             <View style={styles.groupHeader}>
-              <AppText style={styles.sectionTitle}>{group.title}</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{group.title}</AppText>
               <StatusTag label={`${groupMatches.length}`} status={group.status} />
             </View>
             {groupMatches.length ? (
               groupMatches.map((match) => (
                 <View key={match.keyword} style={styles.match}>
-                  <AppText style={styles.keyword} translate={false}>{match.keyword}</AppText>
+                  <AppText style={[styles.keyword, { color: colors.ink }]} translate={false}>{match.keyword}</AppText>
                   {match.evidence.length ? (
                     match.evidence.map((evidence) => (
-                      <AppText key={evidence} style={styles.evidence} translate={false}>
+                      <AppText key={evidence} style={[styles.evidence, { color: colors.mutedText }]} translate={false}>
                         {formatEvidence(evidence, t)}
                       </AppText>
                     ))
                   ) : (
-                    <AppText style={styles.evidence}>No matching evidence in your profile or verified vault.</AppText>
+                    <AppText style={[styles.evidence, { color: colors.mutedText }]}>No matching evidence in your profile or verified vault.</AppText>
                   )}
                 </View>
               ))
             ) : (
-              <AppText style={styles.evidence}>No keywords in this group.</AppText>
+              <AppText style={[styles.evidence, { color: colors.mutedText }]}>No keywords in this group.</AppText>
             )}
           </Card>
         );
       })}
       {!matches.length ? (
         <Card>
-          <AppText style={styles.evidence}>No keywords were found in this posting to compare.</AppText>
+          <AppText style={[styles.evidence, { color: colors.mutedText }]}>No keywords were found in this posting to compare.</AppText>
         </Card>
       ) : null}
       <Button label="See fit check" onPress={() => router.push('/(jobfit)/29-fit-check')} />
@@ -185,12 +194,10 @@ const styles = StyleSheet.create({
     gap: Spacing.medium,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   bodyText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -198,12 +205,10 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   keyword: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   evidence: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -224,25 +229,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.medium,
     paddingVertical: Spacing.small,
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.pageBackground,
     borderWidth: 1,
-    borderColor: Colors.cardBorder,
   },
-  cvChipSelected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
+  cvChipSelected: {},
   cvChipText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },
-  cvChipTextSelected: {
-    color: Colors.cardSurface,
-    fontFamily: Fonts.family.bodySemibold,
-  },
+  cvChipTextSelected: {},
   noteText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
     fontStyle: 'italic',

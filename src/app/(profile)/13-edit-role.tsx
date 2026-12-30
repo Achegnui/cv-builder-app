@@ -12,7 +12,7 @@ import {
 } from '@/features/profile/schemas';
 import { createProfileEntryId, type ExperienceRole } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const emptyRole: ExperienceForm = {
   title: '',
@@ -23,6 +23,7 @@ const emptyRole: ExperienceForm = {
 };
 
 export default function EditRoleScreen() {
+  const { colors } = useTheme();
   const { roleId } = useLocalSearchParams<{ roleId?: string }>();
   const { profile, addItem, updateItem } = useProfile();
   const role = roleId ? profile.experience.find((item) => item.id === roleId) : undefined;
@@ -39,7 +40,7 @@ export default function EditRoleScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Edit role" />
-        <AppText style={styles.description}>This role could not be found.</AppText>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>This role could not be found.</AppText>
         <Button label="Back to profile" onPress={() => router.replace('/(profile)/09-hub')} />
       </OnboardingScreen>
     );
@@ -111,7 +112,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

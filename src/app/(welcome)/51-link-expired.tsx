@@ -4,9 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 
 import { Button, Icon, OnboardingScreen } from '@/components';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function LinkExpiredScreen() {
+  const { colors } = useTheme();
   const t = useTranslate();
   const { email: routeEmail } = useLocalSearchParams<{ email?: string }>();
   const email = typeof routeEmail === 'string' ? routeEmail : '';
@@ -21,13 +22,13 @@ export default function LinkExpiredScreen() {
   return (
     <OnboardingScreen>
       <View style={styles.content}>
-        <View style={styles.iconBadge}>
-          <Icon icon={AlertTriangle} color={Colors.alertText} size={Spacing.iconSize * 2} />
+        <View style={[styles.iconBadge, { backgroundColor: colors.alertSurface }]}>
+          <Icon icon={AlertTriangle} color={colors.alertText} size={Spacing.iconSize * 2} />
         </View>
-        <AppText accessibilityRole="header" style={styles.title}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
           {t('This code has expired')}
         </AppText>
-        <AppText style={styles.description}>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>
           {t('Codes work once and only for a short time. Ask for a new one.')}
         </AppText>
         <View style={styles.actions}>
@@ -60,17 +61,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
-    backgroundColor: '#FDE8E8',
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
     textAlign: 'center',
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,

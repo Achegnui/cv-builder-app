@@ -7,9 +7,10 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, Icon, OnboardingScreen, ProfileAvatar, useTranslate } from '@/components';
 import { useSession, useAuthActions, useLanguage, useEntitlement } from '@/data/hooks';
 import type { Language } from '@/localization/messages';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function MeScreen() {
+  const { colors } = useTheme();
   const { user } = useSession();
   const { setHasSeenTour, logOut } = useAuthActions();
   const { language: savedLanguage, getLanguage, setLanguage: saveLanguage } = useLanguage();
@@ -55,10 +56,10 @@ export default function MeScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ProfileAvatar name={user?.name ?? ''} />
       <View style={styles.userDetails}>
-        <AppText accessibilityRole="header" style={styles.title}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
           {user?.name ?? 'Your profile'}
         </AppText>
-        <AppText style={styles.description}>{user?.email ?? ''}</AppText>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>{user?.email ?? ''}</AppText>
       </View>
       {(() => {
         const { isActive, expiresAt } = useEntitlement();
@@ -96,7 +97,7 @@ export default function MeScreen() {
         title="App tour"
       />
       {languageError ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {languageError}
         </AppText>
       ) : null}
@@ -105,8 +106,8 @@ export default function MeScreen() {
         accessibilityRole="button"
         onPress={() => setLogoutConfirmationOpen(true)}
         style={styles.logoutButton}>
-        <Icon icon={LogOut} color={Colors.primary} />
-        <AppText style={styles.logoutText}>Log out</AppText>
+        <Icon icon={LogOut} color={colors.primary} />
+        <AppText style={[styles.logoutText, { color: colors.primary }]}>Log out</AppText>
       </Pressable>
       <Modal
         accessibilityViewIsModal
@@ -114,9 +115,9 @@ export default function MeScreen() {
         onRequestClose={() => setLanguageOpen(false)}
         transparent
         visible={languageOpen}>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.modalCard}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               Language
             </AppText>
             {(['English', 'Français'] as const).map((option) => (
@@ -127,8 +128,8 @@ export default function MeScreen() {
                 key={option}
                 onPress={() => changeLanguage(option)}
                 style={styles.languageOption}>
-                <AppText style={styles.languageText}>{option}</AppText>
-                {language === option ? <AppText style={styles.selectedMark}>✓</AppText> : null}
+                <AppText style={[styles.languageText, { color: colors.ink }]}>{option}</AppText>
+                {language === option ? <AppText style={[styles.selectedMark, { color: colors.primary }]}>✓</AppText> : null}
               </Pressable>
             ))}
             <Button label="Cancel" onPress={() => setLanguageOpen(false)} variant="ghost" />
@@ -141,12 +142,12 @@ export default function MeScreen() {
         transparent
         visible={logoutConfirmationOpen}
         animationType="fade">
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
           <Card style={styles.modalCard}>
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>
+            <AppText accessibilityRole="header" style={[styles.sectionTitle, { color: colors.ink }]}>
               Log out?
             </AppText>
-            <AppText style={styles.description}>
+            <AppText style={[styles.description, { color: colors.mutedText }]}>
               You can log back in on this device with your account details.
             </AppText>
             <Button
@@ -178,6 +179,7 @@ function MenuRow({
   onPress: () => void;
   title: string;
 }) {
+  const { colors } = useTheme();
   const t = useTranslate();
 
   return (
@@ -185,12 +187,12 @@ function MenuRow({
       accessibilityLabel={`${t(title)}. ${t(description)}`}
       accessibilityRole="button"
       onPress={onPress}
-      style={styles.menuRow}>
+      style={[styles.menuRow, { backgroundColor: colors.cardSurface, borderColor: colors.cardBorder }]}>
       <View style={styles.menuCopy}>
-        <AppText style={styles.sectionTitle}>{title}</AppText>
-        <AppText style={styles.description}>{description}</AppText>
+        <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{title}</AppText>
+        <AppText style={[styles.description, { color: colors.mutedText }]}>{description}</AppText>
       </View>
-      <Icon icon={ChevronRight} color={Colors.mutedText} />
+      <Icon icon={ChevronRight} color={colors.mutedText} />
     </Pressable>
   );
 }
@@ -211,10 +213,8 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.avatarSize / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.mint,
   },
   initials: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.bigNumber,
   },
@@ -228,21 +228,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: Spacing.radiusPill,
     borderWidth: Spacing.hairline * 3,
-    borderColor: Colors.pageBackground,
-    backgroundColor: Colors.primary,
   },
   userDetails: {
     alignItems: 'center',
     gap: Spacing.extraSmall,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     textAlign: 'center',
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
@@ -254,7 +250,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sectionGap,
   },
   languageText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -266,16 +261,13 @@ const styles = StyleSheet.create({
     gap: Spacing.medium,
     padding: Spacing.sectionGap,
     borderWidth: Spacing.hairline,
-    borderColor: Colors.cardBorder,
     borderRadius: Spacing.radiusCard,
-    backgroundColor: Colors.cardSurface,
   },
   menuCopy: {
     flex: 1,
     gap: Spacing.extraSmall,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -288,12 +280,10 @@ const styles = StyleSheet.create({
     marginTop: Spacing.small,
   },
   logoutText: {
-    color: Colors.primary,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -301,13 +291,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: Spacing.screenPadding,
-    backgroundColor: Colors.overlay,
   },
   modalCard: {
     width: '100%',
   },
   selectedMark: {
-    color: Colors.primary,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },

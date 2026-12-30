@@ -7,9 +7,10 @@ import { AppText } from '@/components/app-text';
 import { AuthTextField, Button, OnboardingScreen, ScreenHeader } from '@/components';
 import { resetPasswordSchema, type ResetPasswordForm } from '@/features/auth/schemas';
 import { useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function ResetScreen() {
+  const { colors } = useTheme();
   const { requestPasswordReset } = useAuthActions();
   const { email: routeEmail } = useLocalSearchParams<{ email?: string }>();
   const prefillEmail = typeof routeEmail === 'string' ? routeEmail : '';
@@ -39,10 +40,10 @@ export default function ResetScreen() {
     <OnboardingScreen>
       <ScreenHeader onBack={() => router.back()} title="" />
       <View style={styles.intro}>
-        <AppText accessibilityRole="header" style={styles.title}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
           Reset your password
         </AppText>
-        <AppText style={styles.subtitle}>
+        <AppText style={[styles.subtitle, { color: colors.mutedText }]}>
           Enter your email and we will send you a 6-digit code.
         </AppText>
       </View>
@@ -67,7 +68,7 @@ export default function ResetScreen() {
       />
 
       {errors.root?.message ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errors.root.message}
         </AppText>
       ) : null}
@@ -97,13 +98,11 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.small,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
@@ -113,7 +112,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.large,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

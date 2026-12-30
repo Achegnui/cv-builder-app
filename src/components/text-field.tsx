@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { AppText, useTranslate } from '@/components/app-text';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 type TextFieldProps = Omit<TextInputProps, 'onChangeText' | 'value'> & {
   label: string;
@@ -11,6 +11,7 @@ type TextFieldProps = Omit<TextInputProps, 'onChangeText' | 'value'> & {
 
 export function TextField({ label, style, ...inputProps }: TextFieldProps) {
   const t = useTranslate();
+  const { colors } = useTheme();
   const placeholder = inputProps.placeholder ? t(inputProps.placeholder) : undefined;
   const accessibilityLabel = inputProps.accessibilityLabel
     ? t(inputProps.accessibilityLabel)
@@ -21,14 +22,14 @@ export function TextField({ label, style, ...inputProps }: TextFieldProps) {
 
   return (
     <View style={styles.container}>
-      <AppText style={styles.label}>{label}</AppText>
+      <AppText style={[styles.label, { color: colors.ink }]}>{label}</AppText>
       <TextInput
         {...inputProps}
         accessibilityHint={accessibilityHint}
         accessibilityLabel={accessibilityLabel}
         placeholder={placeholder}
-        placeholderTextColor={Colors.mutedText}
-        style={[styles.input, style]}
+        placeholderTextColor={colors.mutedText}
+        style={[styles.input, { borderColor: colors.inputBorder, backgroundColor: colors.cardSurface, color: colors.ink }, style]}
       />
     </View>
   );
@@ -39,7 +40,6 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   label: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.label,
   },
@@ -47,11 +47,9 @@ const styles = StyleSheet.create({
     minHeight: Spacing.inputHeight,
     paddingHorizontal: Spacing.sectionGap,
     borderWidth: Spacing.hairline,
-    borderColor: Colors.inputBorder,
     borderRadius: Spacing.radiusInput,
-    backgroundColor: Colors.cardSurface,
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
 });
+

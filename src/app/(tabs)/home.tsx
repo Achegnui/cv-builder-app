@@ -10,9 +10,10 @@ import { getJobFitMatches, getJobFitScore } from '@/features/jobfit/matching';
 import { getGreeting } from '@/lib/greeting';
 import { useCvBuilderStore } from '@/store/cv-builder';
 import { useCvs, useProfile, useVault, useJobs, useSession, useEntitlement } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 export default function DashboardScreen() {
+  const { colors } = useTheme();
   const healthRef = useAppTourTarget(0);
   const { cvs, loading, error, refetch } = useCvs();
   const cvsCount = cvs.length;
@@ -38,16 +39,16 @@ export default function DashboardScreen() {
     <DataState loading={loading || profileLoading} error={error || profileError} onRetry={() => { void refetch(); void profileRefetch(); }}>
       <OnboardingScreen>
       <View style={styles.heading}>
-        <AppText style={styles.greeting}>{getGreeting(userName, new Date())}</AppText>
-        <AppText style={styles.title}>Your CV health</AppText>
+        <AppText style={[styles.greeting, { color: colors.mutedText }]}>{getGreeting(userName, new Date())}</AppText>
+        <AppText style={[styles.title, { color: colors.ink }]}>Your CV health</AppText>
       </View>
 
       {isActive && daysLeft <= 7 ? (
         <Card>
           <View style={styles.healthRow}>
             <View style={styles.healthCopy}>
-              <AppText style={styles.sectionTitle}>Your pass expires soon</AppText>
-              <AppText style={styles.mutedText}>{`Active until ${expiryDate}`}</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Your pass expires soon</AppText>
+              <AppText style={[styles.mutedText, { color: colors.mutedText }]}>{`Active until ${expiryDate}`}</AppText>
             </View>
             <Button label="Renew" onPress={() => router.navigate('/(account)/33-pricing')} />
           </View>
@@ -63,15 +64,15 @@ export default function DashboardScreen() {
         <Card style={styles.healthCard}>
           <View style={styles.healthRow}>
             <View style={styles.healthCopy}>
-              <AppText style={styles.healthScore}>{healthScore}</AppText>
-              <AppText style={styles.mutedText}>out of 100. Tap to see why.</AppText>
+              <AppText style={[styles.healthScore, { color: colors.ink }]}>{healthScore}</AppText>
+              <AppText style={[styles.mutedText, { color: colors.mutedText }]}>out of 100. Tap to see why.</AppText>
             </View>
-            <Icon icon={ChevronRight} color={Colors.mutedText} />
+            <Icon icon={ChevronRight} color={colors.mutedText} />
           </View>
         </Card>
       </Pressable>
 
-      <AppText style={styles.sectionTitle}>{`${findings.length} issues to fix`}</AppText>
+      <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{`${findings.length} issues to fix`}</AppText>
       {findings.map((finding) => (
         <Pressable
           key={finding.id}
@@ -90,15 +91,15 @@ export default function DashboardScreen() {
                 styles.issueIndicator,
                 {
                   backgroundColor:
-                    finding.kind === 'mixed-date-formats' ? Colors.warningText : Colors.alertAccent,
+                    finding.kind === 'mixed-date-formats' ? colors.warningText : colors.alertAccent,
                 },
               ]}
             />
             <View style={styles.issueCopy}>
-              <AppText style={styles.sectionTitle}>{finding.title}</AppText>
-              <AppText style={styles.mutedText}>{finding.summary}</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{finding.title}</AppText>
+              <AppText style={[styles.mutedText, { color: colors.mutedText }]}>{finding.summary}</AppText>
             </View>
-            <Icon icon={ChevronRight} color={Colors.mutedText} />
+            <Icon icon={ChevronRight} color={colors.mutedText} />
           </Card>
         </Pressable>
       ))}
@@ -126,18 +127,18 @@ export default function DashboardScreen() {
         style={styles.actionPressable}>
         <Card style={styles.actionCard}>
           <View style={styles.actionRow}>
-            <Icon icon={Zap} color={Colors.primary} />
+            <Icon icon={Zap} color={colors.primary} />
             <View style={styles.actionCopy}>
-              <AppText style={styles.sectionTitle}>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>
                 {savedJob ? 'Compare with a job' : 'Paste a job posting'}
               </AppText>
-              <AppText style={styles.mutedText}>
+              <AppText style={[styles.mutedText, { color: colors.mutedText }]}>
                 {savedJob
                   ? `${savedJob.title}: ${score}% match (honest estimate)`
                   : 'See matches and gaps'}
               </AppText>
             </View>
-            <Icon icon={ChevronRight} color={Colors.mutedText} />
+            <Icon icon={ChevronRight} color={colors.mutedText} />
           </View>
         </Card>
       </Pressable>
@@ -146,17 +147,16 @@ export default function DashboardScreen() {
   );
 }
 
+
 const styles = StyleSheet.create({
   heading: {
     gap: Spacing.extraSmall,
   },
   greeting: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
   },
@@ -175,17 +175,14 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   healthScore: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.bigNumber,
   },
   mutedText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -224,3 +221,4 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
 });
+

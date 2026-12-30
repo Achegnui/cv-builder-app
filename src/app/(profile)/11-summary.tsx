@@ -9,11 +9,12 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { summarySchema, type SummaryForm } from '@/features/profile/schemas';
 import { useProfile, useVault } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { supabase } from '@/lib/supabase';
 import { useLanguageStore } from '@/store/language';
 
 export default function SummaryScreen() {
+  const { colors } = useTheme();
   const { profile, updateProfile } = useProfile();
   const summary = profile.summary;
   const { vaultFacts } = useVault();
@@ -122,7 +123,7 @@ export default function SummaryScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title={t('Summary')} />
-      <AppText style={styles.description}>{t('Two to three lines that say who you are and what you offer.')}</AppText>
+      <AppText style={[styles.description, { color: colors.mutedText }]}>{t('Two to three lines that say who you are and what you offer.')}</AppText>
       <ProfileFormField
         control={control}
         label={t('Your summary')}
@@ -131,21 +132,21 @@ export default function SummaryScreen() {
         placeholder={t('Write in your own words')}
       />
       {noticeMessage ? (
-        <Card style={styles.noticeCard}>
-          <AppText style={styles.noticeText}>{noticeMessage}</AppText>
+        <Card style={[styles.noticeCard, { backgroundColor: colors.alertSurface, borderColor: colors.alertSurface }]}>
+          <AppText style={[styles.noticeText, { color: colors.alertText }]}>{noticeMessage}</AppText>
         </Card>
       ) : null}
       {suggestion ? (
-        <Card style={styles.suggestionCard}>
-          <AppText style={styles.suggestionTitle}>{t('AI Suggestion')}</AppText>
-          <AppText style={styles.suggestionText} translate={false}>
+        <Card style={[styles.suggestionCard, { backgroundColor: colors.cardSurface, borderColor: colors.primary }]}>
+          <AppText style={[styles.suggestionTitle, { color: colors.primary }]}>{t('AI Suggestion')}</AppText>
+          <AppText style={[styles.suggestionText, { color: colors.ink }]} translate={false}>
             {suggestion.summary}
           </AppText>
           {suggestion.tips.length > 0 ? (
             <View style={styles.tipsContainer}>
-              <AppText style={styles.tipsTitle}>{t('Tips:')}</AppText>
+              <AppText style={[styles.tipsTitle, { color: colors.ink }]}>{t('Tips:')}</AppText>
               {suggestion.tips.map((tip, idx) => (
-                <AppText key={idx} style={styles.tipText} translate={false}>
+                <AppText key={idx} style={[styles.tipText, { color: colors.mutedText }]} translate={false}>
                   • {tip}
                 </AppText>
               ))}
@@ -167,9 +168,9 @@ export default function SummaryScreen() {
           </View>
         </Card>
       ) : null}
-      <Card style={styles.hint}>
-        <AppText style={styles.hintTitle}>{t('Need a starting point?')}</AppText>
-        <AppText style={styles.hintText}>{t('Use facts already in your vault. Review the draft before saving.')}</AppText>
+      <Card style={[styles.hint, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+        <AppText style={[styles.hintTitle, { color: colors.darkTealText }]}>{t('Need a starting point?')}</AppText>
+        <AppText style={[styles.hintText, { color: colors.darkTealText }]}>{t('Use facts already in your vault. Review the draft before saving.')}</AppText>
       </Card>
       <Button
         disabled={isGenerating}
@@ -177,7 +178,7 @@ export default function SummaryScreen() {
         onPress={() => void writeOrImproveWithAi()}
         variant="ghost"
       />
-      <AppText style={styles.aiNote}>{t('Your verified facts are sent to Google\'s AI to write the draft.')}</AppText>
+      <AppText style={[styles.aiNote, { color: colors.mutedText }]}>{t('Your verified facts are sent to Google\'s AI to write the draft.')}</AppText>
       <Button label={t('Save')} onPress={() => void save()} />
     </OnboardingScreen>
   );
@@ -188,51 +189,36 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
-  hint: {
-    backgroundColor: Colors.mint,
-    borderColor: Colors.mint,
-  },
+  hint: {},
   hintTitle: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   hintText: {
-    color: Colors.darkTealText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   aiNote: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
   },
-  noticeCard: {
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertSurface,
-  },
+  noticeCard: {},
   noticeText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
   suggestionCard: {
-    backgroundColor: Colors.cardSurface,
-    borderColor: Colors.primary,
     gap: Spacing.medium,
   },
   suggestionTitle: {
-    color: Colors.primary,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
   suggestionText: {
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
@@ -240,12 +226,10 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   tipsTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
   tipText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.small,
   },

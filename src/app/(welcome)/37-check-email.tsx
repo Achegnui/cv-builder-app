@@ -5,10 +5,11 @@ import { AppText, useTranslate } from '@/components/app-text';
 
 import { Button, OnboardingScreen, OtpInput, ScreenHeader } from '@/components';
 import { useAuthActions } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { useAuthStore } from '@/store/auth';
 
 export default function CheckEmailScreen() {
+  const { colors } = useTheme();
   const t = useTranslate();
   const { verifyOtp, requestPasswordReset } = useAuthActions();
   const setRecoveryInProgress = useAuthStore((state) => state.setRecoveryInProgress);
@@ -107,10 +108,10 @@ export default function CheckEmailScreen() {
     <OnboardingScreen>
       <ScreenHeader onBack={() => router.back()} title="" />
       <View style={styles.intro}>
-        <AppText accessibilityRole="header" style={styles.title}>
+        <AppText accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
           {t('Enter your reset code')}
         </AppText>
-        <AppText style={styles.subtitle}>
+        <AppText style={[styles.subtitle, { color: colors.mutedText }]}>
           {t('If an account exists for ')}
           {email}
           {t(', we sent a 6-digit code. It works for 10 minutes.')}
@@ -130,11 +131,11 @@ export default function CheckEmailScreen() {
       />
 
       {isLocked ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {t(`Too many attempts. Please wait ${lockoutSeconds} seconds.`)}
         </AppText>
       ) : errorMessage ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {errorMessage}
         </AppText>
       ) : null}
@@ -159,7 +160,7 @@ export default function CheckEmailScreen() {
 
       <View style={styles.actions}>
         {resendCooldown > 0 ? (
-          <AppText style={styles.resendText}>
+          <AppText style={[styles.resendText, { color: colors.mutedText }]}>
             {t(`Did not get it? Resend in ${resendCooldown} seconds`)}
           </AppText>
         ) : (
@@ -188,19 +189,16 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.medium,
   },
   title: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.screenTitle,
     lineHeight: Fonts.size.screenTitle + Spacing.small,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
     lineHeight: Fonts.size.body + Spacing.small,
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -212,7 +210,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   resendText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.label,
     textAlign: 'center',

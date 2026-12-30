@@ -4,12 +4,13 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { PASS_PRICE_XAF } from '@/config/pricing';
 import { fapshiPaymentProvider } from '@/features/payments/provider';
 import { localEntitlementRepo } from '@/data/repositories/entitlementRepo';
 
 export default function WaitingScreen() {
+  const { colors } = useTheme();
   const { reference, phone } = useLocalSearchParams<{ reference?: string; phone?: string }>();
   const [stillWaiting, setStillWaiting] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -80,36 +81,36 @@ export default function WaitingScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Approve on your phone" />
-      <AppText style={styles.subtitle}>
+      <AppText style={[styles.subtitle, { color: colors.mutedText }]}>
         {`We sent a payment request to your mobile money number ending in ${last4}.`}
       </AppText>
       <Card style={styles.stepsCard}>
         <View style={styles.stepRow}>
-          <View style={styles.stepBadge}>
-            <AppText style={styles.stepNumber}>1</AppText>
+          <View style={[styles.stepBadge, { backgroundColor: colors.primary }]}>
+            <AppText style={[styles.stepNumber, { color: colors.cardSurface }]}>1</AppText>
           </View>
-          <AppText style={styles.stepText}>Look for the prompt on your phone.</AppText>
+          <AppText style={[styles.stepText, { color: colors.ink }]}>Look for the prompt on your phone.</AppText>
         </View>
         <View style={styles.stepRow}>
-          <View style={styles.stepBadge}>
-            <AppText style={styles.stepNumber}>2</AppText>
+          <View style={[styles.stepBadge, { backgroundColor: colors.primary }]}>
+            <AppText style={[styles.stepNumber, { color: colors.cardSurface }]}>2</AppText>
           </View>
-          <AppText style={styles.stepText}>Enter your mobile money PIN to approve.</AppText>
+          <AppText style={[styles.stepText, { color: colors.ink }]}>Enter your mobile money PIN to approve.</AppText>
         </View>
         <View style={styles.stepRow}>
-          <View style={styles.stepBadge}>
-            <AppText style={styles.stepNumber}>3</AppText>
+          <View style={[styles.stepBadge, { backgroundColor: colors.primary }]}>
+            <AppText style={[styles.stepNumber, { color: colors.cardSurface }]}>3</AppText>
           </View>
-          <AppText style={styles.stepText}>Come back here. This screen updates itself.</AppText>
+          <AppText style={[styles.stepText, { color: colors.ink }]}>Come back here. This screen updates itself.</AppText>
         </View>
       </Card>
       <Card>
         <View style={styles.priceRow}>
-          <AppText style={styles.priceTitle}>30-day pass</AppText>
-          <AppText style={styles.priceValue}>{formattedPrice}</AppText>
+          <AppText style={[styles.priceTitle, { color: colors.ink }]}>30-day pass</AppText>
+          <AppText style={[styles.priceValue, { color: colors.ink }]}>{formattedPrice}</AppText>
         </View>
       </Card>
-      <AppText style={styles.waitingText}>
+      <AppText style={[styles.waitingText, { color: colors.mutedText }]}>
         {stillWaiting ? 'Still waiting' : 'Waiting for approval. Please do not close the app.'}
       </AppText>
       <View style={styles.actions}>
@@ -127,7 +128,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   subtitle: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.body,
   },
@@ -143,18 +143,15 @@ const styles = StyleSheet.create({
     width: Spacing.large,
     height: Spacing.large,
     borderRadius: Spacing.radiusPill,
-    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepNumber: {
-    color: Colors.cardSurface,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
   },
   stepText: {
     flex: 1,
-    color: Colors.ink,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
@@ -164,17 +161,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   priceTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   priceValue: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.body,
   },
   waitingText: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',

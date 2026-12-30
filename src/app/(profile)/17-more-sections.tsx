@@ -11,7 +11,7 @@ import {
   type MoreSectionsForm,
 } from '@/features/profile/schemas';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const sectionFields: { key: keyof MoreSectionsForm; label: string; placeholder: string }[] = [
   { key: 'certifications', label: 'Certifications', placeholder: 'One item per line' },
@@ -22,6 +22,7 @@ const sectionFields: { key: keyof MoreSectionsForm; label: string; placeholder: 
 ];
 
 export default function MoreSectionsScreen() {
+  const { colors } = useTheme();
   const { profile, updateProfile } = useProfile();
   const more = profile.more;
   const { control, handleSubmit, reset } = useForm<MoreSectionsForm>({
@@ -64,7 +65,7 @@ export default function MoreSectionsScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="More sections" />
-      <AppText style={styles.description}>Add only what helps this CV. Separate items with a comma or a new line.</AppText>
+      <AppText style={[styles.description, { color: colors.mutedText }]}>Add only what helps this CV. Separate items with a comma or a new line.</AppText>
       {sectionFields.map((field) => (
         <ProfileFormField
           control={control}
@@ -92,7 +93,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   description: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

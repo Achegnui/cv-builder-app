@@ -8,7 +8,7 @@ import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '
 import { educationSchema, type EducationForm } from '@/features/profile/schemas';
 import { createProfileEntryId, type EducationEntry } from '@/features/profile/types';
 import { useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 
 const emptyEducation: EducationForm = {
   degree: '',
@@ -22,6 +22,7 @@ const emptyEducation: EducationForm = {
 };
 
 export default function EditEducationScreen() {
+  const { colors } = useTheme();
   const { educationId } = useLocalSearchParams<{ educationId?: string }>();
   const { profile, addItem, updateItem } = useProfile();
   const education = educationId ? profile.education.find((item) => item.id === educationId) : undefined;
@@ -77,8 +78,8 @@ export default function EditEducationScreen() {
         </View>
       </View>
       <ProfileFormField control={control} label="Notes (optional)" multiline name="notes" placeholder="Relevant coursework, honours, etc." />
-      <Card style={styles.hint}>
-        <AppText style={styles.hintText}>Classification and GPA are separate fields so the two are never mixed up.</AppText>
+      <Card style={[styles.hint, { backgroundColor: colors.mint, borderColor: colors.mint }]}>
+        <AppText style={[styles.hintText, { color: colors.darkTealText }]}>Classification and GPA are separate fields so the two are never mixed up.</AppText>
       </Card>
       <Button label="Save education" onPress={() => void save()} />
     </OnboardingScreen>
@@ -102,7 +103,13 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.sectionGap },
   row: { flexDirection: 'row', gap: Spacing.medium },
   rowField: { flex: 1 },
-  hint: { backgroundColor: Colors.mint, borderColor: Colors.mint },
-  hintText: { color: Colors.darkTealText, fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
-  description: { color: Colors.mutedText, fontFamily: Fonts.family.body, fontSize: Fonts.size.bodySmall },
+  hint: {},
+  hintText: {
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
+  description: {
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.bodySmall,
+  },
 });

@@ -15,16 +15,16 @@ import {
 } from '@/components';
 import { getCvExportSettings, type CvStyle, type ExportSettings, useCvBuilderStore } from '@/store/cv-builder';
 import { useCv, useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
-
-const accents: { key: ExportSettings['accentColor']; color: string; label: string }[] = [
-  { key: 'teal', color: Colors.primary, label: 'Teal' },
-  { key: 'ink', color: Colors.ink, label: 'Ink' },
-  { key: 'orange', color: Colors.alertAccent, label: 'Orange' },
-  { key: 'plain', color: Colors.cardBorder, label: 'Plain' },
-];
+import { Fonts, Spacing, fontLibrary, useTheme } from '@/theme';
 
 export default function StyleScreen() {
+  const { colors } = useTheme();
+  const accents: { key: ExportSettings['accentColor']; color: string; label: string }[] = [
+    { key: 'teal', color: colors.primary, label: 'Teal' },
+    { key: 'ink', color: colors.ink, label: 'Ink' },
+    { key: 'orange', color: colors.alertAccent, label: 'Orange' },
+    { key: 'plain', color: colors.cardBorder, label: 'Plain' },
+  ];
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const globalSettings = useCvBuilderStore((state) => state.exportSettings);
   const { cv, updateCv } = useCv(cvId);
@@ -48,7 +48,7 @@ export default function StyleScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Style" />
-      <AppText style={styles.sectionTitle}>Paper size</AppText>
+      <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Paper size</AppText>
       <View style={styles.row}>
         {(['A4', 'Letter'] as const).map((paperSize) => (
           <Chip
@@ -59,7 +59,7 @@ export default function StyleScreen() {
           />
         ))}
       </View>
-      <AppText style={styles.sectionTitle}>Accent color</AppText>
+      <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Accent color</AppText>
       <View style={styles.row}>
         {accents.map(({ key, color, label }) => (
           <Pressable
@@ -73,14 +73,14 @@ export default function StyleScreen() {
             <View
               style={[
                 styles.colorDot,
-                { backgroundColor: color },
-                settings.accentColor === key && styles.selectedDot,
+                { backgroundColor: color, borderColor: colors.cardBorder },
+                settings.accentColor === key && { borderColor: colors.primary, borderWidth: Spacing.hairline * 2 },
               ]}
             />
           </Pressable>
         ))}
       </View>
-      <AppText style={styles.sectionTitle}>Spacing</AppText>
+      <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Spacing</AppText>
       <View style={styles.row}>
         {(['Compact', 'Comfortable'] as const).map((spacing) => (
           <Chip
@@ -103,20 +103,20 @@ export default function StyleScreen() {
         <Card>
           <View style={styles.settingRow}>
             <View style={styles.settingCopy}>
-              <AppText style={styles.settingTitle}>Font</AppText>
-              <AppText style={styles.settingDescription} translate={false}>
+              <AppText style={[styles.settingTitle, { color: colors.ink }]}>Font</AppText>
+              <AppText style={[styles.settingDescription, { color: colors.mutedText }]} translate={false}>
                 {fontSubtitle}
               </AppText>
             </View>
-            <Icon color={Colors.mutedText} icon={ChevronRight} />
+            <Icon color={colors.mutedText} icon={ChevronRight} />
           </View>
         </Card>
       </Pressable>
       <Card>
         <View style={styles.settingRow}>
           <View style={styles.settingCopy}>
-            <AppText style={styles.settingTitle}>Black-only export</AppText>
-            <AppText style={styles.settingDescription}>Plain print, no color</AppText>
+            <AppText style={[styles.settingTitle, { color: colors.ink }]}>Black-only export</AppText>
+            <AppText style={[styles.settingDescription, { color: colors.mutedText }]}>Plain print, no color</AppText>
           </View>
           <Chip
             label={settings.blackOnly ? 'On' : 'Off'}
@@ -128,8 +128,8 @@ export default function StyleScreen() {
       <Card>
         <View style={styles.settingRow}>
           <View style={styles.settingCopy}>
-            <AppText style={styles.settingTitle}>ATS-safe export</AppText>
-            <AppText style={styles.settingDescription}>Warn if font is not ATS-safe</AppText>
+            <AppText style={[styles.settingTitle, { color: colors.ink }]}>ATS-safe export</AppText>
+            <AppText style={[styles.settingDescription, { color: colors.mutedText }]}>Warn if font is not ATS-safe</AppText>
           </View>
           <Chip
             label={settings.atsSafeExport ? 'On' : 'Off'}
@@ -157,7 +157,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sectionGap,
   },
   sectionTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.heading,
     fontSize: Fonts.size.sectionTitle,
   },
@@ -179,11 +178,6 @@ const styles = StyleSheet.create({
     height: Spacing.large,
     borderRadius: Spacing.radiusPill,
     borderWidth: Spacing.hairline,
-    borderColor: Colors.cardBorder,
-  },
-  selectedDot: {
-    borderColor: Colors.primary,
-    borderWidth: Spacing.hairline * 2,
   },
   settingRow: {
     flexDirection: 'row',
@@ -196,12 +190,10 @@ const styles = StyleSheet.create({
     gap: Spacing.extraSmall,
   },
   settingTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   settingDescription: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },

@@ -18,7 +18,7 @@ import { createCvPdfHtml, hasFontLoadFailed } from '@/features/export/pdf';
 import { useLanguageStore } from '@/store/language';
 import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
 import { useCv, useProfile } from '@/data/hooks';
-import { Colors, Fonts, Spacing, fontLibrary } from '@/theme';
+import { Fonts, Spacing, fontLibrary, useTheme } from '@/theme';
 
 export function getPdfFileName(cvName?: string): string {
   const raw = cvName || 'cv';
@@ -34,6 +34,7 @@ export function getPdfFileName(cvName?: string): string {
 let rememberedDirectoryUri: string | null = null;
 
 export default function ExportScreen() {
+  const { colors } = useTheme();
   const { cvId } = useLocalSearchParams<{ cvId?: string }>();
   const { cv, updateCv } = useCv(cvId);
   const { profile } = useProfile();
@@ -199,9 +200,9 @@ export default function ExportScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title="Export" />
       {showAtsWarning ? (
-        <Card style={styles.warning}>
-          <AppText style={styles.warningTitle}>Font is not ATS-safe</AppText>
-          <AppText style={styles.warningText}>
+        <Card style={[styles.warning, { backgroundColor: colors.alertSurface, borderColor: colors.alertSurface }]}>
+          <AppText style={[styles.warningTitle, { color: colors.alertText }]}>Font is not ATS-safe</AppText>
+          <AppText style={[styles.warningText, { color: colors.alertText }]}>
             Selected font is not ATS-safe, but ATS-safe export is turned on.
           </AppText>
           <Button
@@ -212,9 +213,9 @@ export default function ExportScreen() {
         </Card>
       ) : null}
       {!hasPhone ? (
-        <Card style={styles.warning}>
-          <AppText style={styles.warningTitle}>1 placeholder left</AppText>
-          <AppText style={styles.warningText}>
+        <Card style={[styles.warning, { backgroundColor: colors.alertSurface, borderColor: colors.alertSurface }]}>
+          <AppText style={[styles.warningTitle, { color: colors.alertText }]}>1 placeholder left</AppText>
+          <AppText style={[styles.warningText, { color: colors.alertText }]}>
             Add your phone number in Personal info before exporting.
           </AppText>
           <Button
@@ -225,8 +226,8 @@ export default function ExportScreen() {
         </Card>
       ) : null}
       <Card>
-        <AppText style={styles.cvTitle}>{cv?.name ?? 'Your CV'}</AppText>
-        <AppText style={styles.cvDetails} translate={false}>
+        <AppText style={[styles.cvTitle, { color: colors.ink }]}>{cv?.name ?? 'Your CV'}</AppText>
+        <AppText style={[styles.cvDetails, { color: colors.mutedText }]} translate={false}>
           {`${t(cv?.regionId ?? settings.country)} ${t('format')}, ${t(settings.template)}, ${t(settings.paperSize)}`}
         </AppText>
       </Card>
@@ -262,26 +263,26 @@ export default function ExportScreen() {
         variant="ghost"
       />
       {settings.atsSafeExport ? (
-        <AppText style={styles.freeNote}>
+        <AppText style={[styles.freeNote, { color: colors.mutedText }]}>
           ATS-safe mode uses a simple layout. No tool can guarantee a particular employer's system will read it.
         </AppText>
       ) : null}
       {fontFailed ? (
-        <AppText style={styles.freeNote}>
+        <AppText style={[styles.freeNote, { color: colors.mutedText }]}>
           Font file could not be loaded. Fell back to Inter.
         </AppText>
       ) : null}
       {exportMessage ? (
-        <AppText accessibilityLiveRegion="polite" style={styles.freeNote}>
+        <AppText accessibilityLiveRegion="polite" style={[styles.freeNote, { color: colors.mutedText }]}>
           {exportMessage}
         </AppText>
       ) : null}
       {exportError ? (
-        <AppText accessibilityRole="alert" style={styles.error}>
+        <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {exportError}
         </AppText>
       ) : null}
-      <AppText style={styles.freeNote}>
+      <AppText style={[styles.freeNote, { color: colors.mutedText }]}>
         {settings.exportsUnlocked ? 'Exports are unlocked.' : 'Free exports carry a watermark.'}
       </AppText>
     </OnboardingScreen>
@@ -295,38 +296,29 @@ const styles = StyleSheet.create({
   actionRowContainer: {
     gap: Spacing.small,
   },
-  warning: {
-    backgroundColor: Colors.alertSurface,
-    borderColor: Colors.alertSurface,
-  },
+  warning: {},
   warningTitle: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.sectionTitle,
   },
   warningText: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   cvTitle: {
-    color: Colors.ink,
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.body,
   },
   cvDetails: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
   freeNote: {
-    color: Colors.mutedText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
   },
   error: {
-    color: Colors.alertText,
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
     textAlign: 'center',
