@@ -207,6 +207,21 @@ export default function CvDetailScreen() {
         onPress={() => router.navigate('/(profile)/09-hub')}
       />
       <ActionRow
+        description={t('Draft a tailored letter for a saved job')}
+        label={t('Cover letter')}
+        onPress={() =>
+          router.push({
+            pathname: '/(coach)/55-cover-letter-editor',
+            params: { cvId: cv.id },
+          } as any)
+        }
+      />
+      <ActionRow
+        description={t('View and manage saved cover letters')}
+        label={t('My cover letters')}
+        onPress={() => router.push('/(coach)/54-cover-letters' as any)}
+      />
+      <ActionRow
         description="PDF or Word"
         label="Preview and export"
         onPress={() =>
