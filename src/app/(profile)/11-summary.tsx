@@ -190,7 +190,7 @@ export default function SummaryScreen() {
         onPress={() => void writeOrImproveWithAi()}
         variant="ghost"
       />
-      <AppText style={[styles.aiNote, { color: colors.mutedText }]}>{t('Your verified facts are sent to Google\'s AI to write the draft.')}</AppText>
+      <AppText style={[styles.aiNote, { color: colors.mutedText }]}>{t('Your verified facts are sent to Google’s Gemini to write the draft.')}</AppText>
       <Button label={t('Save')} onPress={() => void save()} />
     </OnboardingScreen>
   );

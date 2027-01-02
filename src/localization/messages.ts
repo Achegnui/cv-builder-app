@@ -316,8 +316,8 @@ const frenchMessages: Record<string, string> = {
      'Use my facts': 'Utiliser mes faits',
    'Write with AI': 'Rédiger avec l’IA',
    'Writing…': 'Rédaction…',
-   'Your verified facts are sent to Google’s AI to write the draft.':
-     'Vos faits vérifiés sont envoyés à l’IA de Google pour rédiger le brouillon.',
+   'Your verified facts are sent to Google’s Gemini to write the draft.':
+     'Vos faits vérifiés sont envoyés à Gemini de Google pour rédiger le brouillon.',
    'AI draft limit reached. Please try again later.':
      'Limite de demandes d’IA atteinte. Veuillez réessayer plus tard.',
    'AI service is busy. Please try again.':
@@ -672,8 +672,8 @@ const frenchMessages: Record<string, string> = {
   'Your profile, CVs and vault facts, so you can edit them any time.':
     'Votre profil, vos CV et les faits du coffre, pour les modifier à tout moment.',
   'How AI uses your facts': 'Comment l’IA utilise vos faits',
-  'CV facts and cover letter inputs are sent only to Google’s AI when you request an AI draft or match. AI only uses facts you entered and marked as yours.':
-    'Les faits du CV et les informations des lettres de motivation sont envoyés uniquement à l’IA de Google lorsque vous demandez un brouillon IA ou une comparaison. L’IA utilise uniquement les faits que vous avez saisis et marqués comme vôtres.',
+  'All AI features use Google’s Gemini. CV facts and cover letter inputs are sent only when you request an AI draft or match. AI only uses facts you entered and marked as yours.':
+    'Toutes les fonctionnalités IA utilisent Gemini de Google. Les faits du CV et les informations des lettres de motivation sont envoyés uniquement lorsque vous demandez un brouillon IA ou une comparaison. L’IA utilise uniquement les faits que vous avez saisis et marqués comme vôtres.',
   'Your control': 'Vos choix',
   'Download or delete all your data from your account at any time.':
     'Téléchargez ou supprimez vos données depuis votre compte à tout moment.',

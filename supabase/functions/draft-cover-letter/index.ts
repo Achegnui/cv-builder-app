@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { AiError, generateJson, selectAiProvider } from '../_shared/ai.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,12 +20,13 @@ Never use em dashes. Keep the letter concise, natural and focused on fit.
 Use a plain three or four paragraph structure. Do not add mail headers or a signature unless supplied.`
 
 const SCHEMA = {
-  type: 'OBJECT',
+  type: 'object',
   properties: {
-    title: { type: 'STRING' },
-    body: { type: 'STRING' },
+    title: { type: 'string' },
+    body: { type: 'string' },
   },
   required: ['title', 'body'],
+  additionalProperties: false,
 }
 
 Deno.serve(async (req) => {
@@ -74,8 +76,12 @@ Deno.serve(async (req) => {
   if (!jobResult.data) return fail(404, 'job_not_found')
   if (!cvResult.data) return fail(404, 'cv_not_found')
 
-  const apiKey = Deno.env.get('GEMINI_API_KEY')
-  if (!apiKey) return fail(500, 'failed')
+  let selection
+  try {
+    selection = await selectAiProvider(db, user.id)
+  } catch (error) {
+    return fail(error instanceof AiError && error.code === 'config' ? 500 : 502, 'failed')
+  }
 
   const { data: allowed, error: quotaError } = await db.rpc('consume_plan_ai_quota', {
     p_user_id: user.id,
@@ -187,42 +193,20 @@ Deno.serve(async (req) => {
     items: filteredItems,
     verifiedFacts,
   }
-  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite'
-
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        signal: AbortSignal.timeout(45000),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
-          contents: [{
-            role: 'user',
-            parts: [{ text: `Language: ${language === 'fr' ? 'French' : 'English'}\n${JSON.stringify(source)}` }],
-          }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA },
-        }),
-      },
-    )
-    if (!res.ok) {
-      console.error('gemini_status', res.status)
-      return res.status === 429 ? fail(503, 'busy') : fail(502, 'failed')
-    }
-    const body = await res.json()
-    const out = JSON.parse(
-      (body.candidates?.[0]?.content?.parts ?? [])
-        .filter((part) => !part.thought)
-        .map((part) => part.text ?? '')
-        .join(''),
-    )
+    const out = await generateJson({
+      selection,
+      system: INSTRUCTIONS,
+      userText: `Language: ${language === 'fr' ? 'French' : 'English'}\n${JSON.stringify(source)}`,
+      schema: SCHEMA,
+      timeoutMs: 45000,
+    })
     const title = String(out.title ?? jobResult.data.title ?? 'Cover letter').trim().slice(0, 120)
     const bodyText = String(out.body ?? '').replace(/[\u2013\u2014]/g, '-').trim().slice(0, 6000)
     if (!title || !bodyText) return fail(502, 'failed')
     return reply(200, { ok: true, title, body: bodyText })
-  } catch {
-    console.error('cover_letter_failed')
+  } catch (error) {
+    if (error instanceof AiError && error.code === 'busy') return fail(503, 'busy')
     return fail(502, 'failed')
   }
 })
