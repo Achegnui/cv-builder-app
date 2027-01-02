@@ -12,6 +12,7 @@ import { localSettingsRepo } from '../repositories/settingsRepo';
 import { localImportRepo } from '../repositories/importRepo';
 import { localEntitlementRepo } from '../repositories/entitlementRepo';
 import { localCoverLetterRepo } from '../repositories/coverLetterRepo';
+import { cvShareRepo, type CvShare } from '../repositories/cvShareRepo';
 
 export function useSession() {
   const user = useAuthStore((state) => state.user);
@@ -344,5 +345,37 @@ export function useCoverLetters() {
     createCoverLetter: localCoverLetterRepo.createCoverLetter,
     updateCoverLetter: localCoverLetterRepo.updateCoverLetter,
     deleteCoverLetter: localCoverLetterRepo.deleteCoverLetter,
+  };
+}
+
+export function useCvShare(cvId?: string) {
+  const [share, setShare] = useState<CvShare | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = async () => {
+    if (!cvId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setShare(await cvShareRepo.getOrCreateShare(cvId));
+    } catch (err: any) {
+      setError(err?.message || 'Could not load share link.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void refetch();
+  }, [cvId]);
+
+  return {
+    share,
+    loading,
+    error,
+    refetch,
+    updateShare: cvShareRepo.updateShare,
+    newShare: cvShareRepo.newShare,
   };
 }

@@ -38,7 +38,7 @@ export default function PricingScreen() {
           <AppText style={[styles.description, { color: colors.mutedText }]}>Claude writing — Coming soon</AppText>
           <AppText style={[styles.description, { color: colors.mutedText }]}>Cover letters</AppText>
           <AppText style={[styles.description, { color: colors.mutedText }]}>Word export — Coming soon</AppText>
-          <AppText style={[styles.description, { color: colors.mutedText }]}>Share link — Coming soon</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Share link</AppText>
         </Card>
       </View>
       <View style={styles.durationRow}>
