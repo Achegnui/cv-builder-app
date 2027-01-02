@@ -71,4 +71,5 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Added Import review editing (screen 45) for extracted items (text, value, unit) with live count and omission of emptied items; Vault fact editing (screens 25 & 26) via Add Fact with unverified reset on change while keeping switch/delete functional; Status bar dark mode visibility fix via `<StatusBar style="dark" />` in root layout; and robust back navigation fallback and flow replacement.
 - Added a job tracker built on saved_jobs with company, application status, applied/follow-up dates, and notes. The tracker stays outside the five-tab bottom navigation and links from Dashboard and match screens; setting Applied fills applied_on today when empty. Migration: `20261230000000_job_tracker.sql`. No notifications or database deployment were added.
+- Added Pro-only CV share links for CV detail, including server RLS/token entitlement rules, the public `get-shared-cv` Edge Function, QR sharing, email/phone visibility switches, and English/French copy. Share link moved from Coming soon to the Pro pricing feature list.
 

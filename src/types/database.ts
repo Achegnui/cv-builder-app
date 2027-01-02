@@ -39,6 +39,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      cv_shares: {
+        Row: {
+          created_at: string
+          cv_id: string
+          enabled: boolean
+          id: string
+          show_email: boolean
+          show_phone: boolean
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          cv_id: string
+          enabled?: boolean
+          id?: string
+          show_email?: boolean
+          show_phone?: boolean
+          token?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          cv_id?: string
+          enabled?: boolean
+          id?: string
+          show_email?: boolean
+          show_phone?: boolean
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cover_letters: {
         Row: {
           body: string

@@ -202,6 +202,13 @@ export default function CvDetailScreen() {
         }
       />
       <ActionRow
+        description={t('Create a public link for this CV')}
+        label={t('Share link')}
+        onPress={() =>
+          router.push(`/cv/share/${cv.id}` as any)
+        }
+      />
+      <ActionRow
         description={t('Edit profile information')}
         label={t('Edit')}
         onPress={() => router.navigate('/(profile)/09-hub')}

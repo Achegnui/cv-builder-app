@@ -1,2 +1,5 @@
 [functions.delete-account]
 verify_jwt = false
+
+[functions.get-shared-cv]
+verify_jwt = false
