@@ -69,7 +69,7 @@ export default function MeScreen() {
           <MenuRow
             description={passDescription}
             onPress={() => router.push('/(account)/33-pricing')}
-            title="30-day pass"
+            title="Pro plan"
           />
         );
       })()}

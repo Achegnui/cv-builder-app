@@ -70,11 +70,6 @@ export default function ExportScreen() {
       return;
     }
 
-    if (!settings.exportsUnlocked) {
-      router.push('/(account)/33-pricing');
-      return;
-    }
-
     setIsExporting(true);
     setExportMessage('');
     setExportError('');
@@ -288,7 +283,7 @@ export default function ExportScreen() {
         </AppText>
       ) : null}
       <AppText style={[styles.freeNote, { color: colors.mutedText }]}>
-        {settings.exportsUnlocked ? 'Exports are unlocked.' : 'Free exports carry a watermark.'}
+        {settings.exportsUnlocked ? 'Exports are unlocked.' : 'Free PDFs include a small “Made with CV Builder” footer.'}
       </AppText>
     </OnboardingScreen>
   );

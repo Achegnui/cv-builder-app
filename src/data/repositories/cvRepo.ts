@@ -114,6 +114,10 @@ export const localCvRepo: CvRepo = {
     } as any);
 
     if (error) {
+      const errorText = `${error.message || ''} ${error.details || ''} ${error.hint || ''}`.toLowerCase();
+      if (errorText.includes('cv_limit')) {
+        throw new Error('cv_limit');
+      }
       throw new Error('No connection. Try again.');
     }
 
@@ -207,6 +211,10 @@ export const localCvRepo: CvRepo = {
 
     const { error } = await supabase.from('cvs').insert(dbPayload as any);
     if (error) {
+      const errorText = `${error.message || ''} ${error.details || ''} ${error.hint || ''}`.toLowerCase();
+      if (errorText.includes('cv_limit')) {
+        throw new Error('cv_limit');
+      }
       throw new Error('No connection. Try again.');
     }
 

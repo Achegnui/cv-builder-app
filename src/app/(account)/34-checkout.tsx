@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
@@ -6,6 +6,7 @@ import { AppText } from '@/components/app-text';
 import { Button, Card, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
 import { Fonts, Spacing, useTheme } from '@/theme';
 import { fapshiPaymentProvider } from '@/features/payments/provider';
+import { getProPlan, type ProPlanId } from '@/config/pricing';
 
 type PaymentMethod = 'Mobile money' | 'Card';
 
@@ -25,15 +26,18 @@ export default function CheckoutScreen() {
   const [loading, setLoading] = useState(false);
   const [errorText, setErrorText] = useState('');
   const t = useTranslate();
+  const { plan } = useLocalSearchParams<{ plan?: string }>();
+  const selectedPlan = getProPlan(plan);
+  const planId = (plan === 'pro90' ? 'pro90' : 'pro30') as ProPlanId;
 
   const handleStartPayment = async () => {
     setErrorText('');
     setLoading(true);
     try {
-      const { reference } = await fapshiPaymentProvider.startPayment({ phone: mobileNumber });
+      const { reference } = await fapshiPaymentProvider.startPayment({ phone: mobileNumber, plan: planId });
       router.replace({
         pathname: '/(account)/52-waiting' as any,
-        params: { reference, phone: mobileNumber },
+        params: { reference, phone: mobileNumber, plan: planId },
       });
     } catch (err: any) {
       const code = err?.message || 'failed';
@@ -48,8 +52,8 @@ export default function CheckoutScreen() {
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader
         onBack={() => router.back()}
-        subtitle="One-time pass: US$4.99 (demo)"
-        title="Pay"
+        subtitle={`Pro ${selectedPlan.days} days — ${selectedPlan.priceXaf.toLocaleString()} XAF`}
+        title={`Checkout — ${planId}`}
       />
       {(['Mobile money', 'Card'] as const).map((method) => {
         const selected = paymentMethod === method;
@@ -85,6 +89,7 @@ export default function CheckoutScreen() {
       ) : null}
       <View style={styles.actions}>
         <AppText style={[styles.disclaimer, { color: colors.mutedText }]}>Demo checkout only. No payment will be processed.</AppText>
+        <AppText style={[styles.disclaimer, { color: colors.mutedText }]}>No automatic renewal. This Pro pass ends on its own.</AppText>
         <Button disabled={loading} label="Complete demo checkout" onPress={handleStartPayment} />
       </View>
     </OnboardingScreen>

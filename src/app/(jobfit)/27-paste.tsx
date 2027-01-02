@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { AppText } from '@/components/app-text';
 
-import { Button, OnboardingScreen, ScreenHeader, TextField } from '@/components';
+import { Button, LimitNotice, OnboardingScreen, ScreenHeader, TextField } from '@/components';
 import { getInitialCvText } from '@/features/jobfit/matching';
 import { useJobs, useProfile } from '@/data/hooks';
 import { Fonts, Spacing, useTheme } from '@/theme';
@@ -15,6 +15,7 @@ export default function PasteScreen() {
   const savedPosting = activeJob?.text ?? '';
   const [postingDraft, setPostingDraft] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [limitReached, setLimitReached] = useState(false);
   const posting = postingDraft ?? savedPosting;
 
   const analyze = async () => {
@@ -23,9 +24,18 @@ export default function PasteScreen() {
       return;
     }
 
-    await saveJob(posting.trim());
-    await startJobFit(posting.trim(), getInitialCvText(profile));
-    router.push('/(jobfit)/28-gap-report');
+    setLimitReached(false);
+    try {
+      await saveJob(posting.trim());
+      await startJobFit(posting.trim(), getInitialCvText(profile));
+      router.push('/(jobfit)/28-gap-report');
+    } catch (err) {
+      if (err instanceof Error && err.message === 'job_limit') {
+        setLimitReached(true);
+      } else {
+        setError(err instanceof Error ? err.message : 'Could not save the job. Please try again.');
+      }
+    }
   };
 
   return (
@@ -50,6 +60,9 @@ export default function PasteScreen() {
         <AppText accessibilityRole="alert" style={[styles.error, { color: colors.alertText }]}>
           {error}
         </AppText>
+      ) : null}
+      {limitReached ? (
+        <LimitNotice message="You have reached the Free plan limit for saved jobs. Upgrade to save more jobs." />
       ) : null}
       <Button label="Analyze match" onPress={analyze} />
     </OnboardingScreen>

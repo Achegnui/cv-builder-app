@@ -12,6 +12,7 @@ export { ErrorState } from './error-state';
 export { ExportPreview } from './export-preview';
 export { Icon } from './icon';
 export { LoadingState } from './loading-state';
+export { LimitNotice } from './limit-notice';
 export { OnboardingScreen } from './onboarding-screen';
 export { OtpInput } from './otp-input';
 

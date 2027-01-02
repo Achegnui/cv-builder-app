@@ -86,6 +86,10 @@ export const localJobRepo: JobRepo = {
 
     const { error: insertError } = await supabase.from('saved_jobs').insert(dbPayload);
     if (insertError) {
+      const errorText = `${insertError.message || ''} ${insertError.details || ''} ${insertError.hint || ''}`.toLowerCase();
+      if (errorText.includes('job_limit')) {
+        throw new Error('job_limit');
+      }
       throw new Error('No connection. Try again.');
     }
 

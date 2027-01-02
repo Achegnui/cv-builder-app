@@ -64,10 +64,9 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get('GEMINI_API_KEY')
   if (!apiKey) return fail(500, 'failed')
 
-  const { data: allowed, error: quotaError } = await db.rpc('consume_ai_quota', {
+  const { data: allowed, error: quotaError } = await db.rpc('consume_plan_ai_quota', {
     p_user_id: user.id,
     p_kind: 'summary_draft',
-    p_limit: 10,
   })
   if (quotaError) return fail(500, 'failed')
   if (!allowed) return fail(429, 'limit_reached')

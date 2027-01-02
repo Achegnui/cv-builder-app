@@ -167,7 +167,7 @@ export function createCvPdfHtml(
   const projectsSection = projectContent
     ? `<section><h2>${t('Projects')}</h2>${projectContent}</section>`
     : '';
-  const showWatermark = !settings.exportsUnlocked;
+  const showFreeFooter = !settings.exportsUnlocked;
   const languageCode = language === 'Français' ? 'fr' : 'en';
   const paperSize = settings.paperSize === 'A4' ? 'A4' : 'Letter';
   const nameFontSize = Fonts.size.screenTitle;
@@ -215,7 +215,7 @@ export function createCvPdfHtml(
     <title>${fullName}</title>
     <style>
       ${fontFaceCss}
-      @page { size: ${paperSize}; margin: ${pagePadding}px; }
+      @page { size: ${paperSize}; margin: ${pagePadding}px; margin-bottom: ${Spacing.extraLarge}px; }
       * { box-sizing: border-box; }
       body {
         color: ${Colors.ink};
@@ -223,6 +223,7 @@ export function createCvPdfHtml(
         font-size: ${bodyFontSize}px;
         line-height: 1.45;
         margin: 0;
+        padding-bottom: ${Spacing.extraLarge}px;
       }
       header { border-bottom: 2px solid ${accent}; margin-bottom: ${sectionGap}px; padding-bottom: ${sectionGap / 2}px; }
       h1 { color: ${accent}; font-family: '${Fonts.family.heading}', Arial, sans-serif; font-size: ${nameFontSize}px; margin: 0 0 4px; }
@@ -239,17 +240,22 @@ export function createCvPdfHtml(
       .template-academic header { text-align: center; }
       .template-academic h2 { text-transform: none; }
       .spacing-compact article { margin-bottom: ${Spacing.small}px; }
-      .watermark {
-        color: ${Colors.mutedText};
-        font-family: '${Fonts.family.heading}', Arial, sans-serif;
-        font-size: ${Fonts.size.screenTitle}px;
+      .free-footer {
+        align-items: center;
+        bottom: 0;
+        display: flex;
+        height: ${Spacing.large}px;
+        justify-content: center;
         left: 0;
-        opacity: 0.18;
         position: fixed;
         right: 0;
-        text-align: center;
-        top: 48%;
-        transform: rotate(-24deg);
+        z-index: 10;
+      }
+      .free-footer-label {
+        color: ${Colors.mutedText};
+        font-family: '${Fonts.family.body}', Arial, sans-serif;
+        font-size: ${Fonts.size.small}px;
+        margin-left: ${Spacing.extraSmall}px;
       }
     </style>
   </head>
@@ -265,7 +271,16 @@ export function createCvPdfHtml(
     ${skillsSection}
     ${projectsSection}
     ${moreSections}
-    ${showWatermark ? `<div class="watermark">${t('CV BUILDER - FREE')}</div>` : ''}
+    ${showFreeFooter ? `
+      <div class="free-footer">
+        <svg width="${Spacing.medium}px" height="${Spacing.medium}px" viewBox="0 0 16 16" role="img" aria-label="CV Builder">
+          <rect x="2" y="1" width="12" height="14" rx="2" fill="${Colors.primary}" />
+          <path d="M5 4h6M5 7h6" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" />
+          <circle cx="11" cy="12" r="3" fill="${Colors.alertAccent}" />
+          <path d="M9.5 12l1 1 2-2" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="free-footer-label">${t('Made with CV Builder')}</span>
+      </div>` : ''}
   </body>
 </html>`;
 }

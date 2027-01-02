@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { AppText, useTranslate } from '@/components/app-text';
 import type { CvProfile } from '@/features/profile/types';
 import type { Cv, ExportSettings } from '@/store/cv-builder';
@@ -139,8 +140,14 @@ export function ExportPreview({
         translate={false}
       />
       {showWatermark ? (
-        <View pointerEvents="none" style={styles.watermark}>
-          <AppText style={styles.watermarkText}>CV BUILDER - FREE</AppText>
+        <View pointerEvents="none" style={styles.freeFooter}>
+          <Svg width={Spacing.medium} height={Spacing.medium} viewBox="0 0 16 16" accessibilityLabel="CV Builder">
+            <Rect x="2" y="1" width="12" height="14" rx="2" fill={Colors.primary} />
+            <Path d="M5 4h6M5 7h6" stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" />
+            <Circle cx="11" cy="12" r="3" fill={Colors.alertAccent} />
+            <Path d="M9.5 12l1 1 2-2" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+          <AppText style={styles.freeFooterText}>{t('Made with CV Builder')}</AppText>
         </View>
       ) : null}
     </View>
@@ -284,18 +291,19 @@ const styles = StyleSheet.create({
   shortLine: {
     width: '72%',
   },
-  watermark: {
+  freeFooter: {
     position: 'absolute',
-    top: '56%',
+    bottom: Spacing.medium,
     left: Spacing.medium,
     right: Spacing.medium,
+    flexDirection: 'row',
     alignItems: 'center',
-    transform: [{ rotate: '-22deg' }],
+    justifyContent: 'center',
+    gap: Spacing.extraSmall,
   },
-  watermarkText: {
+  freeFooterText: {
     color: Colors.mutedText,
-    fontFamily: Fonts.family.heading,
-    fontSize: Fonts.size.sectionTitle,
-    opacity: 0.55,
+    fontFamily: Fonts.family.body,
+    fontSize: Fonts.size.small,
   },
 });

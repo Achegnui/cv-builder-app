@@ -46,7 +46,7 @@ describe('createCvPdfHtml', () => {
     expect(html).not.toContain('CV BUILDER - FREE');
   });
 
-  it('localizes document headings and adds a watermark when exports are locked', () => {
+  it('localizes document headings and adds a footer when exports are locked', () => {
     const html = createCvPdfHtml(
       { ...emptyProfile, summary: 'A user-authored summary.' },
       { ...settings, country: 'German', exportsUnlocked: false },
@@ -56,7 +56,7 @@ describe('createCvPdfHtml', () => {
     expect(html).toContain('<html lang="fr">');
     expect(html).toContain('<h2>Résumé</h2>');
     expect(html).toContain('A user-authored summary.');
-    expect(html).toContain('CV BUILDER - GRATUIT');
+    expect(html).toContain('Créé avec CV Builder');
     expect(html).toContain('La photo et la date de naissance');
   });
 });

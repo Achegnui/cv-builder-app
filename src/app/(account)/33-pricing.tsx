@@ -1,41 +1,76 @@
 import { router } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { Fonts, Spacing, useTheme } from '@/theme';
 
-import { PASS_PRICE_XAF } from '@/config/pricing';
+import { PRO_PLANS, getProPlan, type ProPlanId } from '@/config/pricing';
 import { useEntitlement } from '@/data/hooks';
 
 export default function PricingScreen() {
   const { colors } = useTheme();
-  const formattedPrice = `${PASS_PRICE_XAF.toLocaleString()} XAF`;
   const { isActive, expiresAt } = useEntitlement();
   const expiryDate = expiresAt ? new Date(expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : null;
+  const [selectedPlan, setSelectedPlan] = useState<ProPlanId>('pro30');
+  const activePlan = getProPlan(selectedPlan);
 
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader
         onBack={() => router.back()}
-        subtitle="Pay once for 30 days. It ends on its own. No automatic renewal."
-        title="30-day pass"
+        subtitle="Choose Free or Pro. Pro passes end on their own. No automatic renewal."
+        title="Plans"
       />
-      <Card style={[styles.featured, { borderColor: colors.primary }]}>
-        <AppText style={[styles.badge, { backgroundColor: colors.mint, color: colors.darkTealText }]}>30-day pass</AppText>
-        <AppText style={[styles.price, { color: colors.ink }]} translate={false}>{formattedPrice}</AppText>
-        <AppText style={[styles.description, { color: colors.mutedText }]}>PDF exports with no watermark</AppText>
-        <AppText style={[styles.description, { color: colors.mutedText }]}>We remind you 7 days before it ends</AppText>
-        {isActive && expiryDate ? (
-          <AppText style={[styles.activeText, { color: colors.darkTealText }]}>{`Pass active until ${expiryDate}`}</AppText>
-        ) : null}
-      </Card>
-      <Card>
-        <AppText style={[styles.freeTitle, { color: colors.ink }]}>Free</AppText>
-        <AppText style={[styles.description, { color: colors.mutedText }]}>Build and preview. Exports have a watermark.</AppText>
-      </Card>
+      <View style={styles.plansRow}>
+        <Card style={styles.planCard}>
+          <AppText style={[styles.planTitle, { color: colors.ink }]}>Free</AppText>
+          <AppText style={[styles.planPrice, { color: colors.ink }]}>0 XAF</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Build CVs and save jobs</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Free PDF footer</AppText>
+        </Card>
+        <Card style={[styles.planCard, { borderColor: colors.primary }]}>
+          <AppText style={[styles.planTitle, { color: colors.ink }]}>Pro</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>No watermark</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Unlimited CVs and saved jobs</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>More AI use</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Claude writing — Coming soon</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Cover letters — Coming soon</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Word export — Coming soon</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Share link — Coming soon</AppText>
+        </Card>
+      </View>
+      <View style={styles.durationRow}>
+        {PRO_PLANS.map((plan) => {
+          const selected = selectedPlan === plan.id;
+          return (
+            <Pressable
+              key={plan.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              onPress={() => setSelectedPlan(plan.id)}
+              style={[
+                styles.durationOption,
+                { borderColor: colors.cardBorder, backgroundColor: colors.cardSurface },
+                selected && { borderColor: colors.primary, borderWidth: Spacing.hairline * 2 },
+              ]}>
+              <AppText style={[styles.durationTitle, { color: colors.ink }]}>{`${plan.days} days`}</AppText>
+              <AppText style={[styles.description, { color: colors.mutedText }]} translate={false}>
+                {`${plan.priceXaf.toLocaleString()} XAF`}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+      {isActive && expiryDate ? (
+        <AppText style={[styles.activeText, { color: colors.darkTealText }]}>{`Pro active until ${expiryDate}`}</AppText>
+      ) : null}
       {!isActive ? (
-        <Button label="Get a 30-day pass" onPress={() => router.push('/(account)/34-checkout')} />
+        <Button
+          label={`Get Pro - ${activePlan.days} days`}
+          onPress={() => router.push({ pathname: '/(account)/34-checkout', params: { plan: activePlan.id } })}
+        />
       ) : null}
     </OnboardingScreen>
   );
@@ -45,32 +80,46 @@ const styles = StyleSheet.create({
   content: {
     gap: Spacing.sectionGap,
   },
-  featured: {
-    borderWidth: Spacing.hairline * 2,
+  plansRow: {
+    flexDirection: 'row',
+    gap: Spacing.medium,
   },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.medium,
-    paddingVertical: Spacing.small,
-    borderRadius: Spacing.radiusPill,
-    fontFamily: Fonts.family.bodySemibold,
-    fontSize: Fonts.size.bodySmall,
+  planCard: {
+    flex: 1,
+    gap: Spacing.extraSmall,
   },
-  price: {
+  planTitle: {
     fontFamily: Fonts.family.heading,
-    fontSize: Fonts.size.bigNumber,
+    fontSize: Fonts.size.sectionTitle,
+  },
+  planPrice: {
+    fontFamily: Fonts.family.heading,
+    fontSize: Fonts.size.sectionTitle,
   },
   description: {
     fontFamily: Fonts.family.body,
     fontSize: Fonts.size.bodySmall,
   },
+  durationRow: {
+    flexDirection: 'row',
+    gap: Spacing.medium,
+  },
+  durationOption: {
+    flex: 1,
+    minHeight: Spacing.touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.medium,
+    paddingVertical: Spacing.small,
+    borderRadius: Spacing.radiusCard,
+    borderWidth: Spacing.hairline,
+  },
+  durationTitle: {
+    fontFamily: Fonts.family.bodySemibold,
+    fontSize: Fonts.size.body,
+  },
   activeText: {
     fontFamily: Fonts.family.bodySemibold,
     fontSize: Fonts.size.bodySmall,
     marginTop: Spacing.extraSmall,
-  },
-  freeTitle: {
-    fontFamily: Fonts.family.bodySemibold,
-    fontSize: Fonts.size.sectionTitle,
   },
 });

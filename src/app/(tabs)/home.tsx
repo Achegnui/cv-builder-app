@@ -47,7 +47,7 @@ export default function DashboardScreen() {
         <Card>
           <View style={styles.healthRow}>
             <View style={styles.healthCopy}>
-              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Your pass expires soon</AppText>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>Your Pro plan expires soon</AppText>
               <AppText style={[styles.mutedText, { color: colors.mutedText }]}>{`Active until ${expiryDate}`}</AppText>
             </View>
             <Button label="Renew" onPress={() => router.navigate('/(account)/33-pricing')} />

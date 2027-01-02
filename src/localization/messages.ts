@@ -472,6 +472,37 @@ const frenchMessages: Record<string, string> = {
   'Keep the key situation, action, and outcome; remove extra detail.':
     'Gardez la situation, les actions et le résultat essentiels ; retirez les détails superflus.',
   'Fair pricing': 'Tarification équitable',
+  'Plans': 'Forfaits',
+  'Choose Free or Pro. Pro passes end on their own. No automatic renewal.':
+    'Choisissez Gratuit ou Pro. Les pass Pro prennent fin seuls. Aucun renouvellement automatique.',
+  '0 XAF': '0 XAF',
+  'Build CVs and save jobs': 'Créer des CV et enregistrer des offres',
+  'Free PDF footer': 'Pied de page PDF Gratuit',
+  'No watermark': 'Sans filigrane',
+  'No automatic renewal. This Pro pass ends on its own.':
+    'Aucun renouvellement automatique. Ce pass Pro prend fin seul.',
+  'Unlimited CVs and saved jobs': 'CV illimités et offres enregistrées',
+  'More AI use': 'Utilisation accrue de l’IA',
+  'Claude writing — Coming soon': 'Rédaction avec Claude — bientôt disponible',
+  'Cover letters — Coming soon': 'Lettres de motivation — bientôt disponible',
+  'Word export — Coming soon': 'Export Word — bientôt disponible',
+  'Share link — Coming soon': 'Lien de partage — bientôt disponible',
+  'Coming soon': 'Bientôt disponible',
+  '30 days': '30 jours',
+  '90 days': '90 jours',
+  'Upgrade': 'Passer à Pro',
+  'Pro plan': 'Forfait Pro',
+  'Your Pro plan expires soon': 'Votre forfait Pro expire bientôt',
+  'Free PDFs include a small “Made with CV Builder” footer.':
+    'Les PDF gratuits incluent un petit pied de page « Made with CV Builder ».',
+  'Made with CV Builder': 'Créé avec CV Builder',
+  'Pro active until': 'Pro actif jusqu’au',
+  'You have reached the Free plan limit for CVs. Upgrade to create more CVs.':
+    'Vous avez atteint la limite du forfait Gratuit pour les CV. Passez à Pro pour créer plus de CV.',
+  'You have reached the Free plan limit for saved jobs. Upgrade to save more jobs.':
+    'Vous avez atteint la limite du forfait Gratuit pour les offres enregistrées. Passez à Pro pour en enregistrer plus.',
+  'You have reached the AI limit. Upgrade for more AI use.':
+    'Vous avez atteint la limite d’IA. Passez à Pro pour utiliser davantage l’IA.',
   '30-day pass': 'Pass 30 jours',
   'Pay once for 30 days. It ends on its own. No automatic renewal.': 'Payez une seule fois pour 30 jours. Il se termine tout seul. Pas de renouvellement automatique.',
   'PDF exports with no watermark': 'Exports PDF sans filigrane',
