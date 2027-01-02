@@ -419,6 +419,17 @@ const frenchMessages: Record<string, string> = {
   'Download PDF': 'Télécharger le PDF',
   'Download Word': 'Télécharger le document Word',
   'CV downloads are coming soon.': 'Le téléchargement des CV sera bientôt disponible.',
+  'Creating Word document…': 'Création du document Word…',
+  'Word document generated. Choose Save to phone or Share.':
+    'Document Word généré. Choisissez Enregistrer sur le téléphone ou Partager.',
+  'Word document saved to phone.': 'Document Word enregistré sur le téléphone.',
+  'Could not save the Word document to phone. Please try again.':
+    'Impossible d’enregistrer le document Word sur le téléphone. Réessayez.',
+  'Word document ready to share.': 'Le document Word est prêt à être partagé.',
+  'Could not share the Word document. Please try again.':
+    'Impossible de partager le document Word. Réessayez.',
+  'Could not create or share the Word document. Please try again.':
+    'Impossible de créer ou de partager le document Word. Réessayez.',
   'Exports are unlocked.': 'Les exports sont activés.',
   'Free exports carry a watermark.': 'Les exports gratuits comportent un filigrane.',
   'Share PDF': 'Partager le PDF',
@@ -544,7 +555,6 @@ const frenchMessages: Record<string, string> = {
   'More AI use': 'Utilisation accrue de l’IA',
   'Claude writing — Coming soon': 'Rédaction avec Claude — bientôt disponible',
   'Cover letters — Coming soon': 'Lettres de motivation — bientôt disponible',
-  'Word export — Coming soon': 'Export Word — bientôt disponible',
   'Share link — Coming soon': 'Lien de partage — bientôt disponible',
   'Share link': 'Lien de partage',
   'Create a public link for this CV': 'Créer un lien public pour ce CV',
@@ -602,7 +612,6 @@ const frenchMessages: Record<string, string> = {
   'Demo price — no real payment': 'Prix de démonstration — aucun paiement réel',
   'Unlimited exports for 30 days': 'Exports illimités pendant 30 jours',
   'No watermark, PDF': 'Sans filigrane, en PDF',
-  'Word (coming soon)': 'Word (bientôt disponible)',
   'ATS-safe mode uses a simple layout. No tool can guarantee a particular employer\'s system will read it.':
     'Le mode compatible ATS utilise une mise en page simple. Aucun outil ne peut garantir qu’un employeur le lira.',
   'Font file could not be loaded. Fell back to Inter.':

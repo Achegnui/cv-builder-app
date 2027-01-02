@@ -15,6 +15,7 @@ import {
   useTranslate,
 } from '@/components';
 import { createCvPdfHtml, hasFontLoadFailed } from '@/features/export/pdf';
+import { createCvWordBase64 } from '@/features/export/word';
 import { useLanguageStore } from '@/store/language';
 import { getCvExportSettings, useCvBuilderStore } from '@/store/cv-builder';
 import { useCv, useProfile } from '@/data/hooks';
@@ -29,6 +30,10 @@ export function getPdfFileName(cvName?: string): string {
     .trim();
   const fallback = sanitized || 'cv';
   return `${fallback}.pdf`;
+}
+
+export function getWordFileName(cvName?: string): string {
+  return getPdfFileName(cvName).replace(/\.pdf$/i, '.docx');
 }
 
 let rememberedDirectoryUri: string | null = null;
@@ -47,6 +52,7 @@ export default function ExportScreen() {
   const [exportMessage, setExportMessage] = useState('');
   const [exportError, setExportError] = useState('');
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
+  const [wordBase64, setWordBase64] = useState<string | null>(null);
   const t = useTranslate();
 
   const currentFont =
@@ -129,7 +135,7 @@ export default function ExportScreen() {
             encoding: FileSystem.EncodingType.Base64,
           });
           setExportMessage(t('PDF saved to phone.'));
-        } catch (writeErr) {
+        } catch {
           const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
           if (!permissions.granted) {
             setExportError(t('Folder access permission lost or denied.'));
@@ -186,6 +192,105 @@ export default function ExportScreen() {
     } catch (err) {
       console.error('Share failed:', err);
       setExportError(t('Could not share the PDF. Please try again.'));
+    }
+  };
+
+  const generateWord = async () => {
+    if (!hasPhone || !settings.exportsUnlocked) return;
+    setIsExporting(true);
+    setExportMessage('');
+    setExportError('');
+    try {
+      const base64 = await createCvWordBase64(profile, settings, language, cv?.content);
+      setWordBase64(base64);
+      setExportMessage(t('Word document generated. Choose Save to phone or Share.'));
+    } catch (error) {
+      console.error('Word export failed:', error);
+      setExportError(t('Could not create or share the Word document. Please try again.'));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const saveWordToPhone = async () => {
+    if (!wordBase64) return;
+    setExportError('');
+    try {
+      if (Platform.OS === 'android' && FileSystem.StorageAccessFramework) {
+        let dirUri = rememberedDirectoryUri;
+        if (!dirUri) {
+          const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+          if (!permissions.granted) {
+            setExportError(t('Folder access permission cancelled or denied.'));
+            return;
+          }
+          dirUri = permissions.directoryUri;
+          rememberedDirectoryUri = dirUri;
+        }
+        const fileName = getWordFileName(cv?.name);
+        try {
+          const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(dirUri, fileName, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+          await FileSystem.StorageAccessFramework.writeAsStringAsync(fileUri, wordBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          setExportMessage(t('Word document saved to phone.'));
+        } catch {
+          const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+          if (!permissions.granted) {
+            setExportError(t('Folder access permission lost or denied.'));
+            return;
+          }
+          rememberedDirectoryUri = permissions.directoryUri;
+          const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(permissions.directoryUri, fileName, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+          await FileSystem.StorageAccessFramework.writeAsStringAsync(fileUri, wordBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          setExportMessage(t('Word document saved to phone.'));
+        }
+      } else if (Platform.OS === 'web') {
+        const blob = new Blob([Uint8Array.from(atob(wordBase64), (character) => character.charCodeAt(0))], {
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = getWordFileName(cv?.name);
+        anchor.click();
+        URL.revokeObjectURL(url);
+        setExportMessage(t('Word document saved to phone.'));
+      } else {
+        const target = `${FileSystem.documentDirectory}${getWordFileName(cv?.name)}`;
+        await FileSystem.writeAsStringAsync(target, wordBase64, { encoding: FileSystem.EncodingType.Base64 });
+        setExportMessage(t('Word document saved to phone.'));
+      }
+    } catch (error) {
+      console.error('Word save failed:', error);
+      setExportError(t('Could not save the Word document to phone. Please try again.'));
+    }
+  };
+
+  const shareWord = async () => {
+    if (!wordBase64) return;
+    setExportError('');
+    try {
+      if (!(await Sharing.isAvailableAsync())) {
+        setExportError(t('File sharing is not available on this device.'));
+        return;
+      }
+      const fileName = getWordFileName(cv?.name);
+      const target = `${FileSystem.cacheDirectory}${fileName}`;
+      await FileSystem.writeAsStringAsync(target, wordBase64, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      await Sharing.shareAsync(target, {
+        dialogTitle: t('Share your CV'),
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        UTI: 'org.openxmlformats.wordprocessingml.document',
+      });
+      setExportMessage(t('Word document ready to share.'));
+    } catch (error) {
+      console.error('Word share failed:', error);
+      setExportError(t('Could not share the Word document. Please try again.'));
     }
   };
 
@@ -251,12 +356,34 @@ export default function ExportScreen() {
           />
         </View>
       )}
-      <Button
-        disabled={true}
-        label="Word (coming soon)"
-        onPress={() => {}}
-        variant="ghost"
-      />
+      {settings.exportsUnlocked ? (
+        !wordBase64 ? (
+          <Button
+            disabled={!hasPhone || isExporting}
+            label={isExporting ? t('Creating Word document…') : t('Download Word')}
+            onPress={() => void generateWord()}
+            variant="ghost"
+          />
+        ) : (
+          <View style={styles.actionRowContainer}>
+            <Button
+              label={t('Save to phone')}
+              onPress={() => void saveWordToPhone()}
+            />
+            <Button
+              label={t('Share')}
+              onPress={() => void shareWord()}
+              variant="ghost"
+            />
+          </View>
+        )
+      ) : (
+        <Button
+          label={t('Upgrade')}
+          onPress={() => router.push('/(account)/33-pricing')}
+          variant="ghost"
+        />
+      )}
       <Button
         label={t('Go to My CVs')}
         onPress={() => (router as any).dismissTo('/(tabs)/cvs')}
@@ -264,7 +391,7 @@ export default function ExportScreen() {
       />
       {settings.atsSafeExport ? (
         <AppText style={[styles.freeNote, { color: colors.mutedText }]}>
-          ATS-safe mode uses a simple layout. No tool can guarantee a particular employer's system will read it.
+          ATS-safe mode uses a simple layout. No tool can guarantee a particular employer&apos;s system will read it.
         </AppText>
       ) : null}
       {fontFailed ? (
