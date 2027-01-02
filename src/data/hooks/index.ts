@@ -119,7 +119,9 @@ export function useProfile() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchProfile = async () => {
-    setLoading(true);
+    if (!profile) {
+      setLoading(true);
+    }
     setError(null);
     try {
       await localProfileRepo.getProfile();
@@ -157,7 +159,9 @@ export function useCvs() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchCvs = async () => {
-    setLoading(true);
+    if (cvs.length === 0) {
+      setLoading(true);
+    }
     setError(null);
     try {
       await localCvRepo.listCvs();
@@ -226,7 +230,9 @@ export function useVault() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchFacts = async () => {
-    setLoading(true);
+    if (vaultFacts.length === 0) {
+      setLoading(true);
+    }
     setError(null);
     try {
       await localVaultRepo.listFacts();
@@ -266,7 +272,9 @@ export function useJobs() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchJobs = async () => {
-    setLoading(true);
+    if (jobs.length === 0) {
+      setLoading(true);
+    }
     setError(null);
     try {
       await localJobRepo.listJobs();

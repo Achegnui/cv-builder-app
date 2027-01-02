@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, View, Platform, KeyboardAvoidingView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, DataState, EmptyState, OnboardingScreen, useTranslate } from '@/components';
+import { Button, Card, DataState, EmptyState, ThemeToggle, useTranslate } from '@/components';
 import { useVault } from '@/data/hooks';
 import type { VaultFact } from '@/store/cv-builder';
 import { Fonts, Spacing, useTheme } from '@/theme';
@@ -33,46 +34,62 @@ export default function VaultScreen() {
 
   return (
     <DataState loading={loading} error={error} onRetry={refetch}>
-      <OnboardingScreen contentStyle={styles.content}>
-      <View style={styles.heading}>
-        <AppText style={[styles.title, { color: colors.ink }]}>Evidence vault</AppText>
-        <AppText style={[styles.description, { color: colors.mutedText }]}>
-          Facts the AI is allowed to use. Verified means you confirmed it.
-        </AppText>
-      </View>
+      <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor: colors.pageBackground }]}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.keyboardAvoiding}>
+          <View style={styles.topToggleContainer}>
+            <ThemeToggle />
+          </View>
+          <FlatList
+            data={facts}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.content}
+            ListHeaderComponent={
+              <View style={styles.headerContainer}>
+                <View style={styles.heading}>
+                  <AppText style={[styles.title, { color: colors.ink }]}>Evidence vault</AppText>
+                  <AppText style={[styles.description, { color: colors.mutedText }]}>
+                    Facts the AI is allowed to use. Verified means you confirmed it.
+                  </AppText>
+                </View>
 
-      {addedNum > 0 ? (
-        <Card style={[styles.bannerCard, { backgroundColor: colors.successSurface, borderColor: colors.successSurface }]}>
-          <AppText style={[styles.bannerText, { color: colors.darkTealText }]}>
-            {addedNum} fact{addedNum === 1 ? '' : 's'} added as unverified
-          </AppText>
-        </Card>
-      ) : null}
-
-      {facts.length ? (
-        facts.map((fact) => (
-          <VaultFactRow
-            key={fact.id}
-            fact={fact}
-            onToggle={() => setVaultFactVerified(fact.id, !fact.verified)}
-            onDelete={() => handleDelete(fact)}
+                {addedNum > 0 ? (
+                  <Card style={[styles.bannerCard, { backgroundColor: colors.successSurface, borderColor: colors.successSurface }]}>
+                    <AppText style={[styles.bannerText, { color: colors.darkTealText }]}>
+                      {addedNum} fact{addedNum === 1 ? '' : 's'} added as unverified
+                    </AppText>
+                  </Card>
+                ) : null}
+              </View>
+            }
+            ListEmptyComponent={
+              <EmptyState
+                action={<Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />}
+                description="Add a fact you can stand behind."
+                title="Your vault is empty"
+              />
+            }
+            ListFooterComponent={
+              <View style={styles.footerContainer}>
+                <Button
+                  label="Import facts from a CV"
+                  onPress={() => router.push({ pathname: '/(welcome)/44-import-choice', params: { from: 'vault' } } as any)}
+                  variant="ghost"
+                />
+                <Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />
+              </View>
+            }
+            renderItem={({ item: fact }) => (
+              <VaultFactRow
+                fact={fact}
+                onToggle={() => setVaultFactVerified(fact.id, !fact.verified)}
+                onDelete={() => handleDelete(fact)}
+              />
+            )}
           />
-        ))
-      ) : (
-        <EmptyState
-          action={<Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />}
-          description="Add a fact you can stand behind."
-          title="Your vault is empty"
-        />
-      )}
-
-      <Button
-        label="Import facts from a CV"
-        onPress={() => router.push({ pathname: '/(welcome)/44-import-choice', params: { from: 'vault' } } as any)}
-        variant="ghost"
-      />
-      <Button label="Add a fact" onPress={() => router.navigate('/(doctor)/26-add-fact')} />
-    </OnboardingScreen>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
     </DataState>
   );
 }
@@ -140,8 +157,29 @@ function VaultFactRow({
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  keyboardAvoiding: {
+    flex: 1,
+  },
+  topToggleContainer: {
+    alignItems: 'flex-end',
+    paddingHorizontal: Spacing.screenPadding,
+    paddingTop: Spacing.extraSmall,
+  },
+  headerContainer: {
+    gap: Spacing.sectionGap,
+    marginBottom: Spacing.sectionGap,
+  },
+  footerContainer: {
+    gap: Spacing.sectionGap,
+    marginTop: Spacing.sectionGap,
+  },
   content: {
     gap: Spacing.sectionGap,
+    paddingHorizontal: Spacing.screenPadding,
+    paddingTop: Spacing.medium,
     paddingBottom: Spacing.extraLarge,
   },
   heading: {
