@@ -63,6 +63,11 @@ export default function CompareScreen() {
   return (
     <OnboardingScreen contentStyle={styles.content}>
       <ScreenHeader onBack={() => router.back()} title={t('Compare with a job')} />
+      <Button
+        label={t('Open job tracker')}
+        onPress={() => router.push('/(jobfit)/56-job-tracker' as any)}
+        variant="ghost"
+      />
       <Card>
         <View style={styles.headerRow}>
           <View style={styles.headerCopy}>

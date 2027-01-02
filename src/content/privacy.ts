@@ -5,7 +5,7 @@ export const privacySections = [
   },
   {
     title: 'How AI uses your facts',
-    body: 'AI only uses facts you entered and marked as yours.',
+    body: 'CV facts and cover letter inputs are sent only to Google’s AI when you request an AI draft or match. AI only uses facts you entered and marked as yours.',
   },
   {
     title: 'Your control',

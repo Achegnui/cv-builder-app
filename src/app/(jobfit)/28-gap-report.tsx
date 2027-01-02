@@ -70,6 +70,11 @@ export default function GapReportScreen() {
     return (
       <OnboardingScreen contentStyle={styles.content}>
         <ScreenHeader onBack={() => router.back()} title="Match report" />
+        <Button
+          label={t('Open job tracker')}
+          onPress={() => router.push('/(jobfit)/56-job-tracker' as any)}
+          variant="ghost"
+        />
         <AppText style={[styles.bodyText, { color: colors.mutedText }]}>Paste a job posting to see its evidence-backed match report.</AppText>
         <Button label="Paste a job posting" onPress={() => router.replace('/(jobfit)/27-paste')} />
       </OnboardingScreen>

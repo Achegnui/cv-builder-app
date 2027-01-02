@@ -1,6 +1,37 @@
 export type Language = 'English' | 'Français';
 
 const frenchMessages: Record<string, string> = {
+  'Job tracker': 'Suivi des candidatures',
+  'Open job tracker': 'Ouvrir le suivi des candidatures',
+  'Open job tracker details': 'Ouvrir les détails du suivi',
+  'saved jobs': 'offres enregistrées',
+  All: 'Tous',
+  Saved: 'Enregistrée',
+  Applied: 'Postulée',
+  Interview: 'Entretien',
+  Offer: 'Offre',
+  Rejected: 'Rejetée',
+  'No jobs in this status': 'Aucune offre avec ce statut',
+  'Saved jobs will appear here.': 'Les offres enregistrées apparaîtront ici.',
+  'Loading…': 'Chargement…',
+  'Could not load jobs. Please try again.': 'Impossible de charger les offres. Réessayez.',
+  Overdue: 'En retard',
+  'Follow-up': 'Relance',
+  'Job details': 'Détails de l’offre',
+  'Job not found.': 'Offre introuvable.',
+  Status: 'Statut',
+  'Applied on': 'Postulée le',
+  'Follow-up on': 'Relance le',
+  Notes: 'Notes',
+  'Company name must be 120 characters or fewer.':
+    'Le nom de l’entreprise doit contenir au maximum 120 caractères.',
+  'Enter dates as YYYY-MM-DD.': 'Saisissez les dates au format AAAA-MM-JJ.',
+  'Could not update job.': 'Impossible de mettre à jour l’offre.',
+  'Could not delete job.': 'Impossible de supprimer l’offre.',
+  'Delete job': 'Supprimer l’offre',
+  'Delete job?': 'Supprimer l’offre ?',
+  'This deletes the saved job and its tracking details.':
+    'Cela supprime l’offre enregistrée et ses détails de suivi.',
   'Cover letters': 'Lettres de motivation',
   'New cover letter': 'Nouvelle lettre de motivation',
   'Edit cover letter': 'Modifier la lettre de motivation',
@@ -625,8 +656,8 @@ const frenchMessages: Record<string, string> = {
   'Your profile, CVs and vault facts, so you can edit them any time.':
     'Votre profil, vos CV et les faits du coffre, pour les modifier à tout moment.',
   'How AI uses your facts': 'Comment l’IA utilise vos faits',
-  'AI only uses facts you entered and marked as yours.':
-    'L’IA utilise uniquement les faits que vous avez saisis et marqués comme vôtres.',
+  'CV facts and cover letter inputs are sent only to Google’s AI when you request an AI draft or match. AI only uses facts you entered and marked as yours.':
+    'Les faits du CV et les informations des lettres de motivation sont envoyés uniquement à l’IA de Google lorsque vous demandez un brouillon IA ou une comparaison. L’IA utilise uniquement les faits que vous avez saisis et marqués comme vôtres.',
   'Your control': 'Vos choix',
   'Download or delete all your data from your account at any time.':
     'Téléchargez ou supprimez vos données depuis votre compte à tout moment.',

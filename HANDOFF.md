@@ -13,6 +13,7 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Coach and Me: 31 Coach, 32 Review, 35 Me, 39 Account, 40 Privacy
 - [x] Account export flow: 33 Pricing, 34 Checkout, 52 Waiting for payment, 53 Payment not completed, 21 Export, 22 Receipt
 - [x] Guided app tour and Profile setup: 41 Tour 1, 42 Tour 2, 43 Profile setup, 44 Import an existing CV, 45 Review what we found
+- [x] Job tracker: status counts, filters, overdue follow-ups, detail editing and delete confirmation
 
 ## Decisions
 - Prompt 11a adds a device-local mock auth store that persists account details but never passwords, validated sign-up/login/reset screens, and splash routing based on saved login state. Password reset and auth remain clearly marked as demo-only; no reset email is sent.
@@ -69,4 +70,5 @@ Update this file at the end of every task. Mark screens done and note decisions.
 - [x] Prompt 15h part 2: Replaced mock payments with server-backed Fapshi provider, Supabase entitlements table integration, polling waiting screen, receipt success screen, and error localization.
 
 - Added Import review editing (screen 45) for extracted items (text, value, unit) with live count and omission of emptied items; Vault fact editing (screens 25 & 26) via Add Fact with unverified reset on change while keeping switch/delete functional; Status bar dark mode visibility fix via `<StatusBar style="dark" />` in root layout; and robust back navigation fallback and flow replacement.
+- Added a job tracker built on saved_jobs with company, application status, applied/follow-up dates, and notes. The tracker stays outside the five-tab bottom navigation and links from Dashboard and match screens; setting Applied fills applied_on today when empty. Migration: `20261230000000_job_tracker.sql`. No notifications or database deployment were added.
 
