@@ -194,5 +194,10 @@ export function mapDbToJob(row: any): Job {
     savedAt: row.created_at,
     title: row.title || 'Job posting',
     text: row.body || '',
+    company: row.company || '',
+    status: row.status || 'saved',
+    appliedOn: row.applied_on || null,
+    followUpOn: row.follow_up_on || null,
+    notes: row.notes || '',
   };
 }

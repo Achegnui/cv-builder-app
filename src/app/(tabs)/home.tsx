@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ChevronRight, Zap } from 'lucide-react-native';
+import { BriefcaseBusiness, ChevronRight, Zap } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
@@ -111,6 +111,25 @@ export default function DashboardScreen() {
           title="No CVs yet"
         />
       ) : null}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Open job tracker')}
+        onPress={() => router.push('/(jobfit)/56-job-tracker' as any)}
+        style={styles.actionPressable}>
+        <Card style={styles.actionCard}>
+          <View style={styles.actionRow}>
+            <Icon icon={BriefcaseBusiness} color={colors.primary} />
+            <View style={styles.actionCopy}>
+              <AppText style={[styles.sectionTitle, { color: colors.ink }]}>{t('Job tracker')}</AppText>
+              <AppText style={[styles.mutedText, { color: colors.mutedText }]}>
+                {`${jobs.length} ${t('saved jobs')}`}
+              </AppText>
+            </View>
+            <Icon icon={ChevronRight} color={colors.mutedText} />
+          </View>
+        </Card>
+      </Pressable>
 
       <Pressable
         accessibilityRole="button"

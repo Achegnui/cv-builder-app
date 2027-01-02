@@ -294,29 +294,44 @@ export type Database = {
       }
       saved_jobs: {
         Row: {
+          applied_on: string | null
           body: string
+          company: string | null
           created_at: string
+          follow_up_on: string | null
           id: string
           is_active: boolean | null
+          notes: string | null
+          status: string
           title: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          applied_on?: string | null
           body: string
+          company?: string | null
           created_at?: string
+          follow_up_on?: string | null
           id?: string
           is_active?: boolean | null
+          notes?: string | null
+          status?: string
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          applied_on?: string | null
           body?: string
+          company?: string | null
           created_at?: string
+          follow_up_on?: string | null
           id?: string
           is_active?: boolean | null
+          notes?: string | null
+          status?: string
           title?: string
           updated_at?: string
           user_id?: string

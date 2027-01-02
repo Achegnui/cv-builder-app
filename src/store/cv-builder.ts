@@ -71,6 +71,11 @@ export type Job = {
   savedAt: string;
   title: string;
   text: string;
+  company?: string;
+  status?: 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
+  appliedOn?: string | null;
+  followUpOn?: string | null;
+  notes?: string;
 };
 
 export type SavedJob = Job;

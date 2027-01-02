@@ -7,7 +7,15 @@ export interface JobRepo {
   listJobs(): Promise<Job[]>;
   getActiveJob(): Promise<Job | null>;
   saveJob(input: string | { title?: string; text: string }): Promise<Job>;
-  updateJob(id: string, patch: { title?: string; text?: string }): Promise<Job>;
+  updateJob(id: string, patch: {
+    title?: string;
+    text?: string;
+    company?: string;
+    status?: 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
+    appliedOn?: string | null;
+    followUpOn?: string | null;
+    notes?: string;
+  }): Promise<Job>;
   setActiveJob(id: string | null): Promise<void>;
   removeJob(id: string): Promise<void>;
 }
@@ -127,10 +135,25 @@ export const localJobRepo: JobRepo = {
     const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
     const title = patch.title !== undefined && patch.title.trim() ? patch.title.trim() : (lines[0] || job.title || 'Job posting').slice(0, 60);
 
-    const dbPayload = {
-      title,
-      body: text,
-    };
+    const dbPayload: {
+      title: string;
+      body: string;
+      company?: string | null;
+      status?: 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
+      applied_on?: string | null;
+      follow_up_on?: string | null;
+      notes?: string | null;
+    } = { title, body: text };
+    if (patch.company !== undefined) dbPayload.company = patch.company.trim().slice(0, 120);
+    if (patch.status !== undefined) {
+      dbPayload.status = patch.status;
+      if (patch.status === 'applied' && !patch.appliedOn && !job.appliedOn) {
+        dbPayload.applied_on = new Date().toISOString().slice(0, 10);
+      }
+    }
+    if (patch.appliedOn !== undefined) dbPayload.applied_on = patch.appliedOn || null;
+    if (patch.followUpOn !== undefined) dbPayload.follow_up_on = patch.followUpOn || null;
+    if (patch.notes !== undefined) dbPayload.notes = patch.notes.slice(0, 2000);
 
     const { error } = await supabase
       .from('saved_jobs')
