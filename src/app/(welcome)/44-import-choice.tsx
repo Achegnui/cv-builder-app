@@ -5,7 +5,7 @@ import { AlertCircle, ChevronLeft, FileUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Icon, LoadingState, OnboardingScreen, useTranslate } from '@/components';
+import { AppText, Button, Card, Icon, LimitNotice, LoadingState, OnboardingScreen, useTranslate } from '@/components';
 import { MAX_FILE_SIZE } from '@/features/import/extract';
 import { localImportRepo } from '@/data/repositories/importRepo';
 import { useImport } from '@/data/hooks';
@@ -36,9 +36,11 @@ export default function ImportChoiceScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastFile, setLastFile] = useState<{ name?: string; size?: number; uri?: string; mimeType?: string } | null>(null);
+  const [aiLimitReached, setAiLimitReached] = useState(false);
 
   const processFile = async (file: { name?: string; size?: number; uri?: string; mimeType?: string }) => {
     setError(null);
+    setAiLimitReached(false);
     setLoading(true);
     setLastFile(file);
     try {
@@ -57,6 +59,9 @@ export default function ImportChoiceScreen() {
         messageKey = 'Please choose a valid PDF, Word, JPEG, or PNG file.';
       } else if (errMessage === 'Unauthorized') {
         messageKey = 'Please log in again.';
+      } else if (errMessage === 'limit_reached') {
+        messageKey = 'AI draft limit reached. Please try again later.';
+        setAiLimitReached(true);
       } else if (errMessage === 'network' || errMessage.toLowerCase().includes('network') || errMessage.toLowerCase().includes('fetch')) {
         messageKey = 'Network error. Please check your connection and try again.';
       } else {
@@ -169,6 +174,9 @@ export default function ImportChoiceScreen() {
           </View>
           {lastFile ? <Button label={t('Retry')} onPress={() => void processFile(lastFile)} variant="ghost" /> : null}
         </Card>
+      ) : null}
+      {aiLimitReached ? (
+        <LimitNotice message="You have reached the AI limit. Upgrade for more AI use." />
       ) : null}
 
       <View style={styles.actions}>

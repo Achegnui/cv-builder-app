@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, useTranslate } from '@/components/app-text';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
-import { Button, Card, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
+import { Button, Card, LimitNotice, OnboardingScreen, ProfileFormField, ScreenHeader } from '@/components';
 import { summarySchema, type SummaryForm } from '@/features/profile/schemas';
 import { useProfile, useVault } from '@/data/hooks';
 import { Fonts, Spacing, useTheme } from '@/theme';
@@ -21,6 +21,7 @@ export default function SummaryScreen() {
   const [noticeMessage, setNoticeMessage] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [suggestion, setSuggestion] = useState<{ summary: string; tips: string[] } | null>(null);
+  const [aiLimitReached, setAiLimitReached] = useState(false);
   const t = useTranslate();
   const languageSetting = useLanguageStore((state) => state.language);
   const languageParam = languageSetting === 'Français' ? 'fr' : 'en';
@@ -63,6 +64,7 @@ export default function SummaryScreen() {
 
     setIsGenerating(true);
     setNoticeMessage('');
+    setAiLimitReached(false);
     setSuggestion(null);
 
     try {
@@ -90,6 +92,7 @@ export default function SummaryScreen() {
           message = t('No verified facts available in vault.');
         } else if (errorCode === 'limit_reached') {
           message = t('AI draft limit reached. Please try again later.');
+          setAiLimitReached(true);
         } else if (errorCode === 'busy') {
           message = t('AI service is busy. Please try again.');
         } else if (errorCode === 'Unauthorized') {
@@ -114,6 +117,12 @@ export default function SummaryScreen() {
       if (__DEV__) {
         console.error('draft-summary exception:', err);
       }
+      if (err?.message === 'limit_reached') {
+        setNoticeMessage(t('AI draft limit reached. Please try again later.'));
+        setAiLimitReached(true);
+        setIsGenerating(false);
+        return;
+      }
       setNoticeMessage(err?.message || t('Could not generate summary draft. Please try again.'));
     } finally {
       setIsGenerating(false);
@@ -135,6 +144,9 @@ export default function SummaryScreen() {
         <Card style={[styles.noticeCard, { backgroundColor: colors.alertSurface, borderColor: colors.alertSurface }]}>
           <AppText style={[styles.noticeText, { color: colors.alertText }]}>{noticeMessage}</AppText>
         </Card>
+      ) : null}
+      {aiLimitReached ? (
+        <LimitNotice message="You have reached the AI limit. Upgrade for more AI use." />
       ) : null}
       {suggestion ? (
         <Card style={[styles.suggestionCard, { backgroundColor: colors.cardSurface, borderColor: colors.primary }]}>

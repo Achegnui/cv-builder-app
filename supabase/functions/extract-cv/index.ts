@@ -119,6 +119,30 @@ Deno.serve(async (req) => {
     });
   }
 
+  const quotaClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+  const { data: allowed, error: quotaError } = await quotaClient.rpc(
+    "consume_plan_ai_quota",
+    {
+      p_user_id: user.id,
+      p_kind: "cv_extract",
+    },
+  );
+  if (quotaError) {
+    return new Response(JSON.stringify({ ok: false, error: "failed" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  if (!allowed) {
+    return new Response(JSON.stringify({ ok: false, error: "limit_reached" }), {
+      status: 429,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   const extractMode = Deno.env.get("EXTRACT_MODE");
   if (extractMode && extractMode !== "mock") {
     return new Response(

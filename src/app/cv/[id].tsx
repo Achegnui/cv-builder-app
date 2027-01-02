@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, Chip, DataState, Icon, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
+import { Button, Card, Chip, DataState, Icon, LimitNotice, OnboardingScreen, ScreenHeader, TextField, useTranslate } from '@/components';
 import { getCvEditedLabel } from '@/lib/cv-date';
 import { getDoctorFindings } from '@/features/profile/doctor';
 import { useCv, useProfile } from '@/data/hooks';
@@ -33,6 +33,7 @@ export default function CvDetailScreen() {
   const [hiddenEdu, setHiddenEdu] = useState<string[]>([]);
   const [hiddenProj, setHiddenProj] = useState<string[]>([]);
   const [hiddenSkills, setHiddenSkills] = useState<string[]>([]);
+  const [cvLimitReached, setCvLimitReached] = useState(false);
   const { cv, loading, error, refetch, updateCv, duplicateCv, deleteCv } = useCv(id);
   const { profile, loading: profileLoading, error: profileError, refetch: profileRefetch } = useProfile();
   const t = useTranslate();
@@ -48,9 +49,18 @@ export default function CvDetailScreen() {
 
   const duplicate = async () => {
     if (!cv) return;
-    const duplicateId = await duplicateCv(cv.id);
-    if (duplicateId) {
-      router.replace({ pathname: '/cv/[id]', params: { id: duplicateId } });
+    setCvLimitReached(false);
+    try {
+      const duplicateId = await duplicateCv(cv.id);
+      if (duplicateId) {
+        router.replace({ pathname: '/cv/[id]', params: { id: duplicateId } });
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message === 'cv_limit') {
+        setCvLimitReached(true);
+      } else {
+        throw err;
+      }
     }
   };
 
@@ -109,6 +119,9 @@ export default function CvDetailScreen() {
             subtitle={`${cv.regionId} format · ${getCvEditedLabel(cv.updatedAt)}`}
             title={cv.name}
           />
+          {cvLimitReached ? (
+            <LimitNotice message="You have reached the Free plan limit for CVs. Upgrade to create more CVs." />
+          ) : null}
 
       <Card style={[styles.summaryCard, { backgroundColor: colors.cardSurface }]}>
         <View style={[styles.documentIcon, { backgroundColor: colors.mint }]}>

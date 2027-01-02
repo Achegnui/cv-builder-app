@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AppText } from '@/components/app-text';
 
-import { Button, Card, Chip, OnboardingScreen, TextField, useTranslate } from '@/components';
+import { Button, Card, Chip, LimitNotice, OnboardingScreen, TextField, useTranslate } from '@/components';
 import { useCvs } from '@/data/hooks';
 import type { CvFormat } from '@/store/cv-builder';
 import { Fonts, Spacing, useTheme } from '@/theme';
@@ -32,6 +32,7 @@ export default function NewCvScreen() {
   const [selectedFormat, setSelectedFormat] = useState<CvFormat>('US');
   const [createdCvId, setCreatedCvId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [limitReached, setLimitReached] = useState(false);
   const { createCv, updateCv } = useCvs();
   const t = useTranslate();
 
@@ -44,6 +45,7 @@ export default function NewCvScreen() {
   const onSubmit = handleSubmit(async (values) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setLimitReached(false);
     try {
       if (createdCvId) {
         await updateCv(createdCvId, { regionId: selectedFormat, name: values.name });
@@ -52,6 +54,12 @@ export default function NewCvScreen() {
         const newCv = await createCv({ format: selectedFormat, name: values.name });
         setCreatedCvId(newCv.id);
         router.replace({ pathname: '/cv/[id]', params: { id: newCv.id } });
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message === 'cv_limit') {
+        setLimitReached(true);
+      } else {
+        throw err;
       }
     } finally {
       setIsSubmitting(false);
@@ -115,6 +123,9 @@ export default function NewCvScreen() {
           {formatNotes[selectedFormat]}
         </AppText>
       </Card>
+      {limitReached ? (
+        <LimitNotice message="You have reached the Free plan limit for CVs. Upgrade to create more CVs." />
+      ) : null}
 
       <View style={styles.continueButton}>
         <Button disabled={isContinueDisabled} label={isSubmitting ? t('Saving…') : t('Continue')} onPress={() => void onSubmit()} />

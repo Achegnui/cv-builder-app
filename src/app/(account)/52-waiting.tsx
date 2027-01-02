@@ -5,18 +5,19 @@ import { AppText } from '@/components/app-text';
 
 import { Button, Card, OnboardingScreen, ScreenHeader } from '@/components';
 import { Fonts, Spacing, useTheme } from '@/theme';
-import { PASS_PRICE_XAF } from '@/config/pricing';
+import { getProPlan } from '@/config/pricing';
 import { fapshiPaymentProvider } from '@/features/payments/provider';
 import { localEntitlementRepo } from '@/data/repositories/entitlementRepo';
 
 export default function WaitingScreen() {
   const { colors } = useTheme();
-  const { reference, phone } = useLocalSearchParams<{ reference?: string; phone?: string }>();
+  const { reference, phone, plan } = useLocalSearchParams<{ reference?: string; phone?: string; plan?: string }>();
   const [stillWaiting, setStillWaiting] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   const last4 = phone ? phone.slice(-4) : '4567';
-  const formattedPrice = `${PASS_PRICE_XAF.toLocaleString()} XAF`;
+  const selectedPlan = getProPlan(plan);
+  const formattedPrice = `${selectedPlan.priceXaf.toLocaleString()} XAF`;
 
   const handleCheckAgain = useCallback(() => {
     setStillWaiting(false);
@@ -48,7 +49,7 @@ export default function WaitingScreen() {
 
         if (status === 'success') {
           await localEntitlementRepo.getEntitlement();
-          router.replace('/(export)/22-receipt');
+          router.replace({ pathname: '/(export)/22-receipt', params: { plan: selectedPlan.id } });
           return;
         } else if (status === 'failed' || status === 'expired') {
           router.replace({
@@ -106,7 +107,7 @@ export default function WaitingScreen() {
       </Card>
       <Card>
         <View style={styles.priceRow}>
-          <AppText style={[styles.priceTitle, { color: colors.ink }]}>30-day pass</AppText>
+          <AppText style={[styles.priceTitle, { color: colors.ink }]}>{`Pro ${selectedPlan.days} days — ${selectedPlan.id}`}</AppText>
           <AppText style={[styles.priceValue, { color: colors.ink }]}>{formattedPrice}</AppText>
         </View>
       </Card>

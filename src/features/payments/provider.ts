@@ -4,14 +4,14 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 export type PaymentStatus = 'pending' | 'success' | 'failed' | 'expired';
 
 export interface PaymentProvider {
-  startPayment(input: { phone: string }): Promise<{ reference: string }>;
+  startPayment(input: { phone: string; plan: 'pro30' | 'pro90' }): Promise<{ reference: string }>;
   getStatus(reference: string): Promise<PaymentStatus>;
 }
 
 export class FapshiPaymentProvider implements PaymentProvider {
-  async startPayment({ phone }: { phone: string }): Promise<{ reference: string }> {
+  async startPayment({ phone, plan }: { phone: string; plan: 'pro30' | 'pro90' }): Promise<{ reference: string }> {
     const { data, error } = await supabase.functions.invoke('payments', {
-      body: { action: 'create', phone },
+      body: { action: 'create', phone, plan },
     });
 
     if (error) {
