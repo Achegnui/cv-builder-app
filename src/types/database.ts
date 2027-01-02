@@ -39,6 +39,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      cover_letters: {
+        Row: {
+          body: string
+          created_at: string
+          cv_id: string
+          id: string
+          job_id: string
+          language: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          cv_id: string
+          id?: string
+          job_id: string
+          language: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          cv_id?: string
+          id?: string
+          job_id?: string
+          language?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           count: number
@@ -72,6 +109,7 @@ export type Database = {
       }
       cvs: {
         Row: {
+          content: Json
           created_at: string
           font_id: string | null
           id: string
@@ -84,6 +122,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          content?: Json
           created_at?: string
           font_id?: string | null
           id?: string
@@ -95,6 +134,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          content?: Json
           created_at?: string
           font_id?: string | null
           id?: string

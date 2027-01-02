@@ -59,6 +59,8 @@ Update this file at the end of every task. Mark screens done and note decisions.
 
 - Switched vault and job repositories from local storage to Supabase via src/data/mappers.ts, updating vaultRepo and jobRepo with activate_job RPC, client UUIDs, online-first caching, RLS scoping, and loading/error states.
 
+- Added Pro-only cover letters with a server migration and RLS insert trigger, a `draft-cover-letter` Gemini Edge Function, cover letter list/editor routes, CV and job-fit entry points, English/French copy, explicit save/delete behavior, and PDF export/share. Daily cover-letter quota is 20 for Pro and 0 for Free; Free users are routed to the existing Plans screen.
+
 - Added profile photo upload to Supabase Storage in "avatars" bucket (path `${userId}/avatar.jpg`), with expo-image-picker, expo-image-manipulator resize/compression (max 512x512, JPEG 0.8), signed URL caching and auto-refresh, permission handling with settings link, removal with confirmation, error retry flow, and avatar cleanup on account deletion on Me (35) and Account (39) screens.
 
 - Added Supabase Edge Function delete-account with storage cleanup and admin hard delete, configuration in supabase/config.toml, authRepo.deleteAccount, Account (39) and Privacy (40) confirmation modal with exact typing of DELETE/SUPPRIMER, error handling with Retry, and full local store cleanup on success.

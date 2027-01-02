@@ -11,6 +11,7 @@ import { localAuthRepo } from '../repositories/authRepo';
 import { localSettingsRepo } from '../repositories/settingsRepo';
 import { localImportRepo } from '../repositories/importRepo';
 import { localEntitlementRepo } from '../repositories/entitlementRepo';
+import { localCoverLetterRepo } from '../repositories/coverLetterRepo';
 
 export function useSession() {
   const user = useAuthStore((state) => state.user);
@@ -310,5 +311,38 @@ export function useJobs() {
     setActiveJob: localJobRepo.setActiveJob,
     removeJob: localJobRepo.removeJob,
     deleteJob: localJobRepo.removeJob,
+  };
+}
+
+export function useCoverLetters() {
+  const [coverLetters, setCoverLetters] = useState<import('../repositories/coverLetterRepo').CoverLetter[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setCoverLetters(await localCoverLetterRepo.listCoverLetters());
+    } catch (err: any) {
+      setError(err?.message || 'Could not load cover letters.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void refetch();
+  }, []);
+
+  return {
+    coverLetters,
+    loading,
+    error,
+    refetch,
+    draftCoverLetter: localCoverLetterRepo.draftCoverLetter,
+    createCoverLetter: localCoverLetterRepo.createCoverLetter,
+    updateCoverLetter: localCoverLetterRepo.updateCoverLetter,
+    deleteCoverLetter: localCoverLetterRepo.deleteCoverLetter,
   };
 }

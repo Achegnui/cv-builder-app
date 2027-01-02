@@ -101,6 +101,16 @@ export default function FitCheckScreen() {
         </>
       )}
       <Button label={t('Tailor my CV')} onPress={() => router.replace('/(jobfit)/30-before-and-after')} />
+      <Button
+        label={t('Write a cover letter')}
+        onPress={() =>
+          router.push({
+            pathname: '/(coach)/55-cover-letter-editor',
+            params: { jobId: activeJob.id, cvId: selectedCv?.id || '' },
+          } as any)
+        }
+        variant="ghost"
+      />
     </OnboardingScreen>
   );
 }

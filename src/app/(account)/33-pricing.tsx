@@ -36,7 +36,7 @@ export default function PricingScreen() {
           <AppText style={[styles.description, { color: colors.mutedText }]}>Unlimited CVs and saved jobs</AppText>
           <AppText style={[styles.description, { color: colors.mutedText }]}>More AI use</AppText>
           <AppText style={[styles.description, { color: colors.mutedText }]}>Claude writing — Coming soon</AppText>
-          <AppText style={[styles.description, { color: colors.mutedText }]}>Cover letters — Coming soon</AppText>
+          <AppText style={[styles.description, { color: colors.mutedText }]}>Cover letters</AppText>
           <AppText style={[styles.description, { color: colors.mutedText }]}>Word export — Coming soon</AppText>
           <AppText style={[styles.description, { color: colors.mutedText }]}>Share link — Coming soon</AppText>
         </Card>
